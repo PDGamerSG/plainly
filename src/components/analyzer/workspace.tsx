@@ -38,6 +38,7 @@ export function Workspace() {
   const params = useSearchParams();
   const router = useRouter();
   const ran = useRef<string | null>(null);
+  const [startedSample, setStartedSample] = useState<string | null>(null);
 
   const setStep = (id: string, status: Step["status"]) =>
     setState((s) =>
@@ -106,6 +107,7 @@ export function Workspace() {
     if (!sample) return;
     const t = setTimeout(() => {
       ran.current = id;
+      setStartedSample(id);
       void run({
         text: sample.text,
         fileName: `${sample.title} (sample)`,
@@ -120,8 +122,12 @@ export function Workspace() {
     setActive(null);
     if (params.get("sample")) router.replace("/app");
     ran.current = null;
+    setStartedSample(null);
   };
 
+  const sampleId = params.get("sample");
+  const samplePending = state.kind === "idle" && sampleId && getSample(sampleId) && startedSample !== sampleId;
+  if (samplePending) return <ProcessingView steps={initialSteps(false)} />;
   if (state.kind === "idle") return <InputPanel onSubmit={run} />;
   if (state.kind === "processing") return <ProcessingView steps={state.steps} ingest={state.ingest} />;
 

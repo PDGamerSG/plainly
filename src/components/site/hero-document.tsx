@@ -6,7 +6,7 @@ import { AlertTriangle, CalendarClock, CircleDollarSign } from "lucide-react";
  */
 export function HeroDocument() {
   return (
-    <div className="relative mx-auto w-full max-w-md" aria-hidden>
+    <div className="relative mx-auto mt-6 w-full max-w-md px-2 sm:mt-0 sm:px-0" aria-hidden>
       <div className="paper relative rotate-[-1.2deg] rounded-xl border border-border p-7 shadow-[0_1px_0_#0000000a,0_24px_48px_-24px_#1c1b1840]">
         <div className="flex items-start justify-between">
           <div>
@@ -34,21 +34,21 @@ export function HeroDocument() {
         </div>
       </div>
 
-      <div className="absolute -top-4 -right-3 w-56 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-3 text-xs shadow-lg duration-500 sm:-right-10">
+      <div className="absolute -top-10 right-0 w-56 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-3 text-xs shadow-lg duration-500 sm:-right-10">
         <p className="flex items-center gap-1.5 font-medium text-risk-high">
           <AlertTriangle className="size-3.5" /> Possible duplicate charge
         </p>
         <p className="mt-1 text-muted-foreground">CT scan billed twice on the same day. Ask for an itemized bill.</p>
       </div>
 
-      <div className="absolute top-1/2 -left-4 w-48 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-3 text-xs shadow-lg delay-150 duration-500 fill-mode-both sm:-left-12">
+      <div className="absolute top-1/2 left-0 hidden w-48 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-3 text-xs shadow-lg delay-150 duration-500 fill-mode-both sm:-left-12 sm:block">
         <p className="flex items-center gap-1.5 font-medium text-primary">
           <CircleDollarSign className="size-3.5" /> You may owe $1,458
         </p>
         <p className="mt-1 text-muted-foreground">If the duplicate is removed.</p>
       </div>
 
-      <div className="absolute -bottom-5 right-6 w-52 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-3 text-xs shadow-lg delay-300 duration-500 fill-mode-both">
+      <div className="absolute -bottom-8 right-2 w-52 sm:right-6 animate-in fade-in slide-in-from-bottom-2 rounded-lg border border-border bg-card p-3 text-xs shadow-lg delay-300 duration-500 fill-mode-both">
         <p className="flex items-center gap-1.5 font-medium">
           <CalendarClock className="size-3.5 text-risk-medium" /> Due March 14
         </p>
