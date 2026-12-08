@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { analyzeWithRules, redact } from "@/lib/analysis";
 import { AnalyzeRequestSchema } from "@/lib/analysis/request";
+import { getProvider } from "@/lib/llm/provider";
+import { enhanceWithAi } from "@/lib/llm/enhance";
+
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -17,6 +21,23 @@ export async function POST(req: Request) {
   // Defence in depth: the browser already masked personal data; mask again in case a client did not.
   const { text, redactions } = redact(input.text);
   const now = input.today ? new Date(input.today + "T12:00:00") : new Date();
-  const analysis = analyzeWithRules(text, { now, redactionCount: input.redactionCount + redactions.length });
-  return NextResponse.json({ analysis, text });
+  const rules = analyzeWithRules(text, { now, redactionCount: input.redactionCount + redactions.length });
+
+  const provider = input.useAi ? getProvider() : null;
+  if (!provider) return NextResponse.json({ analysis: rules, text });
+
+  try {
+    const analysis = await enhanceWithAi(provider, text, rules, {
+      language: input.language,
+      readingLevel: input.readingLevel,
+    });
+    return NextResponse.json({ analysis, text });
+  } catch (err) {
+    console.error("AI enhancement failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json({
+      analysis: rules,
+      text,
+      warning: "The AI explanation is unavailable right now, so this uses the built-in rules engine.",
+    });
+  }
 }
