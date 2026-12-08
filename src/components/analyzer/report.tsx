@@ -44,6 +44,10 @@ interface Props {
   onReset: () => void;
   onFocusEvidence: (e: Evidence) => void;
   activeEvidence: Evidence | null;
+  /** Label for the back button. */
+  resetLabel?: string;
+  /** Opened from the vault: already saved. */
+  fromVault?: boolean;
 }
 
 const SEV_STYLE: Record<Severity, string> = {
@@ -58,9 +62,9 @@ const SEV_TEXT: Record<Severity, string> = {
 };
 const SEV_LABEL: Record<Severity, string> = { high: "Important", medium: "Worth checking", low: "Good to know" };
 
-export function Report({ session, onReset, onFocusEvidence, activeEvidence }: Props) {
+export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel = "New document", fromVault }: Props) {
   const { analysis: a } = session;
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(Boolean(fromVault));
   const [speaking, setSpeaking] = useState(false);
   const scamFirst = a.scam.verdict === "likely_scam";
   const today = todayIso();
@@ -114,7 +118,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence }: Pr
     <section className="min-w-0 space-y-6" aria-label="Analysis">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Button variant="ghost" size="sm" onClick={onReset}>
-          <ArrowLeft aria-hidden /> New document
+          <ArrowLeft aria-hidden /> {resetLabel}
         </Button>
         <div className="flex flex-wrap gap-1.5">
           <Button variant="outline" size="sm" onClick={readAloud} aria-pressed={speaking}>

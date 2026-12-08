@@ -77,7 +77,7 @@ export function DocumentView({
     );
 
   return (
-    <aside className="lg:sticky lg:top-20 lg:h-[calc(100dvh-6rem)]" aria-label="Your document, with findings highlighted">
+    <aside className="print:hidden lg:sticky lg:top-20 lg:h-[calc(100dvh-6rem)]" aria-label="Your document, with findings highlighted">
       <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
           <div className="min-w-0">
