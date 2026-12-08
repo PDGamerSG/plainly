@@ -1,26 +1,140 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Plainly design tokens.
+ * Paper and ink: warm off-white surfaces, near-black ink, a deep evergreen
+ * for primary actions and a highlighter yellow used only to mark text that
+ * matters. Risk colors are reserved for risk.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.55rem;
+
+  --background: #f6f3ec;
+  --foreground: #1c1b18;
+
+  --card: #fffdf8;
+  --card-foreground: #1c1b18;
+  --popover: #fffdf8;
+  --popover-foreground: #1c1b18;
+
+  --primary: #1d4d3f;
+  --primary-foreground: #f6f3ec;
+
+  --secondary: #ebe6da;
+  --secondary-foreground: #1c1b18;
+
+  --muted: #ece7dc;
+  --muted-foreground: #6b665b;
+
+  --accent: #f3e3a1;
+  --accent-foreground: #1c1b18;
+
+  --destructive: #b3361d;
+  --border: #ddd6c7;
+  --input: #d6cebd;
+  --ring: #1d4d3f;
+
+  --highlight: #f7dc6f;
+  --risk-high: #b3361d;
+  --risk-medium: #b9770e;
+  --risk-low: #3e6e8e;
+  --safe: #2f7a55;
+
+  --chart-1: #1d4d3f;
+  --chart-2: #b9770e;
+  --chart-3: #3e6e8e;
+  --chart-4: #b3361d;
+  --chart-5: #6b665b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-risk-high: var(--risk-high);
+  --color-risk-medium: var(--risk-medium);
+  --color-risk-low: var(--risk-low);
+  --color-safe: var(--safe);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-fraunces);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: var(--highlight);
+    color: var(--foreground);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Marker-pen highlight for quoted evidence. */
+.mark {
+  background: linear-gradient(
+    104deg,
+    transparent 0.4em,
+    color-mix(in srgb, var(--highlight) 85%, transparent) 0.5em,
+    color-mix(in srgb, var(--highlight) 70%, transparent) 99%,
+    transparent 100%
+  );
+  border-radius: 0.2em;
+  padding: 0 0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Faint ruled-paper texture for document surfaces. */
+.paper {
+  background-color: var(--card);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    color-mix(in srgb, var(--border) 45%, transparent) 28px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
