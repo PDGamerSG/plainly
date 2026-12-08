@@ -1,0 +1,227 @@
+import type { DocType, Risk, Severity } from "./types";
+import { evidenceFor, findMoney, formatMoney, labelForMoney, segmentAt, type Segment } from "./extract";
+
+export interface ClauseRule {
+  id: string;
+  title: string;
+  severity: Severity;
+  pattern: RegExp;
+  explanation: string;
+  suggestion: string;
+  /** Limit to these document types. Omit for all. */
+  only?: DocType[];
+}
+
+/**
+ * Clause library. Each rule is a pattern people miss and later regret.
+ * Wording is written for a general reader, not a lawyer.
+ */
+export const CLAUSE_RULES: ClauseRule[] = [
+  {
+    id: "auto_renewal",
+    title: "Renews automatically",
+    severity: "medium",
+    pattern: /\b(auto(?:matically)?[- ]?renew(?:s|al|ed)?|renews? automatically|will renew|continuous service agreement|evergreen)\b/i,
+    explanation: "The agreement continues and keeps charging you unless you cancel in time.",
+    suggestion: "Put the cancellation deadline in your calendar now, even if you plan to stay.",
+  },
+  {
+    id: "cancellation_notice",
+    title: "Advance notice needed to cancel",
+    severity: "medium",
+    pattern: /\b(\d{1,3}|thirty|sixty|ninety)\s*(?:\(\d+\)\s*)?days?'?\s*(?:prior |advance |written )*notice\b|\bnotice of (?:cancellation|termination|non-renewal)\b/i,
+    explanation: "You must tell them some time before you want to leave. Missing the window can lock you in for another term.",
+    suggestion: "Work out the last day you can give notice and send it in writing, keeping a copy.",
+  },
+  {
+    id: "early_termination",
+    title: "Fee for leaving early",
+    severity: "high",
+    pattern: /\b(early termination|termination fee|cancellation fee|break fee|lease break|liquidated damages|exit fee|pre-?closure (?:charge|fee))\b/i,
+    explanation: "Ending the agreement before the term is over costs extra.",
+    suggestion: "Ask for the exact amount in writing and whether it reduces over time.",
+  },
+  {
+    id: "arbitration",
+    title: "Gives up your right to go to court",
+    severity: "high",
+    pattern: /\b(binding arbitration|mandatory arbitration|waive (?:your|any) right to (?:a )?(?:jury trial|sue|participate in a class)|class action waiver|class-action waiver)\b/i,
+    explanation: "Disputes go to a private arbitrator instead of a court, and you usually cannot join a group lawsuit.",
+    suggestion: "Look for an opt-out window (often 30 days) and use it if you want to keep your rights.",
+  },
+  {
+    id: "late_fee",
+    title: "Late payment costs extra",
+    severity: "medium",
+    pattern: /\b(late (?:payment )?(?:fee|charge|penalty)|penalty (?:interest|charge)|charged? .{0,30}if (?:payment is )?(?:not received|late)|delayed payment (?:charge|surcharge))\b/i,
+    explanation: "Paying even a day late adds a fee or higher interest.",
+    suggestion: "Set up a reminder a few days before the due date, or autopay the minimum.",
+  },
+  {
+    id: "rate_change",
+    title: "Rate can go up",
+    severity: "high",
+    pattern: /\b(variable rate|adjustable rate|rate (?:may|will|can) (?:increase|change|adjust)|introductory (?:rate|apr|period|price)|promotional (?:rate|apr|period|price)|penalty apr|after the (?:intro|promotional|introductory) period|price (?:may|will) increase)\b/i,
+    explanation: "What you pay now is not what you will pay later. The price or interest rate can rise.",
+    suggestion: "Find the rate after the promotion ends and calculate the real yearly cost.",
+  },
+  {
+    id: "collections",
+    title: "Threat of collections or credit damage",
+    severity: "high",
+    pattern: /\b(referred to (?:a )?collections?|collection agency|sent to collections|credit (?:bureau|reporting agenc(?:y|ies))|report(?:ed)? to (?:the )?credit|legal action|this is an attempt to collect a debt|debt collector|collection action|wage garnishment|garnish(?:ment|ed)?|attach(?:ment of)? (?:your )?(?:wages|bank account))\b/i,
+    explanation: "Not responding could hurt your credit score or lead to legal action.",
+    suggestion: "Respond before the deadline. You can ask for an itemized statement or proof of the debt first.",
+  },
+  {
+    id: "non_refundable",
+    title: "Money is not refundable",
+    severity: "medium",
+    pattern: /\b(non-?refundable|no refunds?|not refundable|all sales are final|forfeit(?:ed|s)?)\b/i,
+    explanation: "Money you pay may not come back, even if plans change.",
+    suggestion: "Check exactly which payments are non-refundable before paying.",
+  },
+  {
+    id: "liability_waiver",
+    title: "Limits what they are responsible for",
+    severity: "medium",
+    pattern: /\b(hold harmless|indemnify|limitation of liability|not (?:be )?(?:liable|responsible) for|waive(?:s|r)? (?:all |any )?claims?|at your own risk|as is)\b/i,
+    explanation: "If something goes wrong, the other side has limited what it will pay for, and you may have to cover their costs.",
+    suggestion: "Ask what happens in the most likely problem cases, and get answers in writing.",
+  },
+  {
+    id: "unilateral_change",
+    title: "They can change the terms",
+    severity: "medium",
+    pattern: /\b((?:we|company|lender|landlord) (?:may|reserves? the right to) (?:change|modify|amend|update)(?: these| the)? (?:terms|agreement|fees|prices)|at (?:our|its) (?:sole )?discretion|subject to change without notice)\b/i,
+    explanation: "The other side can change prices or terms after you agree.",
+    suggestion: "Check how they must notify you of changes and whether you can leave without a fee if they do.",
+  },
+  {
+    id: "data_sharing",
+    title: "Your data may be shared or sold",
+    severity: "low",
+    pattern: /\b(share (?:your )?(?:personal )?(?:information|data) with (?:our )?(?:third parties|partners|affiliates)|sell (?:your )?(?:personal )?(?:information|data)|marketing partners)\b/i,
+    explanation: "Your personal information may go to other companies, often for marketing.",
+    suggestion: "Look for a privacy opt-out and use it.",
+  },
+  {
+    id: "prepayment_penalty",
+    title: "Penalty for paying off early",
+    severity: "medium",
+    pattern: /\b(prepayment (?:penalty|charge|fee)|foreclosure charges?|early (?:re)?payment (?:fee|charge|penalty))\b/i,
+    explanation: "Paying the loan off early costs you a fee, which reduces the benefit of clearing debt.",
+    suggestion: "Ask whether the penalty ends after a period, and compare against other lenders.",
+    only: ["loan_credit", "other"],
+  },
+  {
+    id: "balloon_payment",
+    title: "Large final payment",
+    severity: "high",
+    pattern: /\b(balloon payment|final lump sum|residual (?:value|payment))\b/i,
+    explanation: "Monthly payments look small because a big payment is due at the end.",
+    suggestion: "Make sure you can afford the final payment or know how you would refinance it.",
+  },
+  {
+    id: "out_of_network",
+    title: "Out-of-network charges",
+    severity: "high",
+    pattern: /\b(out[- ]of[- ]network|not covered|non-covered|balance bill(?:ing)?|denied|claim (?:was )?(?:denied|rejected))\b/i,
+    explanation: "Your insurance did not pay for part of this. Some of these charges can be disputed or appealed.",
+    suggestion: "Ask your insurer why it was not covered, and request an appeal if you believe it should be.",
+    only: ["medical_bill", "insurance", "other"],
+  },
+  {
+    id: "security_deposit",
+    title: "Deposit deductions",
+    severity: "low",
+    pattern: /\b(deduct(?:ed|ions?)? from (?:the )?(?:security )?deposit|deposit (?:will|may) be (?:retained|forfeited|withheld)|cleaning fee|carpet cleaning)\b/i,
+    explanation: "Parts of your deposit may be kept for cleaning or damage.",
+    suggestion: "Photograph the property at move-in and move-out, with dates.",
+    only: ["lease", "other"],
+  },
+  {
+    id: "rent_increase",
+    title: "Rent can increase",
+    severity: "medium",
+    pattern: /\b(rent (?:will|may|shall) (?:increase|be increased|escalate)|annual (?:rent )?(?:increase|escalation)|escalation clause)\b/i,
+    explanation: "Your rent is set to go up during or after the term.",
+    suggestion: "Calculate what you will pay in year two and check local rent increase limits.",
+    only: ["lease", "other"],
+  },
+  {
+    id: "non_compete",
+    title: "Limits where you can work next",
+    severity: "high",
+    pattern: /\b(non-?compete|not (?:to )?(?:engage|work) (?:in|for) (?:any )?compet|restrictive covenant|non-?solicit(?:ation)?)\b/i,
+    explanation: "You may be blocked from working for competitors or contacting clients after you leave.",
+    suggestion: "Check how long it lasts and where it applies. Some places limit or ban these clauses.",
+  },
+  {
+    id: "response_required",
+    title: "A response is required",
+    severity: "high",
+    pattern: /\b(you must (?:respond|reply|appeal|file|submit)|failure to (?:respond|reply|pay|comply)|if you do not (?:respond|reply|pay|act)|right to appeal|request (?:a )?hearing)\b/i,
+    explanation: "Ignoring this letter has consequences. There is a window to respond or appeal.",
+    suggestion: "Note the deadline and send your response in a way you can prove, such as tracked mail or an online portal.",
+  },
+  {
+    id: "personal_guarantee",
+    title: "You are personally responsible",
+    severity: "high",
+    pattern: /\b(personal(?:ly)? guarantee|jointly and severally|co-?signer|guarantor shall)\b/i,
+    explanation: "You can be made to pay the full amount yourself, even if others are also on the agreement.",
+    suggestion: "Only sign if you could afford to cover the whole amount.",
+  },
+];
+
+export function detectClauses(text: string, segs: Segment[], docType: DocType): Risk[] {
+  const risks: Risk[] = [];
+  for (const rule of CLAUSE_RULES) {
+    if (rule.only && !rule.only.includes(docType)) continue;
+    const re = new RegExp(rule.pattern.source, rule.pattern.flags.replace("g", ""));
+    const m = re.exec(text);
+    if (!m) continue;
+    const seg = segmentAt(segs, m.index);
+    if (!seg) continue;
+    risks.push({
+      id: `rule-${rule.id}`,
+      rule: rule.id,
+      title: rule.title,
+      explanation: rule.explanation,
+      suggestion: rule.suggestion,
+      severity: rule.severity,
+      evidence: evidenceFor(seg),
+    });
+  }
+  return risks;
+}
+
+/** Same description and same amount on two different lines. */
+export function detectDuplicateCharges(text: string, segs: Segment[]): Risk[] {
+  const seen = new Map<string, Segment>();
+  const risks: Risk[] = [];
+  for (const f of findMoney(text)) {
+    if (f.negative) continue;
+    const seg = segmentAt(segs, f.index);
+    if (!seg) continue;
+    const label = labelForMoney(seg, f.raw).toLowerCase().replace(/\s+/g, " ");
+    if (label.length < 4 || /total|balance|due|subtotal|payment/.test(label)) continue;
+    const key = `${label}|${f.amount}`;
+    const prev = seen.get(key);
+    if (prev && prev.start !== seg.start) {
+      risks.push({
+        id: `dup-${risks.length}`,
+        rule: "duplicate_charge",
+        title: "Possible duplicate charge",
+        explanation: `"${labelForMoney(seg, f.raw)}" appears twice for ${formatMoney(f.amount, f.currency)}. Billing duplicates are a common error.`,
+        suggestion: "Ask for an itemized bill and confirm whether this was really done twice.",
+        severity: "high",
+        evidence: evidenceFor(seg),
+      });
+    } else {
+      seen.set(key, seg);
+    }
+  }
+  return risks;
+}
