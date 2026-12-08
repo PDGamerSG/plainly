@@ -1,0 +1,134 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { InputPanel, type InputOptions } from "./input-panel";
+import { ProcessingView, type Step } from "./processing-view";
+import { Report } from "./report";
+import { DocumentView } from "./document-view";
+import { analyzeWithRules, redact, type Analysis, type Evidence, type Redaction } from "@/lib/analysis";
+import { todayIso } from "@/lib/analysis/extract";
+import { getSample } from "@/lib/samples";
+import { ingestFile, type IngestProgress } from "@/lib/client/ingest";
+
+export interface AnalysisSession {
+  analysis: Analysis;
+  /** Redacted text that the analysis refers to. */
+  text: string;
+  redactions: Redaction[];
+  fileName?: string;
+  options: InputOptions;
+}
+
+type State =
+  | { kind: "idle" }
+  | { kind: "processing"; steps: Step[]; ingest?: IngestProgress }
+  | { kind: "result"; session: AnalysisSession };
+
+const initialSteps = (withFile: boolean): Step[] => [
+  ...(withFile ? [{ id: "read", label: "Reading your document", status: "active" as const }] : []),
+  { id: "mask", label: "Masking personal details on this device", status: withFile ? "pending" : "active" },
+  { id: "analyze", label: "Finding dates, money, risks and scam signs", status: "pending" },
+];
+
+export function Workspace() {
+  const [state, setState] = useState<State>({ kind: "idle" });
+  const [active, setActive] = useState<Evidence | null>(null);
+  const params = useSearchParams();
+  const router = useRouter();
+  const ran = useRef<string | null>(null);
+
+  const setStep = (id: string, status: Step["status"]) =>
+    setState((s) =>
+      s.kind === "processing" ? { ...s, steps: s.steps.map((st) => (st.id === id ? { ...st, status } : st)) } : s,
+    );
+
+  const run = useCallback(async (input: { text?: string; file?: File; options: InputOptions; fileName?: string }) => {
+    setActive(null);
+    setState({ kind: "processing", steps: initialSteps(Boolean(input.file)) });
+    try {
+      let raw = input.text ?? "";
+      let fileName = input.fileName;
+      if (input.file) {
+        const res = await ingestFile(input.file, (p) =>
+          setState((s) => (s.kind === "processing" ? { ...s, ingest: p } : s)),
+        );
+        raw = res.text;
+        fileName = res.fileName;
+        setStep("read", "done");
+        setStep("mask", "active");
+      }
+      const { text, redactions } = redact(raw);
+      await new Promise((r) => setTimeout(r, 250));
+      setStep("mask", "done");
+      setStep("analyze", "active");
+
+      let analysis: Analysis;
+      let finalText = text;
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            text,
+            redactionCount: redactions.length,
+            language: input.options.language,
+            readingLevel: input.options.readingLevel,
+            useAi: input.options.useAi,
+            today: todayIso(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Analysis failed.");
+        analysis = data.analysis;
+        finalText = data.text ?? text;
+        if (data.warning) toast.warning(data.warning);
+      } catch (err) {
+        if (err instanceof Error && /too long|more text/i.test(err.message)) throw err;
+        // Offline or server error: the rules engine runs fine in the browser too.
+        analysis = analyzeWithRules(text, { redactionCount: redactions.length });
+        toast.info("Analyzed on this device with the built-in rules engine.");
+      }
+      setStep("analyze", "done");
+      setState({ kind: "result", session: { analysis, text: finalText, redactions, fileName, options: input.options } });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Something went wrong reading that document.");
+      setState({ kind: "idle" });
+    }
+  }, []);
+
+  // ?sample=medical-bill opens a sample straight away.
+  useEffect(() => {
+    const id = params.get("sample");
+    if (!id || ran.current === id) return;
+    const sample = getSample(id);
+    if (!sample) return;
+    const t = setTimeout(() => {
+      ran.current = id;
+      void run({
+        text: sample.text,
+        fileName: `${sample.title} (sample)`,
+        options: { language: "en", readingLevel: "standard", useAi: true },
+      });
+    }, 0);
+    return () => clearTimeout(t);
+  }, [params, run]);
+
+  const reset = () => {
+    setState({ kind: "idle" });
+    setActive(null);
+    if (params.get("sample")) router.replace("/app");
+    ran.current = null;
+  };
+
+  if (state.kind === "idle") return <InputPanel onSubmit={run} />;
+  if (state.kind === "processing") return <ProcessingView steps={state.steps} ingest={state.ingest} />;
+
+  return (
+    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <Report session={state.session} onReset={reset} onFocusEvidence={setActive} activeEvidence={active} />
+      <DocumentView session={state.session} active={active} onClear={() => setActive(null)} />
+    </div>
+  );
+}
