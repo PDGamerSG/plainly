@@ -1,11 +1,360 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import { Calculator, Check, Copy, Download, Loader2, MessageCircleQuestion, PenLine, Quote, Send, Sparkles, TriangleAlert } from "lucide-react";
+import { toast } from "sonner";
+import { TabsContent } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import { buildMathChecks } from "@/lib/mathchecks";
+import { LETTER_KINDS, suggestedLetters, templateLetter, type LetterKind } from "@/lib/letters";
+import { retrieve } from "@/lib/ask";
+import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
 
-/** Tabs that need a model or external API (Ask, Reply letter, Check the math). */
-export const EXTRA_TABS: { value: string; label: string }[] = [];
+export const EXTRA_TABS: { value: string; label: string }[] = [
+  { value: "ask", label: "Ask" },
+  { value: "letter", label: "Reply letter" },
+  { value: "math", label: "Check the math" },
+];
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function ReportExtras(props: { session: AnalysisSession }) {
-  return null;
+interface Status {
+  ai: { provider: string; model: string } | null;
+  wolfram: boolean;
+}
+
+function useStatus() {
+  const [status, setStatus] = useState<Status | null>(null);
+  useEffect(() => {
+    fetch("/api/status")
+      .then((r) => r.json())
+      .then(setStatus)
+      .catch(() => setStatus({ ai: null, wolfram: false }));
+  }, []);
+  return status;
+}
+
+export function ReportExtras({ session }: { session: AnalysisSession }) {
+  const status = useStatus();
+  return (
+    <>
+      <TabsContent value="ask" className="mt-5">
+        <AskPanel session={session} status={status} />
+      </TabsContent>
+      <TabsContent value="letter" className="mt-5">
+        <LetterPanel session={session} />
+      </TabsContent>
+      <TabsContent value="math" className="mt-5">
+        <MathPanel session={session} status={status} />
+      </TabsContent>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+interface Turn {
+  role: "user" | "assistant";
+  content: string;
+  quotes?: string[];
+}
+
+const STARTERS: Record<string, string[]> = {
+  default: ["What happens if I pay late?", "Can I cancel this?", "What am I agreeing to?"],
+  medical_bill: ["Why is the CT scan listed twice?", "What happens if I don't pay by the due date?", "Is there financial assistance?"],
+  lease: ["How do I get my deposit back?", "What if I need to move out early?", "When does the rent go up?"],
+  loan_credit: ["What is the rate after the intro period?", "How do I reject arbitration?", "What fees could I be charged?"],
+  tax_government: ["What if I disagree?", "How long do I have to respond?", "What happens if I ignore this?"],
+  message: ["Is this really from my bank?", "What should I do now?"],
+};
+
+function AskPanel({ session, status }: { session: AnalysisSession; status: Status | null }) {
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const starters = STARTERS[session.analysis.docType] ?? STARTERS.default;
+
+  const ask = async (question: string) => {
+    if (!question.trim() || busy) return;
+    const next: Turn[] = [...turns, { role: "user", content: question }];
+    setTurns(next);
+    setQ("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          text: session.text,
+          question,
+          language: session.options.language,
+          history: turns.slice(-8).map((t) => ({ role: t.role, content: t.content })),
+        }),
+      });
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setTurns([...next, { role: "assistant", content: data.answer, quotes: data.quotes }]);
+    } catch {
+      const quotes = retrieve(session.text, question);
+      setTurns([
+        ...next,
+        {
+          role: "assistant",
+          content: quotes.length ? "Here is what the document says that relates to your question:" : "I couldn't find that in the document.",
+          quotes,
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <MessageCircleQuestion className="size-4" aria-hidden />
+        {status?.ai ? "Answers come only from this document, with quotes." : "Without an AI model connected, answers show the most relevant lines from the document."}
+      </p>
+      {turns.length === 0 && (
+        <div className="flex flex-wrap gap-2">
+          {starters.map((s) => (
+            <button key={s} onClick={() => ask(s)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:border-primary/50">
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      <ol className="space-y-3" aria-live="polite">
+        {turns.map((t, i) => (
+          <li key={i} className={cn("flex", t.role === "user" && "justify-end")}>
+            <div
+              className={cn(
+                "max-w-[90%] rounded-2xl px-4 py-2.5 text-[15px]",
+                t.role === "user" ? "bg-primary text-primary-foreground" : "border border-border bg-card",
+              )}
+            >
+              <p className="whitespace-pre-wrap text-pretty">{t.content}</p>
+              {t.quotes && t.quotes.length > 0 && (
+                <ul className="mt-2 space-y-1.5">
+                  {t.quotes.map((qt) => (
+                    <li key={qt} className="flex gap-1.5 text-xs text-muted-foreground">
+                      <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
+                      <span className="mark text-foreground">{qt}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+        {busy && (
+          <li className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" /> Reading the document…
+          </li>
+        )}
+      </ol>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void ask(q);
+        }}
+      >
+        <label htmlFor="ask-q" className="sr-only">
+          Ask a question about this document
+        </label>
+        <Input id="ask-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask anything about this document…" className="h-10 bg-card" />
+        <Button type="submit" size="lg" className="h-10" disabled={busy || q.trim().length < 2} aria-label="Ask">
+          <Send aria-hidden />
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function LetterPanel({ session }: { session: AnalysisSession }) {
+  const a = session.analysis;
+  const suggested = useMemo(() => suggestedLetters(a), [a]);
+  const [kind, setKind] = useState<LetterKind>(suggested[0] ?? "clarify_terms");
+  const [name, setName] = useState("");
+  const [notes, setNotes] = useState("");
+  const [letter, setLetter] = useState<{ subject: string; body: string; source?: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const draft = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/letter", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind, analysis: a, yourName: name, notes, language: session.options.language }),
+      });
+      if (!res.ok) throw new Error();
+      setLetter(await res.json());
+    } catch {
+      setLetter({ ...templateLetter(kind, a, { yourName: name, notes }), source: "template" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const ordered = [
+    ...LETTER_KINDS.filter((k) => suggested.includes(k.id)),
+    ...LETTER_KINDS.filter((k) => !suggested.includes(k.id)),
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-2 sm:grid-cols-2">
+        {ordered.map((k) => (
+          <button
+            key={k.id}
+            onClick={() => {
+              setKind(k.id);
+              setLetter(null);
+            }}
+            className={cn(
+              "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
+              kind === k.id ? "border-primary bg-primary/[0.06]" : "border-border bg-card hover:border-primary/40",
+            )}
+            aria-pressed={kind === k.id}
+          >
+            <span>{k.label}</span>
+            {suggested.includes(k.id) && <span className="text-[10px] font-medium tracking-wide text-primary uppercase">Suggested</span>}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+        <label className="space-y-1 text-sm">
+          <span className="font-medium">Your name</span>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Stays on your device unless AI is on" className="bg-card" />
+        </label>
+        <label className="space-y-1 text-sm">
+          <span className="font-medium">Anything to add?</span>
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. I only had one CT scan that day" className="bg-card" />
+        </label>
+      </div>
+      <Button onClick={draft} disabled={busy}>
+        {busy ? <Loader2 className="animate-spin" aria-hidden /> : <PenLine aria-hidden />} Draft the letter
+      </Button>
+
+      {letter && (
+        <div className="rounded-xl border border-border bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
+            <p className="min-w-0 truncate text-sm font-medium">{letter.subject}</p>
+            <div className="flex gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard.writeText(`${letter.subject}\n\n${letter.body}`);
+                  toast.success("Letter copied");
+                }}
+              >
+                <Copy aria-hidden /> Copy
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => downloadFile("plainly-letter.txt", `${letter.subject}\n\n${letter.body}`, "text/plain")}>
+                <Download aria-hidden /> Save
+              </Button>
+            </div>
+          </div>
+          <Textarea
+            value={letter.body}
+            onChange={(e) => setLetter({ ...letter, body: e.target.value })}
+            className="min-h-80 rounded-none border-0 bg-transparent font-serif text-[15px] leading-relaxed focus-visible:ring-0"
+            aria-label="Letter text (editable)"
+          />
+          <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+            {letter.source === "ai" ? (
+              <span className="inline-flex items-center gap-1">
+                <Sparkles className="size-3" /> Drafted with AI from your document. Fill in anything in [brackets] and check it before sending.
+              </span>
+            ) : (
+              "Template filled from your document. Fill in anything in [brackets] and check it before sending."
+            )}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function MathPanel({ session, status }: { session: AnalysisSession; status: Status | null }) {
+  const checks = useMemo(() => buildMathChecks(session.analysis), [session.analysis]);
+  const [verified, setVerified] = useState<Record<string, { result?: string; error?: string; busy?: boolean }>>({});
+
+  const verify = async (id: string, query: string) => {
+    setVerified((v) => ({ ...v, [id]: { busy: true } }));
+    try {
+      const res = await fetch("/api/compute", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      const data = await res.json();
+      setVerified((v) => ({ ...v, [id]: res.ok ? { result: data.result } : { error: data.error } }));
+    } catch {
+      setVerified((v) => ({ ...v, [id]: { error: "Could not reach Wolfram|Alpha." } }));
+    }
+  };
+
+  if (!checks.length)
+    return (
+      <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+        <Calculator className="size-4" aria-hidden /> No calculations to check in this document.
+      </p>
+    );
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        We recalculate the numbers ourselves.{" "}
+        {status?.wolfram ? "You can also verify each one with Wolfram|Alpha." : "Connect Wolfram|Alpha to verify each calculation independently."}
+      </p>
+      {checks.map((c) => {
+        const v = verified[c.id];
+        return (
+          <article
+            key={c.id}
+            className={cn(
+              "rounded-lg border p-4",
+              c.status === "warn" ? "border-risk-medium/40 bg-risk-medium/[0.05]" : c.status === "ok" ? "border-safe/30 bg-safe/[0.04]" : "border-border bg-card",
+            )}
+          >
+            <h3 className="flex items-center gap-2 font-medium">
+              {c.status === "warn" ? (
+                <TriangleAlert className="size-4 text-risk-medium" aria-hidden />
+              ) : c.status === "ok" ? (
+                <Check className="size-4 text-safe" aria-hidden />
+              ) : (
+                <Calculator className="size-4 text-primary" aria-hidden />
+              )}
+              {c.title}
+            </h3>
+            <p className="mt-1.5 text-sm text-pretty">{c.result}</p>
+            <p className="mt-2 rounded bg-muted/70 px-2 py-1 font-mono text-xs text-muted-foreground">{c.working}</p>
+            {status?.wolfram && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                <Button size="xs" variant="outline" onClick={() => verify(c.id, c.wolframQuery)} disabled={v?.busy}>
+                  {v?.busy ? <Loader2 className="animate-spin" /> : null} Verify with Wolfram|Alpha
+                </Button>
+                {v?.result && (
+                  <span className="text-safe">
+                    Wolfram|Alpha: <span className="font-mono">{v.result}</span>
+                  </span>
+                )}
+                {v?.error && <span className="text-risk-high">{v.error}</span>}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  );
 }
