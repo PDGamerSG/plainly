@@ -1,0 +1,93 @@
+# Devpost submission: Plainly
+
+Copy each section into the matching Devpost field.
+
+**Title:** Plainly
+
+**Tagline:** Understand any document before you sign or pay.
+
+**Primary domain:** Artificial Intelligence & Machine Learning
+**Also relevant to:** Financial Technology, Healthcare, Cybersecurity & Digital Privacy, Social Impact
+
+**Links:** source code at https://github.com/PDGamerSG/plainly (add the live demo URL and video link here)
+
+---
+
+## Inspiration
+
+Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported $12.5 billion in fraud losses in 2024, up 25% on 2023, according to the FTC.
+
+People with lawyers, accountants or a relative who "reads this stuff" are protected. Everyone else guesses. We wanted to give everyone that friend.
+
+## What it does
+
+You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plainly:
+
+- masks personal details on your device before anything is analyzed;
+- writes a one-line bottom line and a plain summary, in 12 languages and three reading levels;
+- lists every deadline, including computed ones like "within 30 days of the notice date" or "60 days' notice before the lease ends", and exports them to your calendar with reminders;
+- lists every amount and recalculates the math (line items vs. amount due, savings if a duplicate charge is removed, interest, rent increases), with Wolfram|Alpha verification;
+- flags risky terms such as auto-renewal, binding arbitration, collections threats, rate jumps, early termination fees and out-of-network charges, and catches duplicate charges;
+- scores scam risk from pressure tactics, threats, gift card or crypto requests, OTP requests and lookalike links;
+- answers your questions using only the document, with quotes;
+- drafts the reply: dispute, itemized bill request, payment plan, appeal, cancellation, debt validation, or a scam report;
+- keeps a vault with one timeline of every upcoming date across your documents.
+
+Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
+
+## How we built it
+
+- **Next.js 16, React 19, TypeScript, Tailwind CSS 4**, with shadcn/ui components on Base UI and a custom paper-and-ink design.
+- **On-device reading:** unpdf (pdf.js) for PDFs and tesseract.js for photos, both in the browser.
+- **On-device redaction:** pattern rules with checksum validation (Luhn for cards, Verhoeff for Aadhaar) so ordinary numbers are not masked by mistake. The server masks again as a second layer.
+- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 19 clause rules, duplicate-charge detection and a weighted scam model. Every finding carries character offsets into the masked text.
+- **AI layer (optional):** Claude through the Anthropic SDK with structured outputs, or any OpenAI-compatible provider (Groq, Cerebras, Gemini, OpenRouter, Ollama). The model rewrites the explanation for the reader and may add risks, but only if it quotes the document exactly; it cannot remove rules findings.
+- **Wolfram|Alpha LLM API** verifies arithmetic. Only numbers are sent, never document text.
+- **Vitest** unit tests cover redaction, extraction, every sample document, math checks, letters and calendar output.
+
+## Challenges we ran into
+
+- **Dates are messy.** "March 14", "14/03/2027", "within thirty (30) days of the notice date" and "sixty (60) days' written notice before the end of the term" all need different handling. Ledger rows like "11/18/2026 Insurance payment" look like deadlines but are history.
+- **Redaction without breaking meaning.** Masking too little leaks data; masking too much hides the amounts and dates people need. Checksums and context labels solved most false positives.
+- **Trusting AI output.** We made the rules engine the source of truth and required exact quotes for anything the model adds.
+
+## Accomplishments that we're proud of
+
+- It works fully without any API key, and gets better when one is added.
+- Every claim is traceable to a sentence in the document.
+- Personal data never leaves the device unmasked.
+- The same engine is a JSON API that a bank, insurer, hospital or legal aid group can embed.
+
+## What we learned
+
+Most of the value is in structure, not prose: a date with its purpose and source, an amount with its type, a risk with the clause that causes it. AI is most useful for the last step, explaining that structure to a specific person in their language.
+
+## What's next for Plainly
+
+- Email-in and WhatsApp intake, and a mobile app with camera capture
+- Accounts with end-to-end encrypted sync and family sharing
+- Region packs for the US, India, UK and EU with local consumer and tenant rights references
+- A team workspace for legal aid caseworkers
+- A public API and embeddable widget for banks, insurers, utilities and hospitals
+
+## Built with
+
+nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, vitest, sonner
+
+## Third-party APIs and libraries
+
+Anthropic API (Claude) and OpenAI-compatible model providers are optional and used only for the explanation layer. Wolfram|Alpha LLM API is used for calculation checks. pdf.js (via unpdf) and Tesseract (via tesseract.js) are open-source libraries. All sample documents are fictional.
+
+---
+
+## Demo video script (about 2 minutes)
+
+1. **0:00** Landing page. "This is a hospital bill. Do you know what's wrong with it?"
+2. **0:10** Click *Try a sample medical bill*. Show the processing steps, point out masking on the device.
+3. **0:25** Bottom line: "Don't pay yet." Flags tab: duplicate CT scan; click the quote and show the highlight in the document.
+4. **0:45** Check the math: the items add up, and removing the duplicate saves $2,310.
+5. **1:00** Reply letter: generate the dispute letter, copy it.
+6. **1:10** Dates tab: export to calendar.
+7. **1:20** New document: the suspicious email sample. Scam score, signals, "Do not reply, click, call or pay."
+8. **1:35** Lease sample: auto-renewal, arbitration, last day to give notice computed from the term end.
+9. **1:50** Vault timeline. Close on the privacy promise and the API for teams.

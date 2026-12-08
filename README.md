@@ -1,36 +1,113 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Plainly
 
-## Getting Started
+**Understand any document before you sign or pay.**
 
-First, run the development server:
+Plainly turns bills, leases, loan offers, medical statements, government notices and suspicious messages into plain language. It shows what you owe, what is due when, what looks wrong, whether it is a scam, and drafts the reply. Personal details are masked on your device before any text is analyzed.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Landing page](docs/screenshots/landing.jpg)
+
+## Why
+
+Paperwork is where people lose money quietly. US consumers reported **$12.5 billion** in fraud losses in 2024, up 25% on the year before (FTC). On top of that come billing errors nobody checked, auto-renewals nobody noticed, late fees from deadlines buried on page three, and appeals never filed because the letter was unreadable. The people hit hardest have the least time, the least legal help, and often a different first language.
+
+## What it does
+
+| | |
+| --- | --- |
+| **Reads anything** | PDFs (pdf.js), phone photos and screenshots (Tesseract OCR), pasted text. All in the browser. |
+| **Masks personal data first** | Names, emails, phones, card numbers (Luhn), SSN, Aadhaar (Verhoeff), PAN, IBAN, account IDs and addresses are masked before text leaves the device, and again on the server. |
+| **Plain-language summary** | A one-line bottom line and a short summary, in 12 languages and three reading levels. |
+| **Deadlines** | Every date with its purpose, including computed ones ("respond within 30 days", "60 days' notice before the term ends"). Export to any calendar with reminders. |
+| **Money** | Every amount classified as due, charge, credit, fee or rate. |
+| **Risk flags** | 19 clause patterns (auto-renewal, arbitration, collections, rate jumps, early termination fees, out-of-network charges...) and duplicate-charge detection. |
+| **Scam check** | A 0-100 score from pressure tactics, threats, gift card and crypto requests, OTP requests, shortened and lookalike links. |
+| **Evidence for everything** | Each finding links to the exact sentence it came from, highlighted in the document panel. |
+| **Ask** | Questions answered only from the document, with verified quotes. |
+| **Reply letters** | Dispute a charge, request an itemized bill, ask for a payment plan, appeal, cancel, demand debt validation, report a scam. |
+| **Check the math** | Recomputes totals, duplicate savings, interest and increases; verifies with Wolfram\|Alpha when connected. |
+| **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser. |
+| **Accessible** | Read aloud, print view, keyboard friendly, reduced-motion support. |
+
+![Findings linked to the source text](docs/screenshots/flags.jpg)
+
+<p>
+  <img src="docs/screenshots/scam-mobile.jpg" alt="Scam check on mobile" width="260" />
+  <img src="docs/screenshots/vault.jpg" alt="Deadline vault" width="520" />
+</p>
+
+## How it works
+
+```
+Browser                                        Server (Next.js route handlers)
+PDF text (unpdf) ─┐
+Photo OCR (tesseract.js) ─┼─> text ─> mask PII ─> POST /api/analyze ─> mask again
+Paste / samples ──┘                                     ├─> rules engine (always)
+                                                        └─> AI model (optional) ─> merge
+                                              POST /api/ask      grounded Q&A
+                                              POST /api/letter   reply drafts
+                                              POST /api/compute  Wolfram|Alpha
+Vault (localStorage), .ics export, print, read aloud
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The **rules engine** (`src/lib/analysis`) is deterministic and tested. It runs with no API keys and gives the reliable backbone: dates, amounts, clause risks, scam signals and the exact offsets of each quote.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The **AI layer** (`src/lib/llm`) is optional. It rewrites the explanation for the reader's language and reading level and adds risks the rules missed. It cannot remove a rules finding, and a model-proposed risk is kept only if its quote appears verbatim in the document. Providers:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Claude through the official Anthropic SDK, with structured outputs and server-side refusal fallback (default model `claude-opus-5-5`)
+- Any OpenAI-compatible endpoint: Groq, Cerebras, Gemini, OpenRouter, Llama API or a local Ollama. Several have free tiers.
 
-## Learn More
+## Run it
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open http://localhost:3000 and try a sample. It works with no keys.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To enable AI and Wolfram|Alpha, copy `.env.example` to `.env.local` and fill in any of:
 
-## Deploy on Vercel
+```bash
+ANTHROPIC_API_KEY=...          # Claude
+OPENAI_COMPAT_BASE_URL=...     # or any OpenAI-compatible provider
+OPENAI_COMPAT_API_KEY=...
+OPENAI_COMPAT_MODEL=...
+WOLFRAM_APP_ID=...             # free developer AppID
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Other scripts: `npm test` (unit tests), `npm run lint`, `npm run build`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API
+
+The same engine is available as JSON for banks, insurers, hospitals and legal aid teams. See `/developers` in the app.
+
+```bash
+curl -X POST http://localhost:3000/api/analyze \
+  -H "content-type: application/json" \
+  -d '{"text":"Amount due: $842.17. You must respond within 30 days of the notice date.","language":"es","readingLevel":"simple"}'
+```
+
+## Project layout
+
+```
+src/lib/analysis/     redaction, extraction, clause rules, scam model, engine, tests
+src/lib/llm/          provider interface and AI enhancement
+src/lib/client/       in-browser file reading and the vault
+src/lib/letters.ts    reply letter templates
+src/lib/mathchecks.ts arithmetic checks
+src/app/api/          analyze, ask, letter, compute, status
+src/components/       landing, analyzer workspace, vault
+docs/PLAN.md          research, market fit, architecture, roadmap
+```
+
+## Built with
+
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui on Base UI, zod, unpdf (pdf.js), tesseract.js, the Anthropic TypeScript SDK, the Wolfram|Alpha LLM API, Sonner, Lucide icons, Vitest.
+
+## Limits
+
+Plainly explains documents. It is not legal, medical, tax or financial advice. Automatic masking catches common formats but is not perfect. OCR quality depends on the photo.
+
+## License
+
+MIT
