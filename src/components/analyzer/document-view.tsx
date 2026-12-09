@@ -5,6 +5,7 @@ import { EyeOff, X } from "lucide-react";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n";
 
 interface Range {
   start: number;
@@ -23,6 +24,7 @@ export function DocumentView({
   onClear: () => void;
 }) {
   const { analysis, text } = session;
+  const t = useT();
   const activeRef = useRef<HTMLElement | null>(null);
 
   const ranges = useMemo(() => {
@@ -83,8 +85,7 @@ export function DocumentView({
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{session.fileName ?? "Pasted text"}</p>
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
-              <EyeOff className="size-3" aria-hidden /> {analysis.stats.redactions} personal detail{analysis.stats.redactions === 1 ? "" : "s"} masked ·{" "}
-              {analysis.stats.words.toLocaleString()} words
+              <EyeOff className="size-3" aria-hidden /> {analysis.stats.redactions} {t("doc.masked")} · {analysis.stats.words.toLocaleString()} {t("doc.words")}
             </p>
           </div>
           {active && (
@@ -94,10 +95,10 @@ export function DocumentView({
           )}
         </div>
         <div className="flex gap-3 border-b border-border px-4 py-2 text-[11px] text-muted-foreground">
-          <Legend className="bg-risk-high/20" label="Risk" />
-          <Legend className="bg-highlight/70" label="Date" />
-          <Legend className="bg-primary/15" label="Amount due" />
-          <Legend className="bg-risk-medium/25" label="Scam sign" />
+          <Legend className="bg-risk-high/20" label={t("doc.risk")} />
+          <Legend className="bg-highlight/70" label={t("doc.date")} />
+          <Legend className="bg-primary/15" label={t("doc.due")} />
+          <Legend className="bg-risk-medium/25" label={t("doc.scam")} />
         </div>
         <div className="paper flex-1 overflow-auto px-5 py-4">
           <pre className="font-mono text-[12.5px] leading-[28px] whitespace-pre-wrap break-words">

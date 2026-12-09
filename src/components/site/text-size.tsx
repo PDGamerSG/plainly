@@ -1,17 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { TEXT_SIZE_KEY as KEY } from "@/lib/boot-scripts";
 import { cn } from "@/lib/utils";
 
-const KEY = "plainly.textSize";
 const SIZES = [
   { id: "100", label: "A", title: "Normal text" },
   { id: "112.5", label: "A", title: "Larger text" },
   { id: "125", label: "A", title: "Largest text" },
 ] as const;
 
-/** Runs before paint (inlined in the layout) so the page never jumps size. */
-export const TEXT_SIZE_SCRIPT = `try{var s=localStorage.getItem("${KEY}");if(s&&s!=="100")document.documentElement.style.fontSize=s+"%"}catch(e){}`;
 
 function subscribe(cb: () => void) {
   window.addEventListener("plainly:textsize", cb);

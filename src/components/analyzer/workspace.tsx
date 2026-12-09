@@ -12,6 +12,10 @@ import { todayIso } from "@/lib/analysis/extract";
 import { getSample } from "@/lib/samples";
 import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
 import { saveToVault } from "@/lib/client/vault";
+import { readUiLang } from "@/lib/i18n";
+
+/** Toasts fire outside render, so they read the saved interface language directly. */
+const hi = () => readUiLang() === "hi";
 
 /** Mask locally, then analyze on the server, falling back to the in-browser rules engine. */
 async function analyzeText(raw: string, options: InputOptions) {
@@ -99,8 +103,8 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
           setStep(`doc-${i}`, "done");
         }
       }
-      if (saved) toast.success(`Saved ${saved} ${saved === 1 ? "document" : "documents"} to your vault.`);
-      if (failed.length) toast.error(`Could not read: ${failed.join(", ")}`);
+      if (saved) toast.success(hi() ? `${saved} दस्तावेज़ सेव हो गए।` : `Saved ${saved} ${saved === 1 ? "document" : "documents"} to your vault.`);
+      if (failed.length) toast.error(`${hi() ? "पढ़ा नहीं जा सका" : "Could not read"}: ${failed.join(", ")}`);
       if (saved) router.push("/vault");
       else setState({ kind: "idle" });
     },
@@ -131,13 +135,13 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
       setStep("analyze", "active");
       const r = await analyzeText(raw, input.options);
       if (r.warning) toast.warning(r.warning);
-      if (r.local) toast.info("Analyzed on this device with the built-in rules engine.");
+      if (r.local) toast.info(hi() ? "इसी डिवाइस पर अपने नियम-इंजन से समझाया गया।" : "Analyzed on this device with the built-in rules engine.");
       const { analysis, redactions } = r;
       const finalText = r.text;
       setStep("analyze", "done");
       setState({ kind: "result", session: { analysis, text: finalText, redactions, fileName, options: input.options } });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong reading that document.");
+      toast.error(err instanceof Error ? err.message : hi() ? "यह दस्तावेज़ पढ़ने में कुछ गड़बड़ हुई।" : "Something went wrong reading that document.");
       setState({ kind: "idle" });
     }
   }, [runBatch]);

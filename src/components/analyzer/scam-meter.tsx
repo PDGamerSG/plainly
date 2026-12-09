@@ -1,32 +1,24 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import type { ScamAssessment } from "@/lib/analysis";
+import { useT, type MsgKey } from "@/lib/i18n";
 
-const COPY: Record<ScamAssessment["verdict"], { label: string; body: string; tone: string }> = {
-  likely_safe: {
-    label: "No strong scam signs",
-    body: "This reads like a normal document. Still, never share passwords or one-time codes.",
-    tone: "text-safe",
-  },
-  be_careful: {
-    label: "Be careful",
-    body: "Some warning signs. Confirm it through the organisation's official website or phone number before acting.",
-    tone: "text-risk-medium",
-  },
-  likely_scam: {
-    label: "Likely a scam",
-    body: "Several classic scam tactics. Do not click, reply, call or pay.",
-    tone: "text-risk-high",
-  },
+const COPY: Record<ScamAssessment["verdict"], { label: MsgKey; body: MsgKey; tone: string }> = {
+  likely_safe: { label: "scam.safe", body: "scam.safeBody", tone: "text-safe" },
+  be_careful: { label: "scam.careful", body: "scam.carefulBody", tone: "text-risk-medium" },
+  likely_scam: { label: "scam.likely", body: "scam.likelyBody", tone: "text-risk-high" },
 };
 
 export function ScamMeter({ score, verdict }: { score: number; verdict: ScamAssessment["verdict"] }) {
+  const t = useT();
   const c = COPY[verdict];
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className={cn("font-serif text-2xl", c.tone)}>{c.label}</p>
-          <p className="mt-1 max-w-md text-sm text-muted-foreground text-pretty">{c.body}</p>
+          <p className={cn("font-serif text-2xl", c.tone)}>{t(c.label)}</p>
+          <p className="mt-1 max-w-md text-sm text-muted-foreground text-pretty">{t(c.body)}</p>
         </div>
         <p className="font-mono text-3xl tabular-nums">
           {score}
@@ -47,8 +39,8 @@ export function ScamMeter({ score, verdict }: { score: number; verdict: ScamAsse
         />
       </div>
       <div className="mt-1.5 flex justify-between text-[11px] text-muted-foreground">
-        <span>Looks normal</span>
-        <span>Classic scam</span>
+        <span>{t("scam.normal")}</span>
+        <span>{t("scam.classic")}</span>
       </div>
     </div>
   );

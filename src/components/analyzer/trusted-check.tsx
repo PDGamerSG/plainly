@@ -9,15 +9,39 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { cn } from "@/lib/utils";
 import type { Analysis } from "@/lib/analysis";
 import { shareLinks, trustedCheckMessage } from "@/lib/share";
-import { useT } from "@/lib/i18n";
+import { useT, useUiLang } from "@/lib/i18n";
+
+const TC = {
+  en: {
+    title: "Check with someone you trust",
+    desc: "Scammers rush you and tell you to keep it secret. A second opinion from family, a friend or a caseworker stops both. Personal details stay masked.",
+    msg: "Message",
+    sms: "Text message",
+    email: "Email",
+    copy: "Copy",
+    copied: "Copied. Paste it to anyone you trust.",
+    subject: "Can you check this?",
+  },
+  hi: {
+    title: "किसी भरोसेमंद व्यक्ति से पूछें",
+    desc: "ठग जल्दबाज़ी करवाते हैं और बात छिपाने को कहते हैं। परिवार, दोस्त या किसी जानकार की राय दोनों को रोकती है। निजी जानकारी छिपी रहती है।",
+    msg: "मैसेज",
+    sms: "SMS",
+    email: "ईमेल",
+    copy: "कॉपी",
+    copied: "कॉपी हो गया। किसी भरोसेमंद व्यक्ति को भेजें।",
+    subject: "क्या आप इसे देख सकते हैं?",
+  },
+};
 
 /** Send a short summary to someone you trust before paying or replying. */
 export function TrustedCheck({ analysis }: { analysis: Analysis }) {
   const t = useT();
+  const L = TC[useUiLang()];
   const [open, setOpen] = useState(false);
   const initial = useMemo(() => trustedCheckMessage(analysis), [analysis]);
   const [message, setMessage] = useState(initial);
-  const links = shareLinks(message, `Can you check this? ${analysis.title}`);
+  const links = shareLinks(message, `${L.subject} ${analysis.title}`);
   const urgent = analysis.scam.verdict !== "likely_safe" || analysis.risks.some((r) => r.severity === "high");
 
   return (
@@ -28,31 +52,30 @@ export function TrustedCheck({ analysis }: { analysis: Analysis }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Check with someone you trust</DialogTitle>
+            <DialogTitle>{L.title}</DialogTitle>
             <DialogDescription>
-              Scammers rush you and tell you to keep it secret. A second opinion from family, a friend or a caseworker stops both. Personal
-              details stay masked.
+              {L.desc}
             </DialogDescription>
           </DialogHeader>
-          <Textarea value={message} onChange={(e) => setMessage(e.target.value)} className="min-h-40 text-sm" aria-label="Message" />
+          <Textarea value={message} onChange={(e) => setMessage(e.target.value)} className="min-h-40 text-sm" aria-label={L.msg} />
           <div className="grid grid-cols-2 gap-2">
             <a href={links.whatsapp} target="_blank" rel="noreferrer" className={cn(buttonVariants({ variant: "outline" }))}>
               <MessageCircle aria-hidden /> WhatsApp
             </a>
             <a href={links.sms} className={cn(buttonVariants({ variant: "outline" }))}>
-              <MessageSquareText aria-hidden /> Text message
+              <MessageSquareText aria-hidden /> {L.sms}
             </a>
             <a href={links.email} className={cn(buttonVariants({ variant: "outline" }))}>
-              <Mail aria-hidden /> Email
+              <Mail aria-hidden /> {L.email}
             </a>
             <Button
               variant="outline"
               onClick={() => {
                 navigator.clipboard.writeText(message);
-                toast.success("Copied. Paste it to anyone you trust.");
+                toast.success(L.copied);
               }}
             >
-              <Copy aria-hidden /> Copy
+              <Copy aria-hidden /> {L.copy}
             </Button>
           </div>
         </DialogContent>

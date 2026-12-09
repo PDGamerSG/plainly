@@ -11,7 +11,36 @@ import { REGION_LABELS, guessRegion, helpFor, type Region } from "@/lib/help";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { AssistanceCheck } from "./assistance-check";
-import type { MsgKey } from "@/lib/i18n";
+import { useUiLang, type MsgKey } from "@/lib/i18n";
+
+const GUIDE_COPY = {
+  en: {
+    noTerms: "No jargon from our glossary appears in this document.",
+    codes: "Insurance codes in this document",
+    whatToDo: "What to do:",
+    showInDoc: "Show in the document",
+    termsIntro: (n: number) => `${n} ${n === 1 ? "term" : "terms"} in this document, explained in plain words. Click the quote to see where it appears.`,
+    tip: "Tip:",
+    showQuote: (q: string) => `Show “${q}” in the document`,
+    helpIntro: "Free, official places that handle this kind of problem. Plainly is not connected to any of them and gets nothing for listing them.",
+    region: "Region",
+    paidTitle: "If you already paid or shared details:",
+    paidBody: "call your bank or card issuer first using the number on the back of your card, then report it below.",
+  },
+  hi: {
+    noTerms: "इस दस्तावेज़ में हमारी शब्दावली का कोई कठिन शब्द नहीं मिला।",
+    codes: "इस दस्तावेज़ में बीमा कोड",
+    whatToDo: "क्या करें:",
+    showInDoc: "दस्तावेज़ में दिखाएँ",
+    termsIntro: (n: number) => `इस दस्तावेज़ के ${n} कठिन शब्द, आसान भाषा में। उद्धरण पर क्लिक करके देखें कि यह कहाँ लिखा है।`,
+    tip: "सुझाव:",
+    showQuote: (q: string) => `दस्तावेज़ में “${q}” दिखाएँ`,
+    helpIntro: "इस तरह की समस्या सुलझाने वाली मुफ़्त और आधिकारिक जगहें। Plainly इनमें से किसी से जुड़ा नहीं है और इन्हें दिखाने के बदले कुछ नहीं लेता।",
+    region: "क्षेत्र",
+    paidTitle: "अगर आप पैसे भेज चुके हैं या जानकारी दे चुके हैं:",
+    paidBody: "सबसे पहले अपने कार्ड के पीछे लिखे नंबर पर बैंक को फ़ोन करें, फिर नीचे दी गई जगह पर शिकायत करें।",
+  },
+};
 
 export const GUIDE_TABS: { value: string; label: MsgKey }[] = [
   { value: "words", label: "tab.words" },
@@ -36,12 +65,13 @@ export function useTermCount(text: string) {
 }
 
 function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; onFocusEvidence: (e: Evidence) => void }) {
+  const L = GUIDE_COPY[useUiLang()];
   const terms = useMemo(() => findTerms(session.text), [session.text]);
   const codes = useMemo(() => findDenialCodes(session.text), [session.text]);
   if (!terms.length && !codes.length) {
     return (
       <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-        <BookOpenText className="size-4" aria-hidden /> No jargon from our glossary appears in this document.
+        <BookOpenText className="size-4" aria-hidden /> {L.noTerms}
       </p>
     );
   }
@@ -49,7 +79,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
     <div className="space-y-3">
       {codes.length > 0 && (
         <section className="space-y-2">
-          <h3 className="font-medium">Insurance codes in this document</h3>
+          <h3 className="font-medium">{L.codes}</h3>
           <ul className="space-y-2">
             {codes.map((c) => (
               <li
@@ -66,7 +96,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
                 <p className="mt-1 text-pretty">{c.info.meaning}</p>
                 {c.group && <p className="mt-1 text-muted-foreground text-pretty">{GROUPS[c.group].meaning}</p>}
                 <p className="mt-1 text-pretty">
-                  <span className="font-medium">What to do: </span>
+                  <span className="font-medium">{L.whatToDo} </span>
                   {c.info.tip}
                 </p>
                 <button
@@ -80,7 +110,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
                   }
                   className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  <Quote className="size-3" aria-hidden /> Show in the document
+                  <Quote className="size-3" aria-hidden /> {L.showInDoc}
                 </button>
               </li>
             ))}
@@ -89,8 +119,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
       )}
       {terms.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          {terms.length} {terms.length === 1 ? "term" : "terms"} in this document, explained in plain words. Click the quote to see where it
-          appears.
+          {L.termsIntro(terms.length)}
         </p>
       )}
       <dl className="grid gap-2 sm:grid-cols-2">
@@ -102,7 +131,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
             </dt>
             <dd className="mt-1 flex flex-1 flex-col text-sm text-pretty">
               <span>{t.definition}</span>
-              {t.tip && <span className="mt-1.5 text-muted-foreground">Tip: {t.tip}</span>}
+              {t.tip && <span className="mt-1.5 text-muted-foreground">{L.tip} {t.tip}</span>}
               <button
                 type="button"
                 onClick={() =>
@@ -114,8 +143,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
                 }
                 className="mt-auto flex items-center gap-1.5 pt-2.5 text-left text-xs text-muted-foreground hover:text-foreground"
               >
-                <Quote className="size-3 shrink-0" aria-hidden /> Show &ldquo;
-                {t.quote}&rdquo; in the document
+                <Quote className="size-3 shrink-0" aria-hidden /> {L.showQuote(t.quote)}
               </button>
             </dd>
           </div>
@@ -126,6 +154,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
 }
 
 function HelpPanel({ session }: { session: AnalysisSession }) {
+  const L = GUIDE_COPY[useUiLang()];
   const a = session.analysis;
   const [region, setRegion] = useState<Region>(() => guessRegion(a, session.redactions));
   const items = useMemo(() => helpFor(a, region), [a, region]);
@@ -133,10 +162,10 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-prose text-sm text-muted-foreground text-pretty">
-          Free, official places that handle this kind of problem. Plainly is not connected to any of them and gets nothing for listing them.
+          {L.helpIntro}
         </p>
         <Select value={region} onValueChange={(v) => v && setRegion(v as Region)}>
-          <SelectTrigger size="sm" className="w-48" aria-label="Region">
+          <SelectTrigger size="sm" className="w-48" aria-label={L.region}>
             <SelectValue>{(v: Region) => REGION_LABELS[v]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -151,8 +180,7 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
       {region === "us" && a.docType === "medical_bill" && <AssistanceCheck />}
       {a.scam.verdict === "likely_scam" && (
         <p className="rounded-lg border border-risk-high/30 bg-risk-high/[0.06] p-3.5 text-sm text-pretty">
-          <span className="font-medium">If you already paid or shared details:</span> call your bank or card issuer first using the number
-          on the back of your card, then report it below.
+          <span className="font-medium">{L.paidTitle}</span> {L.paidBody}
         </p>
       )}
       <ul className="space-y-2">

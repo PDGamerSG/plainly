@@ -9,7 +9,34 @@ import { SAMPLES } from "@/lib/samples";
 import { ACCEPT, OCR_LANGS, isImage, ocrLangFor, type OcrLang } from "@/lib/client/ingest";
 import { LANGUAGES, MAX_CHARS } from "@/lib/analysis/request";
 import type { ReadingLevel } from "@/lib/analysis";
-import { readUiLang, useT, type MsgKey } from "@/lib/i18n";
+import { readUiLang, useT, useUiLang, type MsgKey } from "@/lib/i18n";
+
+const TRAY = {
+  en: {
+    ready: (n: number, sep: boolean) => `${n} ${sep ? (n === 1 ? "document" : "documents") : n === 1 ? "page" : "pages"} ready`,
+    ocr: "Text in photo",
+    add: "Add another page",
+    how: "How to read these files",
+    pages: "Pages of one letter",
+    separate: "Separate documents",
+    batch: (n: number) => `Analyze ${n} documents and save them`,
+    one: "Read this page",
+    all: (n: number) => `Read all ${n} pages`,
+    remove: (n: number) => `Remove ${n}`,
+  },
+  hi: {
+    ready: (n: number, sep: boolean) => `${n} ${sep ? "दस्तावेज़" : "पन्ने"} तैयार`,
+    ocr: "फ़ोटो में भाषा",
+    add: "एक और पन्ना जोड़ें",
+    how: "इन फ़ाइलों को कैसे पढ़ें",
+    pages: "एक ही चिट्ठी के पन्ने",
+    separate: "अलग-अलग दस्तावेज़",
+    batch: (n: number) => `${n} दस्तावेज़ समझें और सेव करें`,
+    one: "यह पन्ना पढ़ें",
+    all: (n: number) => `सभी ${n} पन्ने पढ़ें`,
+    remove: (n: number) => `${n} हटाएँ`,
+  },
+};
 
 export interface InputOptions {
   language: string;
@@ -296,15 +323,16 @@ function PageTray({
 }) {
   const urls = pages.map((f) => (isImage(f) ? previewUrl(f) : null));
   const noun = separate ? "document" : "page";
+  const L = TRAY[useUiLang()];
 
   return (
     <div className="mt-6 space-y-3 border-t border-border pt-5 text-left">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
-          {pages.length} {pages.length === 1 ? noun : `${noun}s`} ready
+          {L.ready(pages.length, separate)}
         </p>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          Text in photo
+          {L.ocr}
           <select
             value={ocrLang}
             onChange={(e) => onOcrLang(e.target.value as OcrLang)}
@@ -334,7 +362,7 @@ function PageTray({
             <button
               type="button"
               onClick={() => onRemove(i)}
-              aria-label={`Remove ${noun} ${i + 1}`}
+              aria-label={L.remove(i + 1)}
               className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-foreground text-background"
             >
               <X className="size-3" />
@@ -347,7 +375,7 @@ function PageTray({
               type="button"
               onClick={onAdd}
               className="grid h-24 w-[4.5rem] place-items-center rounded-md border border-dashed border-input text-muted-foreground hover:border-primary/60 hover:text-foreground"
-              aria-label="Add another page"
+              aria-label={L.add}
             >
               <Plus className="size-5" />
             </button>
@@ -355,10 +383,10 @@ function PageTray({
         )}
       </ol>
       {pages.length > 1 && (
-        <div className="inline-flex rounded-lg border border-border bg-background p-0.5 text-sm" role="radiogroup" aria-label="How to read these files">
+        <div className="inline-flex rounded-lg border border-border bg-background p-0.5 text-sm" role="radiogroup" aria-label={L.how}>
           {[
-            { v: false, label: "Pages of one letter" },
-            { v: true, label: "Separate documents" },
+            { v: false, label: L.pages },
+            { v: true, label: L.separate },
           ].map((o) => (
             <button
               key={o.label}
@@ -380,10 +408,10 @@ function PageTray({
         <Button onClick={onRead} className="w-full sm:w-auto">
           {separate && pages.length > 1 ? <Files aria-hidden /> : <ScanText aria-hidden />}
           {separate && pages.length > 1
-            ? `Analyze ${pages.length} documents and save them`
+            ? L.batch(pages.length)
             : pages.length === 1
-              ? "Read this page"
-              : `Read all ${pages.length} pages`}
+              ? L.one
+              : L.all(pages.length)}
         </Button>
       </div>
     </div>

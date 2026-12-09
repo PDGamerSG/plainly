@@ -92,18 +92,18 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
   );
 
   const exportCalendar = () => {
-    if (!a.deadlines.length) return toast.info("No dates found to add.");
+    if (!a.deadlines.length) return toast.info(t("toast.noDates"));
     downloadFile(
       "plainly-deadlines.ics",
       buildIcs(a.deadlines.map((d) => ({ deadline: d, docTitle: a.title }))),
       "text/calendar",
     );
-    toast.success("Calendar file downloaded. Open it to add the dates with reminders.");
+    toast.success(t("toast.calendar"));
   };
 
   const readAloud = () => {
     const synth = window.speechSynthesis;
-    if (!synth) return toast.error("Read aloud is not supported in this browser.");
+    if (!synth) return toast.error(t("toast.noSpeech"));
     if (speaking) {
       synth.cancel();
       setSpeaking(false);
@@ -128,13 +128,13 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
       }
     }
     await navigator.clipboard.writeText(text);
-    toast.success("Summary copied. Personal details stay masked.");
+    toast.success(t("toast.copiedSummary"));
   };
 
   const save = () => {
     saveToVault({ analysis: a, text: session.text, fileName: session.fileName });
     setSaved(true);
-    toast.success("Saved to your vault on this device.");
+    toast.success(t("toast.saved"));
   };
 
   return (
@@ -172,9 +172,9 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               <Sparkles className="size-3" aria-hidden /> AI + rules{a.model ? ` · ${a.model}` : ""}
             </Badge>
           ) : (
-            <Badge variant="outline">Rules engine</Badge>
+            <Badge variant="outline">{t("r.rulesEngine")}</Badge>
           )}
-          <span className="text-xs text-muted-foreground">{a.stats.readingMinutes} min read saved</span>
+          <span className="text-xs text-muted-foreground">{a.stats.readingMinutes} {t("r.minSaved")}</span>
         </div>
         <h1 className="font-serif text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{a.title}</h1>
         <div
@@ -255,9 +255,9 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                       className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
                       onClick={() => {
                         navigator.clipboard.writeText(q);
-                        toast.success("Copied");
+                        toast.success(t("toast.copied"));
                       }}
-                      aria-label="Copy question"
+                      aria-label={t("r.copyQuestion")}
                     >
                       <Copy className="size-3.5" />
                     </button>
@@ -270,7 +270,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
 
         {/* Flags */}
         <TabsContent value="flags" className="mt-5 space-y-3">
-          {a.risks.length === 0 && <Empty icon={ShieldCheck} text="No risky terms found among the patterns we check." />}
+          {a.risks.length === 0 && <Empty icon={ShieldCheck} text={t("r.noRisks")} />}
           {a.risks.map((r) => (
             <article key={r.id} className={cn("rounded-lg border p-4", SEV_STYLE[r.severity])}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -293,7 +293,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
 
         {/* Dates */}
         <TabsContent value="dates" className="mt-5 space-y-3">
-          {a.deadlines.length === 0 && <Empty icon={Info} text="No dates or deadlines found." />}
+          {a.deadlines.length === 0 && <Empty icon={Info} text={t("r.noDates")} />}
           {a.deadlines.length > 0 && (
             <ol className="relative space-y-3 border-l border-border pl-5">
               {a.deadlines.map((d) => {
@@ -322,7 +322,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Add to Google Calendar
+                          {t("r.gcal")}
                         </a>
                       </div>
                     </div>
@@ -336,7 +336,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         {/* Money */}
         <TabsContent value="money" className="mt-5">
           {a.money.length === 0 ? (
-            <Empty icon={Info} text="No amounts found." />
+            <Empty icon={Info} text={t("r.noMoney")} />
           ) : (
             <MoneyTable session={session} onFocus={onFocusEvidence} />
           )}
@@ -347,7 +347,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           <ScamMeter score={a.scam.score} verdict={a.scam.verdict} />
           <CommunityPanel session={session} />
           {a.scam.signals.length === 0 ? (
-            <Empty icon={ShieldCheck} text="No common scam signs found. Still, never share passwords or codes." />
+            <Empty icon={ShieldCheck} text={t("r.noScam")} />
           ) : (
             <ul className="space-y-2">
               {a.scam.signals.map((s) => (
@@ -368,10 +368,10 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         {/* Privacy */}
         <TabsContent value="privacy" className="mt-5 space-y-3">
           <p className="text-sm text-muted-foreground">
-            These details were masked in your browser before the text was analyzed. The originals never left this device.
+            {t("r.privacyNote")}
           </p>
           {session.redactions.length === 0 ? (
-            <Empty icon={ShieldCheck} text="No personal details detected." />
+            <Empty icon={ShieldCheck} text={t("r.noPii")} />
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {summarizeRedactions(session.redactions).map((r) => (
@@ -393,6 +393,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
 }
 
 function MoneyTable({ session, onFocus }: { session: AnalysisSession; onFocus: (e: Evidence) => void }) {
+  const t = useT();
   const items = session.analysis.money;
   const kinds: Record<string, string> = {
     due: "Due",
@@ -408,9 +409,9 @@ function MoneyTable({ session, onFocus }: { session: AnalysisSession; onFocus: (
       <table className="w-full text-sm">
         <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
           <tr>
-            <th className="px-3 py-2 font-medium">What</th>
-            <th className="px-3 py-2 font-medium">Type</th>
-            <th className="px-3 py-2 text-right font-medium">Amount</th>
+            <th className="px-3 py-2 font-medium">{t("r.colWhat")}</th>
+            <th className="px-3 py-2 font-medium">{t("r.colType")}</th>
+            <th className="px-3 py-2 text-right font-medium">{t("r.colAmount")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border bg-card">
@@ -454,6 +455,7 @@ function EvidenceButton({
   active: Evidence | null;
   inline?: boolean;
 }) {
+  const t = useT();
   const isActive = active?.start === e.start && active?.end === e.end;
   return (
     <button
@@ -464,7 +466,7 @@ function EvidenceButton({
         !inline && "mt-2.5 w-full rounded-md border border-dashed border-border px-2.5 py-1.5",
         isActive && "border-foreground/40 text-foreground",
       )}
-      title="Show in document"
+      title={t("r.showInDoc")}
     >
       <Quote className="mt-0.5 size-3 shrink-0" aria-hidden />
       <span className={cn(inline ? "line-clamp-1" : "line-clamp-2")}>{e.quote}</span>

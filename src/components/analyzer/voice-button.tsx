@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Mic, Square } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { readUiLang } from "@/lib/i18n";
+
+const hi = () => readUiLang() === "hi";
 
 const MAX_MS = 30_000;
 
@@ -23,14 +26,14 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
 
   const start = async () => {
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      toast.error("Voice input is not supported in this browser.");
+      toast.error(hi() ? "इस ब्राउज़र में बोलकर पूछने की सुविधा नहीं है।" : "Voice input is not supported in this browser.");
       return;
     }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      toast.error("Microphone access was blocked.");
+      toast.error(hi() ? "माइक्रोफ़ोन की अनुमति नहीं मिली।" : "Microphone access was blocked.");
       return;
     }
     const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find((t) => MediaRecorder.isTypeSupported(t));
@@ -52,7 +55,7 @@ export function VoiceButton({ onText, disabled }: { onText: (text: string) => vo
         if (!data.transcript?.trim()) throw new Error("Didn't catch that. Try again a little closer to the mic.");
         onText(data.transcript.trim());
       } catch (e) {
-        toast.error(e instanceof Error && e.message ? e.message : "Could not understand the recording.");
+        toast.error(e instanceof Error && e.message ? e.message : hi() ? "रिकॉर्डिंग समझ नहीं आई।" : "Could not understand the recording.");
       } finally {
         setState("idle");
       }

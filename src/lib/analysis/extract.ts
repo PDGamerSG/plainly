@@ -306,7 +306,7 @@ const TYPE_KEYWORDS: Record<Exclude<DocType, "other">, RegExp[]> = {
   employment: [/\bemployee\b/i, /\bemployer\b/i, /\bsalary\b/i, /\bnon-compete\b/i, /\bprobation\b/i, /\bnotice period\b/i, /\boffer letter\b/i, /\bseverance\b/i],
   subscription_contract: [/\bsubscription\b/i, /\bmembership\b/i, /\bauto[- ]?renew/i, /\bterms of service\b/i, /\bcancel(?:lation)?\b/i, /\bbilling cycle\b/i, /\bagreement\b/i],
   legal_notice: [/\bcollections?\b/i, /\bdebt collector\b/i, /\bcourt\b/i, /\bsummons\b/i, /\bjudgment\b/i, /\bcease and desist\b/i, /\bdispute\b/i, /\bvalidation notice\b/i],
-  message: [/\bclick\b/i, /\bOTP\b/, /\bKYC\b/, /\bdear customer\b/i, /https?:\/\//i, /\bverify your\b/i, /\breply\b/i, /\bsubject:/i, /\bfrom:/i, /\btext\b/i, /\bunsubscribe\b/i],
+  message: [/\bwhatsapp\b/i, /\bclick\b/i, /\bOTP\b/, /\bKYC\b/, /\bdear customer\b/i, /https?:\/\//i, /\bverify your\b/i, /\breply\b/i, /\bsubject:/i, /\bfrom:/i, /\btext\b/i, /\bunsubscribe\b/i],
 };
 
 export function classify(text: string): DocType {
