@@ -5,7 +5,7 @@ import { Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, ScanText, File
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { SAMPLES } from "@/lib/samples";
+import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
 import { ACCEPT, OCR_LANGS, isImage, ocrLangFor, type OcrLang } from "@/lib/client/ingest";
 import { LANGUAGES, MAX_CHARS } from "@/lib/analysis/request";
 import type { ReadingLevel } from "@/lib/analysis";
@@ -58,6 +58,7 @@ export function InputPanel({ onSubmit }: Props) {
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
   const t = useT();
+  const uiLang = useUiLang();
   // This panel only renders in the browser, so the saved interface language is readable here.
   const [options, setOptions] = useState<InputOptions>(() => ({ language: readUiLang(), readingLevel: "standard", useAi: true }));
   const fileRef = useRef<HTMLInputElement>(null);
@@ -272,8 +273,8 @@ export function InputPanel({ onSubmit }: Props) {
               onClick={() => onSubmit({ text: s.text, options, fileName: `${s.title} (sample)` })}
               className="group rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/50 hover:bg-accent/30"
             >
-              <p className="font-medium">{s.title}</p>
-              <p className="text-sm text-muted-foreground">{s.blurb}</p>
+              <p className="font-medium">{uiLang === "hi" ? (SAMPLE_HI[s.id]?.title ?? s.title) : s.title}</p>
+              <p className="text-sm text-muted-foreground">{uiLang === "hi" ? (SAMPLE_HI[s.id]?.blurb ?? s.blurb) : s.blurb}</p>
             </button>
           ))}
         </div>

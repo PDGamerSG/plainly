@@ -50,6 +50,7 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plai
 - checks a medical bill against the insurance statement and shows how much more it asks for;
 - explains insurance claim codes such as CO-45 and flags charges the provider should absorb;
 - detects illegal loan-app recovery threats in India and points to RBI Sachet;
+- includes a library of 12 common scams in the US and India and six step-by-step guides, each linked to the right tool;
 - keeps a vault with one timeline of every upcoming date across your documents, with an encrypted backup you can restore on another device.
 
 Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.

@@ -39,6 +39,8 @@ Paperwork is where people lose money quietly. US consumers reported a record **$
 | **Bill vs insurance** | Checks a provider's bill against the insurer's Explanation of Benefits and shows how much more it asks for, line by line. |
 | **Insurance codes** | Explains 25 claim adjustment reason codes (CO-45, PR-2...) and flags amounts the provider should absorb. |
 | **Loan-app threats** | Detects illegal recovery threats from Indian loan apps and points to RBI Sachet and the cyber crime portal. |
+| **Scam library** | `/scams`: 12 scams common in the US and India, how they work, warning signs, what to do, and an example to analyze. |
+| **Guides** | `/guides`: step-by-step help for medical bills, debt collectors, cancellations, paying a scammer, tax notices and leases. |
 | **Ask someone** | Send a masked summary to family, a friend or a caseworker by WhatsApp, text or email before paying. |
 | **Financial assistance** | For US hospital bills, checks income against the 2026 poverty guidelines and drafts the charity-care application. |
 | **Embed widget** | One script tag adds an "Explain this" button to a bank, hospital or legal-aid site (see `/developers`). |
