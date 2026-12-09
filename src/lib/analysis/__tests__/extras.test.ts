@@ -172,3 +172,13 @@ describe("short utility bills", () => {
     expect(a.docType).toBe("utility_bill");
   });
 });
+
+describe("loan app harassment", () => {
+  it("flags recovery threats, points to Sachet, and rates the message a scam", () => {
+    const a = load("loan-app-threat").a;
+    expect(a.risks.map((r) => r.rule)).toContain("loan_app_harassment");
+    expect(a.scam.signals.map((s) => s.id)).toContain("contact_shaming");
+    expect(a.scam.verdict).toBe("likely_scam");
+    expect(a.actions.some((x) => /sachet/i.test(x.text))).toBe(true);
+  });
+});

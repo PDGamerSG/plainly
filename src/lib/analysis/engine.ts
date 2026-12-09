@@ -259,6 +259,8 @@ function buildActions(a: {
   if (a.scam.verdict === "likely_scam") {
     add("Do not click any links, call numbers in the message, or send money or codes.", "high");
     add("Contact the organisation through its official website or a number you already trust.", "high");
+    if (a.risks.some((r) => r.rule === "loan_app_harassment"))
+      add("Do not pay under threat. Save screenshots, revoke the app's access to contacts and photos, and report it at sachet.rbi.org.in.", "high");
     add("Report the message (in the US: reportfraud.ftc.gov; in India: cybercrime.gov.in or 1930).", "medium");
     return out;
   }
@@ -269,6 +271,7 @@ function buildActions(a: {
     else add(`${d.label.replace(/ \(.*\)$/, "")}: ${formatDate(d.date)}.`, "high", d.date);
   }
   if (has("collections")) add("Respond before the deadline to protect your credit. Ask for proof of the debt if unsure.", "high");
+  if (has("loan_app_harassment")) add("Do not pay under threat. Save screenshots and report the app at sachet.rbi.org.in and cybercrime.gov.in (or call 1930).", "high");
   if (has("court_summons")) add("File a response or appear by the court's deadline, even if you owe the money. Contact legal aid today.", "high");
   if (has("eviction")) add("Contact legal aid or a housing counselor now. Do not ignore an eviction or foreclosure notice.", "high");
   if (has("disconnection")) add("Call the provider before the cut-off date to ask for a payment arrangement or hardship protection.", "high");
