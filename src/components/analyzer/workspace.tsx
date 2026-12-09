@@ -10,7 +10,33 @@ import { DocumentView } from "./document-view";
 import { analyzeWithRules, redact, type Analysis, type Evidence, type Redaction } from "@/lib/analysis";
 import { todayIso } from "@/lib/analysis/extract";
 import { getSample } from "@/lib/samples";
-import { ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
+import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
+import { saveToVault } from "@/lib/client/vault";
+
+/** Mask locally, then analyze on the server, falling back to the in-browser rules engine. */
+async function analyzeText(raw: string, options: InputOptions) {
+  const { text, redactions } = redact(raw);
+  try {
+    const res = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        text,
+        redactionCount: redactions.length,
+        language: options.language,
+        readingLevel: options.readingLevel,
+        useAi: options.useAi,
+        today: todayIso(),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ?? "Analysis failed.");
+    return { analysis: data.analysis as Analysis, text: (data.text as string) ?? text, redactions, warning: data.warning as string | undefined, local: false };
+  } catch (err) {
+    if (err instanceof Error && /too long|more text/i.test(err.message)) throw err;
+    return { analysis: analyzeWithRules(text, { redactionCount: redactions.length }), text, redactions, warning: undefined, local: true };
+  }
+}
 
 export interface AnalysisSession {
   analysis: Analysis;
@@ -53,7 +79,36 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
       s.kind === "processing" ? { ...s, steps: s.steps.map((st) => (st.id === id ? { ...st, status } : st)) } : s,
     );
 
-  const run = useCallback(async (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang }) => {
+  /** Several separate documents: analyze each, save all to the vault, then open the vault. */
+  const runBatch = useCallback(
+    async (files: File[], options: InputOptions, ocrLang?: OcrLang) => {
+      const steps: Step[] = files.map((f, i) => ({ id: `doc-${i}`, label: f.name, status: i === 0 ? "active" : "pending" }));
+      setState({ kind: "processing", steps });
+      let saved = 0;
+      const failed: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        setStep(`doc-${i}`, "active");
+        try {
+          const read = await ingestFile(files[i], (p) => setState((s) => (s.kind === "processing" ? { ...s, ingest: { ...p, message: `${files[i].name}: ${p.message}` } } : s)), { ocrLang });
+          const r = await analyzeText(read.text, options);
+          saveToVault({ analysis: r.analysis, text: r.text, fileName: files[i].name });
+          saved++;
+          setStep(`doc-${i}`, "done");
+        } catch {
+          failed.push(files[i].name);
+          setStep(`doc-${i}`, "done");
+        }
+      }
+      if (saved) toast.success(`Saved ${saved} ${saved === 1 ? "document" : "documents"} to your vault.`);
+      if (failed.length) toast.error(`Could not read: ${failed.join(", ")}`);
+      if (saved) router.push("/vault");
+      else setState({ kind: "idle" });
+    },
+    [router],
+  );
+
+  const run = useCallback(async (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang; separate?: boolean }) => {
+    if (input.separate && input.files && input.files.length > 1) return runBatch(input.files, input.options, input.ocrLang);
     setActive(null);
     const hasFiles = Boolean(input.files?.length);
     setState({ kind: "processing", steps: initialSteps(hasFiles) });
@@ -71,44 +126,21 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
         setStep("read", "done");
         setStep("mask", "active");
       }
-      const { text, redactions } = redact(raw);
       await new Promise((r) => setTimeout(r, 250));
       setStep("mask", "done");
       setStep("analyze", "active");
-
-      let analysis: Analysis;
-      let finalText = text;
-      try {
-        const res = await fetch("/api/analyze", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            text,
-            redactionCount: redactions.length,
-            language: input.options.language,
-            readingLevel: input.options.readingLevel,
-            useAi: input.options.useAi,
-            today: todayIso(),
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "Analysis failed.");
-        analysis = data.analysis;
-        finalText = data.text ?? text;
-        if (data.warning) toast.warning(data.warning);
-      } catch (err) {
-        if (err instanceof Error && /too long|more text/i.test(err.message)) throw err;
-        // Offline or server error: the rules engine runs fine in the browser too.
-        analysis = analyzeWithRules(text, { redactionCount: redactions.length });
-        toast.info("Analyzed on this device with the built-in rules engine.");
-      }
+      const r = await analyzeText(raw, input.options);
+      if (r.warning) toast.warning(r.warning);
+      if (r.local) toast.info("Analyzed on this device with the built-in rules engine.");
+      const { analysis, redactions } = r;
+      const finalText = r.text;
       setStep("analyze", "done");
       setState({ kind: "result", session: { analysis, text: finalText, redactions, fileName, options: input.options } });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Something went wrong reading that document.");
       setState({ kind: "idle" });
     }
-  }, []);
+  }, [runBatch]);
 
   // Embedded on a partner site: tell the host we are ready, then analyze what it sends.
   useEffect(() => {
