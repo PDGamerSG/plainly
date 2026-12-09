@@ -47,10 +47,11 @@ import { HelpSection, WordsSection, useTermCount } from "./report-guide";
 import { ReportSection, SectionNav, type NavItem } from "./report-section";
 import { AtAGlance, Checklist } from "./report-overview";
 import { DateTimeline, MoneyBreakdown, ReadabilityNote } from "./report-visuals";
+import { CallSection } from "./call-section";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
 import { TrustedCheck } from "./trusted-check";
-import { useT, type MsgKey } from "@/lib/i18n";
+import { useT, useUiLang, type MsgKey } from "@/lib/i18n";
 
 interface Props {
   session: AnalysisSession;
@@ -79,6 +80,7 @@ const SEV_LABEL: Record<Severity, MsgKey> = { high: "sev.high", medium: "sev.med
 
 export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
   const t = useT();
+  const lang = useUiLang();
   const { analysis: a } = session;
   const [saved, setSaved] = useState(Boolean(fromVault));
   const [speaking, setSpeaking] = useState(false);
@@ -110,10 +112,11 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
       { id: "words", label: t("tab.words"), count: termCount },
       { id: "help", label: t("tab.help") },
       { id: "letter", label: t("tab.letter") },
+      { id: "call", label: lang === "hi" ? "फ़ोन स्क्रिप्ट" : "Call script" },
       { id: "ask", label: t("tab.ask") },
       { id: "privacy", label: t("tab.privacy") },
     ],
-    [t, counts, a, termCount],
+    [t, counts, a, termCount, lang],
   );
 
   const exportCalendar = () => {
@@ -374,6 +377,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         <WordsSection session={session} onFocusEvidence={onFocusEvidence} title={t("tab.words")} count={termCount} />
         <HelpSection session={session} title={t("tab.help")} />
         <LetterSection session={session} />
+        <CallSection analysis={a} storeKey={reportId ?? a.title} />
         <AskSection session={session} />
 
         {/* Privacy */}
