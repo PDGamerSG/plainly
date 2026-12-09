@@ -9,6 +9,7 @@ import { findTerms } from "@/lib/glossary";
 import { REGION_LABELS, guessRegion, helpFor, type Region } from "@/lib/help";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
+import { AssistanceCheck } from "./assistance-check";
 
 export const GUIDE_TABS: { value: string; label: string }[] = [
   { value: "words", label: "Words" },
@@ -101,6 +102,7 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
           </SelectContent>
         </Select>
       </div>
+      {region === "us" && a.docType === "medical_bill" && <AssistanceCheck />}
       {a.scam.verdict === "likely_scam" && (
         <p className="rounded-lg border border-risk-high/30 bg-risk-high/[0.06] p-3.5 text-sm text-pretty">
           <span className="font-medium">If you already paid or shared details:</span> call your bank or card issuer first using the number

@@ -10,6 +10,8 @@ export const LETTER_KINDS = [
   { id: "debt_validation", label: "Ask them to prove a debt", for: ["legal_notice", "medical_bill", "other"] },
   { id: "clarify_terms", label: "Ask questions before signing", for: ["lease", "loan_credit", "employment", "subscription_contract", "insurance", "other"] },
   { id: "report_scam", label: "Report a scam", for: ["message", "other"] },
+  { id: "financial_assistance", label: "Apply for hospital financial assistance", for: ["medical_bill"] },
+  { id: "credit_dispute", label: "Dispute an error on my credit report", for: ["legal_notice", "loan_credit", "other"] },
 ] as const satisfies readonly { id: string; label: string; for: readonly DocType[] }[];
 
 export type LetterKind = (typeof LETTER_KINDS)[number]["id"];
@@ -17,6 +19,7 @@ export type LetterKind = (typeof LETTER_KINDS)[number]["id"];
 export function suggestedLetters(a: Analysis): LetterKind[] {
   if (a.scam.verdict === "likely_scam") return ["report_scam"];
   const list = LETTER_KINDS.filter((k) => (k.for as readonly DocType[]).includes(a.docType)).map((k) => k.id);
+  if (a.docType === "medical_bill") list.unshift("financial_assistance");
   if (a.risks.some((r) => r.rule === "duplicate_charge")) list.unshift("dispute_charge");
   return [...new Set(list)] as LetterKind[];
 }
@@ -75,10 +78,21 @@ export function templateLetter(kind: LetterKind, a: Analysis, d: LetterDetails =
         subject: `Questions before signing`,
         body: `${head}Hello,\n\nBefore I sign, I would like written answers to a few questions:\n\n${(a.questions.length ? a.questions : ["[your question]"]).map((q) => `- ${q}`).join("\n")}\n\nI would also like to confirm whether any of the following terms can be changed or removed:\n\n${a.risks.slice(0, 4).map((r) => `- ${r.title}: "${r.evidence.quote}"`).join("\n") || "- [term]"}${notes}${sign}`,
       };
+    case "financial_assistance":
+      return {
+        subject: `Request for financial assistance, ${ref}`,
+        body: `${head}Dear Financial Counseling / Patient Financial Services,\n\nI received a bill for ${dueText} and I would like to apply for financial assistance (charity care) under your hospital's Financial Assistance Policy.\n\nPlease send me:\n- a copy of your Financial Assistance Policy and the plain-language summary,\n- the application form and a list of the documents you need, and\n- the income limits for free and discounted care.\n\nMy household has [number] people and our yearly income is about [amount]. Please also check whether care I already received, and any amounts I have already paid, can be covered.\n\nWhile my application is being reviewed, please place this account on hold and do not send it to collections or report it to credit bureaus.${notes}${sign}`,
+      };
+    case "credit_dispute":
+      return {
+        subject: `Dispute of inaccurate information on my credit report`,
+        body: `${today}\n\nTo: [Equifax / Experian / TransUnion, or the company that reported it]\n\nI am disputing the following information on my credit report, which I believe is inaccurate or incomplete:\n\n- Company: ${from}\n- Account: ${ref}\n- What is wrong: [e.g. not my account, already paid, wrong balance, wrong late payment]\n\nPlease investigate and correct or delete this information. I understand you must complete your investigation, usually within 30 days, and send me the results and a free copy of my report if it changes.\n\nI have enclosed copies of documents that support my dispute and a copy of my identification.${notes}${sign}`,
+      };
     case "report_scam":
       return {
         subject: `Report of a suspected scam message`,
-        body: `${today}\n\nI received the message below and believe it is a scam. I did not click any links, share codes, or send money.\n\nWarning signs:\n${a.scam.signals.map((s) => `- ${s.title}`).join("\n")}\n\nThe sender claimed to be: ${from}\n\nWhere to report:\n- United States: reportfraud.ftc.gov\n- India: cybercrime.gov.in or call 1930\n- United Kingdom: forward texts to 7726, emails to report@phishing.gov.uk\n- Also tell the real organisation, using contact details from its official website.${notes}`,
+        body: `${today}\n\nI received the message below and believe it is a scam. I did not click any links, share codes, or send money.\n\nWarning signs:\n${a.scam.signals.map((s) => `- ${s.title}`).join("\n")}\n\nThe sender claimed to be: ${from}\n\nWhere to report:\n- United States: reportfraud.ftc.gov\n- India: cybercrime.gov.in or call 1930\n- United States texts: forward the message to 7726 (SPAM) so your carrier can block it
+- United Kingdom: forward texts to 7726, emails to report@phishing.gov.uk\n- Also tell the real organisation, using contact details from its official website.${notes}`,
       };
   }
 }

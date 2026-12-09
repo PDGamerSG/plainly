@@ -120,3 +120,12 @@ describe("urgent notice samples", () => {
     expect(a.risks.map((x) => x.rule)).toContain("eviction");
   });
 });
+
+describe("assistance and credit letters", () => {
+  it("suggests the financial assistance letter for medical bills", () => {
+    const a = load("medical-bill").a;
+    expect(suggestedLetters(a)).toContain("financial_assistance");
+    expect(templateLetter("financial_assistance", a).body).toMatch(/Financial Assistance Policy/);
+    expect(templateLetter("credit_dispute", a).body).toMatch(/investigate/);
+  });
+});
