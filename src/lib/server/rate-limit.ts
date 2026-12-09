@@ -5,14 +5,15 @@
  */
 
 /**
- * Client IP from headers the platform sets, not ones a client can add.
- * Vercel overwrites x-real-ip and x-vercel-forwarded-for; a raw
- * x-forwarded-for may carry client-supplied entries before the real one,
- * so only its last hop is used.
+ * Client IP from headers the edge sets, not ones a client can add.
+ * Render runs behind Cloudflare, which overwrites True-Client-IP and
+ * CF-Connecting-IP with the real address. A raw X-Forwarded-For may carry
+ * client-supplied entries before the real one, so it is used only as a
+ * last resort, and then only its last hop.
  */
 export function clientIp(req: Request): string {
   const h = req.headers;
-  const trusted = h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip");
+  const trusted = h.get("true-client-ip") ?? h.get("cf-connecting-ip") ?? h.get("x-real-ip");
   if (trusted) return trusted.split(",")[0].trim();
   const xff = h.get("x-forwarded-for");
   if (xff) return xff.split(",").at(-1)!.trim();

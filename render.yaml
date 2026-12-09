@@ -1,0 +1,43 @@
+# Render Blueprint: deploys Plainly from GitHub on every push to main.
+# Secrets are marked sync: false, so Render asks for them in the dashboard
+# and never reads them from this file.
+services:
+  - type: web
+    name: plainly
+    runtime: node
+    plan: starter
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/status
+    domains:
+      - plainly.pallabdas.me
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://plainly.pallabdas.me
+      - key: LLM_PROVIDER
+        value: auto
+      - key: ANTHROPIC_MODEL
+        value: claude-opus-5-5
+      - key: ANTHROPIC_EFFORT
+        value: low
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USERNAME
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      - key: SCAM_GRAPH_SECRET
+        generateValue: true
+      - key: WOLFRAM_APP_ID
+        sync: false

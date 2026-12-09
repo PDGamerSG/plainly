@@ -82,7 +82,7 @@ Most of the value is in structure, not prose: a date with its purpose and source
 
 ## Built with
 
-nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, sarvam-ai, neo4j, vercel, vitest, sonner
+nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, sarvam-ai, neo4j, render, vitest, sonner
 
 ## Third-party APIs and libraries
 
