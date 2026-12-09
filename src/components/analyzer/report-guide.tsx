@@ -6,6 +6,7 @@ import { TabsContent } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { findTerms } from "@/lib/glossary";
+import { GROUPS, findDenialCodes } from "@/lib/denial-codes";
 import { REGION_LABELS, guessRegion, helpFor, type Region } from "@/lib/help";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
@@ -16,13 +17,7 @@ export const GUIDE_TABS: { value: string; label: string }[] = [
   { value: "help", label: "Get help" },
 ];
 
-export function ReportGuide({
-  session,
-  onFocusEvidence,
-}: {
-  session: AnalysisSession;
-  onFocusEvidence: (e: Evidence) => void;
-}) {
+export function ReportGuide({ session, onFocusEvidence }: { session: AnalysisSession; onFocusEvidence: (e: Evidence) => void }) {
   return (
     <>
       <TabsContent value="words" className="mt-5">
@@ -36,12 +31,13 @@ export function ReportGuide({
 }
 
 export function useTermCount(text: string) {
-  return useMemo(() => findTerms(text).length, [text]);
+  return useMemo(() => findTerms(text).length + findDenialCodes(text).length, [text]);
 }
 
 function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; onFocusEvidence: (e: Evidence) => void }) {
   const terms = useMemo(() => findTerms(session.text), [session.text]);
-  if (!terms.length) {
+  const codes = useMemo(() => findDenialCodes(session.text), [session.text]);
+  if (!terms.length && !codes.length) {
     return (
       <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
         <BookOpenText className="size-4" aria-hidden /> No jargon from our glossary appears in this document.
@@ -50,10 +46,52 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
   }
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">
-        {terms.length} {terms.length === 1 ? "term" : "terms"} in this document, explained in plain words. Click the quote to see where it
-        appears.
-      </p>
+      {codes.length > 0 && (
+        <section className="space-y-2">
+          <h3 className="font-medium">Insurance codes in this document</h3>
+          <ul className="space-y-2">
+            {codes.map((c) => (
+              <li
+                key={c.raw}
+                className={cn(
+                  "rounded-lg border p-3.5 text-sm",
+                  c.group === "CO" ? "border-risk-high/30 bg-risk-high/[0.05]" : "border-border bg-card",
+                )}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="font-mono font-medium">{c.raw}</span>
+                  {c.group && <span className="text-xs text-muted-foreground">{GROUPS[c.group].label}</span>}
+                </div>
+                <p className="mt-1 text-pretty">{c.info.meaning}</p>
+                {c.group && <p className="mt-1 text-muted-foreground text-pretty">{GROUPS[c.group].meaning}</p>}
+                <p className="mt-1 text-pretty">
+                  <span className="font-medium">What to do: </span>
+                  {c.info.tip}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onFocusEvidence({
+                      quote: c.raw,
+                      start: c.start,
+                      end: c.end,
+                    })
+                  }
+                  className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  <Quote className="size-3" aria-hidden /> Show in the document
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {terms.length > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {terms.length} {terms.length === 1 ? "term" : "terms"} in this document, explained in plain words. Click the quote to see where it
+          appears.
+        </p>
+      )}
       <dl className="grid gap-2 sm:grid-cols-2">
         {terms.map((t) => (
           <div key={t.term} className="flex flex-col rounded-lg border border-border bg-card p-3.5">
@@ -66,10 +104,17 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
               {t.tip && <span className="mt-1.5 text-muted-foreground">Tip: {t.tip}</span>}
               <button
                 type="button"
-                onClick={() => onFocusEvidence({ quote: t.quote, start: t.start, end: t.end })}
+                onClick={() =>
+                  onFocusEvidence({
+                    quote: t.quote,
+                    start: t.start,
+                    end: t.end,
+                  })
+                }
                 className="mt-auto flex items-center gap-1.5 pt-2.5 text-left text-xs text-muted-foreground hover:text-foreground"
               >
-                <Quote className="size-3 shrink-0" aria-hidden /> Show &ldquo;{t.quote}&rdquo; in the document
+                <Quote className="size-3 shrink-0" aria-hidden /> Show &ldquo;
+                {t.quote}&rdquo; in the document
               </button>
             </dd>
           </div>
@@ -123,7 +168,10 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
                 <ExternalLink className="size-3" aria-hidden />
               </a>
               {r.phone && (
-                <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+                <a
+                  href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}
+                  className="flex items-center gap-1 font-mono text-xs text-muted-foreground"
+                >
                   <Phone className="size-3" aria-hidden /> {r.phone}
                 </a>
               )}
