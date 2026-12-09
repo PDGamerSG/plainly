@@ -57,7 +57,11 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
     const res = await fetch("/api/translate", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: sourceText(analysis), target: lang }),
+      body: JSON.stringify({
+        text: sourceText(analysis),
+        target: lang,
+        source: LANGS.find(([c]) => c.startsWith(`${analysis.language}-`))?.[0] ?? "en-IN",
+      }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? "Translation failed.");

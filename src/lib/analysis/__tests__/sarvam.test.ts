@@ -37,7 +37,7 @@ describe("sarvam helpers", () => {
     expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/translate", "/text-to-speech", "/speech-to-text"]);
     for (const c of calls) expect((c.init.headers as Record<string, string>)["api-subscription-key"]).toBe("test-key");
     const tBody = JSON.parse(String(calls[0].init.body));
-    expect(tBody).toMatchObject({ target_language_code: "hi-IN", source_language_code: "auto" });
+    expect(tBody).toMatchObject({ target_language_code: "hi-IN", source_language_code: "en-IN" });
     delete process.env.SARVAM_API_KEY;
   });
 

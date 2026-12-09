@@ -4,6 +4,7 @@ import { analyzeWithRules, redact } from "@/lib/analysis";
 import { AnalyzeRequestSchema } from "@/lib/analysis/request";
 import { getProvider } from "@/lib/llm/provider";
 import { enhanceWithAi } from "@/lib/llm/enhance";
+import { sarvamEnabled, toSarvamCode, translate } from "@/lib/sarvam";
 
 export const maxDuration = 60;
 
@@ -29,9 +30,14 @@ export async function POST(req: Request) {
   if (!provider) return NextResponse.json({ analysis: rules, text });
 
   try {
+    const target = toSarvamCode(input.language);
     const analysis = await enhanceWithAi(provider, text, rules, {
       language: input.language,
       readingLevel: input.readingLevel,
+      translate:
+        sarvamEnabled() && target && target !== "en-IN"
+          ? (t) => translate(t, target, AbortSignal.timeout(20_000))
+          : undefined,
     });
     return NextResponse.json({ analysis, text });
   } catch (err) {
