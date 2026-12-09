@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { ProsePage } from "@/components/site/prose-page";
 
 export const metadata: Metadata = { title: "API for teams" };
@@ -11,6 +12,19 @@ const req = `curl -X POST https://plainly.pallabdas.me/api/analyze \\
     "readingLevel": "simple",
     "useAi": true
   }'`;
+
+const embed = `<script src="https://plainly.pallabdas.me/embed.js" defer></script>
+
+<div id="statement">...the letter or bill shown to your customer...</div>
+<button data-plainly data-plainly-target="#statement">Explain this</button>
+
+<!-- or from code -->
+<script>Plainly.open({ text: statementText, language: "es", readingLevel: "simple" })</script>`;
+
+const demoLetter = `Notice date: December 1, 2026. We reviewed your 2025 return and found a difference in reported income.
+Additional tax: $612.00. Penalty: $153.00. Interest: $77.17. Total amount due: $842.17.
+If you agree, pay by January 15, 2027. If you do not agree, you must respond within 30 days of the notice date.
+If you do not respond or pay, we may begin collection action, including wage garnishment.`;
 
 const res = `{
   "analysis": {
@@ -42,6 +56,28 @@ export default function DevelopersPage() {
         </p>
         <pre><code>{req}</code></pre>
         <pre><code>{res}</code></pre>
+      </section>
+      <section>
+        <h2>Add an &ldquo;Explain this&rdquo; button</h2>
+        <p>
+          One script tag puts Plainly on any page: a statement portal, a patient bill, a tenant notice. The reader gets the full
+          analysis in an overlay, and personal details are masked in their browser before anything is analyzed.
+        </p>
+        <pre><code>{embed}</code></pre>
+        <div className="not-prose rounded-xl border border-border bg-card p-4">
+          <p id="plainly-demo-letter" className="font-mono text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
+            {demoLetter}
+          </p>
+          <button
+            type="button"
+            data-plainly
+            data-plainly-target="#plainly-demo-letter"
+            className="mt-3 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground"
+          >
+            Explain this notice
+          </button>
+        </div>
+        <Script src="/embed.js" strategy="afterInteractive" />
       </section>
       <section>
         <h2>Other endpoints</h2>
