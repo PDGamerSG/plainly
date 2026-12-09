@@ -71,11 +71,8 @@ export function CommunityPanel({ session }: { session: AnalysisSession }) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          indicators,
-          signals: a.scam.signals.map((s) => s.id),
-          verdict: a.scam.verdict,
-          score: a.scam.score,
-          docType: a.docType,
+          text: session.text,
+          phones: indicators.filter((i) => i.kind === "phone").map((i) => ({ key: i.key, display: i.display })),
         }),
       });
       const data = await res.json();

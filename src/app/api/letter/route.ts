@@ -1,3 +1,4 @@
+import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AnalysisSchema } from "@/lib/analysis/types";
@@ -18,6 +19,7 @@ const Body = z.object({
 const Letter = z.object({ subject: z.string(), body: z.string() });
 
 export async function POST(req: Request) {
+  if (!rateLimit(req, "letter", 20, 10 * 60_000)) return tooMany();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const { kind, analysis, yourName, notes, language } = parsed.data;

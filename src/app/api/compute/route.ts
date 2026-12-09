@@ -1,3 +1,4 @@
+import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -5,6 +6,7 @@ const Body = z.object({ query: z.string().min(1).max(300) });
 
 /** Verifies a calculation with the Wolfram|Alpha LLM API. */
 export async function POST(req: Request) {
+  if (!rateLimit(req, "compute", 40, 10 * 60_000)) return tooMany();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const appid = process.env.WOLFRAM_APP_ID;
