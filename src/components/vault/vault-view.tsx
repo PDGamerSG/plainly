@@ -14,6 +14,26 @@ import { Report } from "@/components/analyzer/report";
 import { DocumentView } from "@/components/analyzer/document-view";
 import type { AnalysisSession } from "@/components/analyzer/workspace";
 import { BackupControls } from "./backup-controls";
+import { useUiLang } from "@/lib/i18n";
+
+const VV = {
+  en: {
+    back: "Back to vault", noDates: "No upcoming dates to export.", exported: "Calendar file downloaded with every upcoming date.",
+    title: "Your vault", sub: "Saved documents and every date that matters, in one place. Stored only in this browser; back it up to move it.",
+    exportAll: "Export all dates", add: "Add a document", empty: "Nothing saved yet",
+    emptySub: "Analyze a document and press Save. Its deadlines will show up here as a single timeline.", sample: "Try a sample",
+    coming: "Coming up", noUpcoming: "No upcoming dates.", day: "day", days: "days", docs: "Documents",
+    scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", remove: "Remove",
+  },
+  hi: {
+    back: "मेरे दस्तावेज़ों पर लौटें", noDates: "आगे की कोई तारीख नहीं है।", exported: "सभी आने वाली तारीखों वाली कैलेंडर फ़ाइल डाउनलोड हो गई।",
+    title: "मेरे दस्तावेज़", sub: "सेव किए दस्तावेज़ और हर ज़रूरी तारीख, एक ही जगह। सिर्फ़ इसी ब्राउज़र में रखे जाते हैं; दूसरे फ़ोन पर ले जाने के लिए बैकअप लें।",
+    exportAll: "सभी तारीखें कैलेंडर में", add: "दस्तावेज़ जोड़ें", empty: "अभी कुछ सेव नहीं है",
+    emptySub: "कोई दस्तावेज़ समझें और “सेव करें” दबाएँ। उसकी सारी तारीखें यहाँ एक साथ दिखेंगी।", sample: "नमूना देखें",
+    coming: "आने वाली तारीखें", noUpcoming: "आगे कोई तारीख नहीं।", day: "दिन", days: "दिन", docs: "दस्तावेज़",
+    scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", remove: "हटाएँ",
+  },
+};
 
 const EMPTY: VaultEntry[] = [];
 let cache: { raw: string | null; entries: VaultEntry[] } = { raw: null, entries: EMPTY };
@@ -34,6 +54,7 @@ function snapshot(): VaultEntry[] {
 
 export function VaultView() {
   const entries = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  const L = VV[useUiLang()];
   const [openId, setOpenId] = useState<string | null>(null);
   const [active, setActive] = useState<Evidence | null>(null);
   const today = todayIso();
@@ -64,7 +85,7 @@ export function VaultView() {
             setOpenId(null);
             setActive(null);
           }}
-          resetLabel="Back to vault"
+          resetLabel={L.back}
           fromVault
           onFocusEvidence={setActive}
           activeEvidence={active}
@@ -75,25 +96,25 @@ export function VaultView() {
   }
 
   const exportAll = () => {
-    if (!timeline.length) return toast.info("No upcoming dates to export.");
+    if (!timeline.length) return toast.info(L.noDates);
     downloadFile("plainly-all-deadlines.ics", buildIcs(timeline.map(({ d, e }) => ({ deadline: d, docTitle: e.analysis.title }))), "text/calendar");
-    toast.success("Calendar file downloaded with every upcoming date.");
+    toast.success(L.exported);
   };
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-4xl tracking-tight">Your vault</h1>
-          <p className="mt-1 text-muted-foreground">Saved documents and every date that matters, in one place. Stored only in this browser; back it up to move it.</p>
+          <h1 className="font-serif text-4xl tracking-tight">{L.title}</h1>
+          <p className="mt-1 text-muted-foreground">{L.sub}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <BackupControls entries={entries} />
           <Button variant="outline" onClick={exportAll}>
-            <CalendarPlus aria-hidden /> Export all dates
+            <CalendarPlus aria-hidden /> {L.exportAll}
           </Button>
           <Link href="/app" className={buttonVariants()}>
-            Add a document
+            {L.add}
           </Link>
         </div>
       </div>
@@ -101,20 +122,20 @@ export function VaultView() {
       {entries.length === 0 ? (
         <div className="mt-12 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center">
           <ArchiveX className="size-8 text-muted-foreground" aria-hidden />
-          <p className="font-medium">Nothing saved yet</p>
-          <p className="max-w-sm text-sm text-muted-foreground">Analyze a document and press Save. Its deadlines will show up here as a single timeline.</p>
+          <p className="font-medium">{L.empty}</p>
+          <p className="max-w-sm text-sm text-muted-foreground">{L.emptySub}</p>
           <Link href="/app?sample=tax-notice" className={cn(buttonVariants({ variant: "outline" }), "mt-2")}>
-            Try a sample
+            {L.sample}
           </Link>
         </div>
       ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <section aria-labelledby="upcoming">
             <h2 id="upcoming" className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-              Coming up
+              {L.coming}
             </h2>
             {timeline.length === 0 ? (
-              <p className="mt-4 text-sm text-muted-foreground">No upcoming dates.</p>
+              <p className="mt-4 text-sm text-muted-foreground">{L.noUpcoming}</p>
             ) : (
               <ol className="mt-4 space-y-2">
                 {timeline.map(({ d, e }) => {
@@ -127,7 +148,7 @@ export function VaultView() {
                       >
                         <div className={cn("w-14 shrink-0 text-center", days <= 14 ? "text-risk-high" : "text-foreground")}>
                           <p className="font-mono text-xl leading-none tabular-nums">{days}</p>
-                          <p className="text-[10px] text-muted-foreground uppercase">{days === 1 ? "day" : "days"}</p>
+                          <p className="text-[10px] text-muted-foreground uppercase">{days === 1 ? L.day : L.days}</p>
                         </div>
                         <div className="min-w-0">
                           <p className="truncate font-medium">{d.label.replace(/ \(.*\)$/, "")}</p>
@@ -145,7 +166,7 @@ export function VaultView() {
 
           <section aria-labelledby="docs">
             <h2 id="docs" className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-              Documents ({entries.length})
+              {L.docs} ({entries.length})
             </h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {entries.map((e) => {
@@ -159,22 +180,22 @@ export function VaultView() {
                       <div className="mt-3 flex flex-wrap gap-2 text-xs">
                         {e.analysis.scam.verdict === "likely_scam" && (
                           <span className="inline-flex items-center gap-1 rounded bg-risk-high/10 px-1.5 py-0.5 text-risk-high">
-                            <ShieldAlert className="size-3" /> Likely scam
+                            <ShieldAlert className="size-3" /> {L.scam}
                           </span>
                         )}
-                        {high > 0 && <span className="rounded bg-risk-high/10 px-1.5 py-0.5 text-risk-high">{high} important</span>}
+                        {high > 0 && <span className="rounded bg-risk-high/10 px-1.5 py-0.5 text-risk-high">{high} {L.important}</span>}
                         <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
-                          Saved {new Date(e.savedAt).toLocaleDateString()}
+                          {L.saved} {new Date(e.savedAt).toLocaleDateString()}
                         </span>
                       </div>
                     </button>
                     <button
                       onClick={() => {
                         removeFromVault(e.id);
-                        toast.success("Removed from vault");
+                        toast.success(L.removed);
                       }}
                       className="absolute top-3 right-3 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground focus:opacity-100"
-                      aria-label={`Remove ${e.analysis.title}`}
+                      aria-label={`${L.remove} ${e.analysis.title}`}
                     >
                       <Trash2 className="size-4" />
                     </button>

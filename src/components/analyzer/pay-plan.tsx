@@ -9,6 +9,42 @@ import { cn } from "@/lib/utils";
 import { formatMoney, todayIso, type Analysis } from "@/lib/analysis";
 import { addDays, formatDate } from "@/lib/analysis/extract";
 import { planPayments } from "@/lib/payplan";
+import { useUiLang } from "@/lib/i18n";
+
+const PP = {
+  en: {
+    title: "Plan your payments",
+    balance: "Balance",
+    apr: "Interest (APR %)",
+    planBy: "Plan by",
+    months: "Months",
+    perMonth: "Per month",
+    nMonths: "Number of months",
+    monthly: "Monthly payment",
+    pay: (m: string, n: number, d: string) => `Pay ${m} a month for ${n} months, done by ${d}.`,
+    interest: (i: string, t: string) => `Interest adds ${i}, so you pay ${t} in total.`,
+    noInterest: (t: string) => `No interest, so you pay ${t} in total.`,
+    ask: "Ask for it in writing: copy a short proposal to send them.",
+    copy: "Copy proposal",
+    copied: "Proposal copied",
+  },
+  hi: {
+    title: "किस्तों की योजना",
+    balance: "बकाया",
+    apr: "ब्याज (सालाना %)",
+    planBy: "योजना",
+    months: "महीने",
+    perMonth: "हर महीने",
+    nMonths: "महीनों की संख्या",
+    monthly: "मासिक किस्त",
+    pay: (m: string, n: number, d: string) => `हर महीने ${m}, ${n} महीने तक। ${d} तक पूरा।`,
+    interest: (i: string, t: string) => `ब्याज ${i} जुड़ेगा, यानी कुल ${t} देने होंगे।`,
+    noInterest: (t: string) => `कोई ब्याज नहीं, कुल ${t}।`,
+    ask: "लिखित में माँगें: उन्हें भेजने के लिए छोटा प्रस्ताव (अंग्रेज़ी में) कॉपी करें।",
+    copy: "प्रस्ताव कॉपी करें",
+    copied: "प्रस्ताव कॉपी हो गया",
+  },
+};
 
 /** The amount due and the rate the document mentions, if any. */
 function defaults(a: Analysis) {
@@ -18,6 +54,7 @@ function defaults(a: Analysis) {
 }
 
 export function PayPlan({ analysis }: { analysis: Analysis }) {
+  const L = PP[useUiLang()];
   const d = useMemo(() => defaults(analysis), [analysis]);
   const [balance, setBalance] = useState(d.due ? String(d.due.amount) : "");
   const [apr, setApr] = useState(String(d.apr));
@@ -49,19 +86,19 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h3 className="flex items-center gap-2 font-medium">
-        <CalendarRange className="size-4 text-primary" aria-hidden /> Plan your payments
+        <CalendarRange className="size-4 text-primary" aria-hidden /> {L.title}
       </h3>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1 text-sm">
-          <span className="text-muted-foreground">Balance</span>
+          <span className="text-muted-foreground">{L.balance}</span>
           <Input inputMode="decimal" value={balance} onChange={(e) => setBalance(e.target.value)} className="bg-background font-mono" />
         </label>
         <label className="space-y-1 text-sm">
-          <span className="text-muted-foreground">Interest (APR %)</span>
+          <span className="text-muted-foreground">{L.apr}</span>
           <Input inputMode="decimal" value={apr} onChange={(e) => setApr(e.target.value)} className="bg-background font-mono" />
         </label>
         <div className="space-y-1 text-sm">
-          <div className="flex gap-1 text-muted-foreground" role="radiogroup" aria-label="Plan by">
+          <div className="flex gap-1 text-muted-foreground" role="radiogroup" aria-label={L.planBy}>
             {(["months", "monthly"] as const).map((m) => (
               <button
                 key={m}
@@ -74,11 +111,11 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
                 }}
                 className={cn("rounded px-1.5", mode === m ? "bg-primary/10 text-foreground" : "hover:text-foreground")}
               >
-                {m === "months" ? "Months" : "Per month"}
+                {m === "months" ? L.months : L.perMonth}
               </button>
             ))}
           </div>
-          <Input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className="bg-background font-mono" aria-label={mode === "months" ? "Number of months" : "Monthly payment"} />
+          <Input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className="bg-background font-mono" aria-label={mode === "months" ? L.nMonths : L.monthly} />
         </div>
       </div>
 
@@ -86,16 +123,8 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
       {plan?.ok && (
         <>
           <p className="text-[15px] text-pretty">
-            Pay <strong className="font-mono">{money(plan.monthly)}</strong> a month for <strong>{plan.months} months</strong>, done by{" "}
-            <strong>{formatDate(plan.payoffDate)}</strong>.{" "}
-            {plan.totalInterest > 0 ? (
-              <>
-                Interest adds <strong className="font-mono text-risk-medium">{money(plan.totalInterest)}</strong>, so you pay {money(plan.totalPaid)} in
-                total.
-              </>
-            ) : (
-              <>No interest, so you pay {money(plan.totalPaid)} in total.</>
-            )}
+            <strong>{L.pay(money(plan.monthly), plan.months, formatDate(plan.payoffDate))}</strong>{" "}
+            {plan.totalInterest > 0 ? L.interest(money(plan.totalInterest), money(plan.totalPaid)) : L.noInterest(money(plan.totalPaid))}
           </p>
           <div className="flex h-14 items-end gap-px" aria-hidden>
             {plan.balances.slice(0, 120).map((b, i) => (
@@ -104,16 +133,16 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
           </div>
           {proposal && (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-              <p className="max-w-xl text-xs text-muted-foreground text-pretty">Ask for it in writing: copy a short proposal to send them.</p>
+              <p className="max-w-xl text-xs text-muted-foreground text-pretty">{L.ask}</p>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => {
                   navigator.clipboard.writeText(proposal);
-                  toast.success("Proposal copied");
+                  toast.success(L.copied);
                 }}
               >
-                <Copy aria-hidden /> Copy proposal
+                <Copy aria-hidden /> {L.copy}
               </Button>
             </div>
           )}

@@ -7,6 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Analysis } from "@/lib/analysis";
 import { useStatus } from "./report-extras";
+import { useUiLang } from "@/lib/i18n";
+
+const IB = {
+  en: { read: "Read or hear this in", lang: "Language", translate: "Translate", listen: "Listen", stop: "Stop", credit: "Translated and voiced by Sarvam AI. Personal details stay masked.", tFail: "Translation failed.", aFail: "Could not play audio." },
+  hi: { read: "इसे पढ़ें या सुनें", lang: "भाषा", translate: "अनुवाद", listen: "सुनें", stop: "रोकें", credit: "Sarvam AI द्वारा अनुवाद और आवाज़। निजी जानकारी छिपी रहती है।", tFail: "अनुवाद नहीं हो सका।", aFail: "आवाज़ नहीं चल सकी।" },
+};
 
 /** Kept in sync with INDIC_LANGUAGES in lib/sarvam.ts (that file is server-only). */
 const LANGS = [
@@ -35,6 +41,7 @@ function sourceText(a: Analysis) {
  */
 export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: string }) {
   const status = useStatus();
+  const L = IB[useUiLang()];
   const [lang, setLang] = useState<Lang>(() => (LANGS.find(([c]) => c.startsWith(`${initial}-`))?.[0] ?? "hi-IN") as Lang);
   const [translated, setTranslated] = useState<{ lang: Lang; text: string } | null>(null);
   const [busy, setBusy] = useState<"translate" | "speak" | null>(null);
@@ -74,7 +81,7 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
     try {
       await getText();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Translation failed.");
+      toast.error(e instanceof Error ? e.message : L.tFail);
     } finally {
       setBusy(null);
     }
@@ -111,7 +118,7 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
         });
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not play audio.");
+      toast.error(e instanceof Error ? e.message : L.aFail);
     } finally {
       setBusy(null);
       setPlaying(false);
@@ -122,9 +129,9 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
     <div className="space-y-3 rounded-xl border border-border bg-card p-3.5 print:hidden">
       <div className="flex flex-wrap items-center gap-2">
         <Languages className="size-4 text-primary" aria-hidden />
-        <span className="text-sm font-medium">Read or hear this in</span>
+        <span className="text-sm font-medium">{L.read}</span>
         <Select value={lang} onValueChange={(v) => v && setLang(v as Lang)}>
-          <SelectTrigger size="sm" className="w-48" aria-label="Language">
+          <SelectTrigger size="sm" className="w-48" aria-label={L.lang}>
             <SelectValue>{(v: Lang) => LABEL[v]}</SelectValue>
           </SelectTrigger>
           <SelectContent>
@@ -137,7 +144,7 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
         </Select>
         <div className="ml-auto flex gap-1.5">
           <Button size="sm" variant="outline" onClick={doTranslate} disabled={busy !== null}>
-            {busy === "translate" ? <Loader2 className="animate-spin" aria-hidden /> : <Languages aria-hidden />} Translate
+            {busy === "translate" ? <Loader2 className="animate-spin" aria-hidden /> : <Languages aria-hidden />} {L.translate}
           </Button>
           <Button size="sm" onClick={listen} disabled={busy !== null && !playing}>
             {busy === "speak" ? (
@@ -147,7 +154,7 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
             ) : (
               <Volume2 aria-hidden />
             )}{" "}
-            {playing ? "Stop" : "Listen"}
+            {playing ? L.stop : L.listen}
           </Button>
         </div>
       </div>
@@ -156,7 +163,7 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
           {translated.text}
         </p>
       )}
-      <p className="text-xs text-muted-foreground">Translated and voiced by Sarvam AI. Personal details stay masked.</p>
+      <p className="text-xs text-muted-foreground">{L.credit}</p>
     </div>
   );
 }

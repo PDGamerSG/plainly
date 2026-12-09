@@ -14,7 +14,7 @@ import { retrieve } from "@/lib/ask";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
 import { VoiceButton } from "./voice-button";
-import type { MsgKey } from "@/lib/i18n";
+import { LETTER_LABELS_HI, STARTERS_HI, useT, useUiLang, type MsgKey } from "@/lib/i18n";
 import { PayPlan } from "./pay-plan";
 
 export const EXTRA_TABS: { value: string; label: MsgKey }[] = [
@@ -87,7 +87,10 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
-  const starters = STARTERS[session.analysis.docType] ?? STARTERS.default;
+  const t = useT();
+  const lang = useUiLang();
+  const starterSet = lang === "hi" ? STARTERS_HI : STARTERS;
+  const starters = starterSet[session.analysis.docType] ?? starterSet.default;
 
   const ask = async (question: string) => {
     if (!question.trim() || busy) return;
@@ -115,7 +118,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
         ...next,
         {
           role: "assistant",
-          content: quotes.length ? "Here is what the document says that relates to your question:" : "I couldn't find that in the document.",
+          content: quotes.length ? t("ask.related") : t("ask.notFound"),
           quotes,
         },
       ]);
@@ -128,7 +131,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
     <div className="space-y-4">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <MessageCircleQuestion className="size-4" aria-hidden />
-        {status?.ai ? "Answers come only from this document, with quotes." : "Without an AI model connected, answers show the most relevant lines from the document."}
+        {status?.ai ? t("ask.aiNote") : t("ask.noAiNote")}
       </p>
       {turns.length === 0 && (
         <div className="flex flex-wrap gap-2">
@@ -164,7 +167,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
         ))}
         {busy && (
           <li className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" /> Reading the document…
+            <Loader2 className="size-4 animate-spin" /> {t("ask.reading")}
           </li>
         )}
       </ol>
@@ -178,7 +181,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
         <label htmlFor="ask-q" className="sr-only">
           Ask a question about this document
         </label>
-        <Input id="ask-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask anything about this document…" className="h-10 bg-card" />
+        <Input id="ask-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask.placeholder")} className="h-10 bg-card" />
         {status?.sarvam && <VoiceButton onText={(t) => void ask(t)} disabled={busy} />}
         <Button type="submit" size="lg" className="h-10" disabled={busy || q.trim().length < 2} aria-label="Ask">
           <Send aria-hidden />
@@ -191,6 +194,8 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
 /* ------------------------------------------------------------------ */
 
 function LetterPanel({ session }: { session: AnalysisSession }) {
+  const t = useT();
+  const lang = useUiLang();
   const a = session.analysis;
   const suggested = useMemo(() => suggestedLetters(a), [a]);
   const [kind, setKind] = useState<LetterKind>(suggested[0] ?? "clarify_terms");
@@ -237,23 +242,23 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
             )}
             aria-pressed={kind === k.id}
           >
-            <span>{k.label}</span>
-            {suggested.includes(k.id) && <span className="text-[10px] font-medium tracking-wide text-primary uppercase">Suggested</span>}
+            <span>{lang === "hi" ? (LETTER_LABELS_HI[k.id] ?? k.label) : k.label}</span>
+            {suggested.includes(k.id) && <span className="text-[10px] font-medium tracking-wide text-primary uppercase">{t("letter.suggested")}</span>}
           </button>
         ))}
       </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
         <label className="space-y-1 text-sm">
-          <span className="font-medium">Your name</span>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Stays on your device unless AI is on" className="bg-card" />
+          <span className="font-medium">{t("letter.name")}</span>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("letter.namePh")} className="bg-card" />
         </label>
         <label className="space-y-1 text-sm">
-          <span className="font-medium">Anything to add?</span>
-          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. I only had one CT scan that day" className="bg-card" />
+          <span className="font-medium">{t("letter.notes")}</span>
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t("letter.notesPh")} className="bg-card" />
         </label>
       </div>
       <Button onClick={draft} disabled={busy}>
-        {busy ? <Loader2 className="animate-spin" aria-hidden /> : <PenLine aria-hidden />} Draft the letter
+        {busy ? <Loader2 className="animate-spin" aria-hidden /> : <PenLine aria-hidden />} {t("letter.draft")}
       </Button>
 
       {letter && (
@@ -266,13 +271,13 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
                 variant="outline"
                 onClick={() => {
                   navigator.clipboard.writeText(`${letter.subject}\n\n${letter.body}`);
-                  toast.success("Letter copied");
+                  toast.success(t("letter.copied"));
                 }}
               >
-                <Copy aria-hidden /> Copy
+                <Copy aria-hidden /> {t("letter.copy")}
               </Button>
               <Button size="sm" variant="outline" onClick={() => downloadFile("plainly-letter.txt", `${letter.subject}\n\n${letter.body}`, "text/plain")}>
-                <Download aria-hidden /> Save
+                <Download aria-hidden /> {t("letter.save")}
               </Button>
             </div>
           </div>
@@ -285,10 +290,10 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
           <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
             {letter.source === "ai" ? (
               <span className="inline-flex items-center gap-1">
-                <Sparkles className="size-3" /> Drafted with AI from your document. Fill in anything in [brackets] and check it before sending.
+                <Sparkles className="size-3" /> {t("letter.ai")}
               </span>
             ) : (
-              "Template filled from your document. Fill in anything in [brackets] and check it before sending."
+              t("letter.template")
             )}
           </p>
         </div>
@@ -300,6 +305,7 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
 /* ------------------------------------------------------------------ */
 
 function MathPanel({ session, status }: { session: AnalysisSession; status: Status | null }) {
+  const t = useT();
   const checks = useMemo(() => buildMathChecks(session.analysis), [session.analysis]);
   const [verified, setVerified] = useState<Record<string, { result?: string; error?: string; busy?: boolean }>>({});
 
@@ -323,7 +329,7 @@ function MathPanel({ session, status }: { session: AnalysisSession; status: Stat
       <div className="space-y-3">
         <PayPlan analysis={session.analysis} />
         <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-          <Calculator className="size-4" aria-hidden /> No calculations to check in this document.
+          <Calculator className="size-4" aria-hidden /> {t("math.none")}
         </p>
       </div>
     );
@@ -332,8 +338,7 @@ function MathPanel({ session, status }: { session: AnalysisSession; status: Stat
     <div className="space-y-3">
       <PayPlan analysis={session.analysis} />
       <p className="text-sm text-muted-foreground">
-        We recalculate the numbers ourselves.{" "}
-        {status?.wolfram ? "You can also verify each one with Wolfram|Alpha." : "Connect Wolfram|Alpha to verify each calculation independently."}
+        {t("math.intro")} {status?.wolfram ? t("math.wolfram") : t("math.noWolfram")}
       </p>
       {checks.map((c) => {
         const v = verified[c.id];
@@ -360,7 +365,7 @@ function MathPanel({ session, status }: { session: AnalysisSession; status: Stat
             {status?.wolfram && (
               <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
                 <Button size="xs" variant="outline" onClick={() => verify(c.id, c.wolframQuery)} disabled={v?.busy}>
-                  {v?.busy ? <Loader2 className="animate-spin" /> : null} Verify with Wolfram|Alpha
+                  {v?.busy ? <Loader2 className="animate-spin" /> : null} {t("math.verify")}
                 </Button>
                 {v?.result && (
                   <span className="text-safe">
