@@ -11,6 +11,7 @@ import { UI_LANG_KEY as KEY } from "@/lib/boot-scripts";
 export type UiLang = "en" | "hi";
 
 const en = {
+  "nav.overview": "Overview",
   "nav.analyze": "Analyze",
   "nav.compare": "Compare",
   "nav.vault": "Vault",
@@ -47,6 +48,8 @@ const en = {
   "r.calendar": "Calendar",
   "r.share": "Share",
   "r.print": "Print",
+  "r.download": "Download",
+  "toast.downloaded": "Report downloaded as a Markdown file.",
   "r.save": "Save",
   "r.saved": "Saved",
   "r.ask": "Ask someone",
@@ -130,6 +133,7 @@ const en = {
 export type MsgKey = keyof typeof en;
 
 const hi: Record<MsgKey, string> = {
+  "nav.overview": "सारांश",
   "nav.analyze": "समझें",
   "nav.compare": "तुलना",
   "nav.vault": "मेरे दस्तावेज़",
@@ -166,6 +170,8 @@ const hi: Record<MsgKey, string> = {
   "r.calendar": "कैलेंडर",
   "r.share": "शेयर करें",
   "r.print": "प्रिंट",
+  "r.download": "डाउनलोड",
+  "toast.downloaded": "रिपोर्ट Markdown फ़ाइल में डाउनलोड हो गई।",
   "r.save": "सेव करें",
   "r.saved": "सेव हो गया",
   "r.ask": "किसी से पूछें",

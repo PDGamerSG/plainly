@@ -6,7 +6,7 @@ export function Mark({ size }: { size: number }) {
       style={{
         width: size,
         height: size,
-        background: "#1d4d3f",
+        background: "#18181b",
         borderRadius: 14 * u,
         display: "flex",
         alignItems: "center",
@@ -17,7 +17,7 @@ export function Mark({ size }: { size: number }) {
         style={{
           width: 32 * u,
           height: 44 * u,
-          background: "#f6f3ec",
+          background: "#ffffff",
           borderRadius: 5 * u,
           display: "flex",
           flexDirection: "column",
@@ -25,9 +25,9 @@ export function Mark({ size }: { size: number }) {
           gap: 5 * u,
         }}
       >
-        <div style={{ width: 22 * u, height: 6 * u, background: "#f7dc6f", borderRadius: 2 * u }} />
-        <div style={{ width: 22 * u, height: 3 * u, background: "#1d4d3f", borderRadius: 2 * u, marginTop: 2 * u }} />
-        <div style={{ width: 14 * u, height: 3 * u, background: "#1d4d3f", borderRadius: 2 * u, marginTop: 2 * u }} />
+        <div style={{ width: 22 * u, height: 6 * u, background: "#f5b85a", borderRadius: 2 * u }} />
+        <div style={{ width: 22 * u, height: 3 * u, background: "#18181b", borderRadius: 2 * u, marginTop: 2 * u }} />
+        <div style={{ width: 14 * u, height: 3 * u, background: "#18181b", borderRadius: 2 * u, marginTop: 2 * u }} />
       </div>
     </div>
   );

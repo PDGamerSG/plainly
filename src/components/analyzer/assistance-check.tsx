@@ -47,9 +47,9 @@ export function AssistanceCheck() {
   const tier = pct === null ? null : assistanceTier(pct);
 
   return (
-    <section className="space-y-3 rounded-xl border border-primary/30 bg-primary/[0.04] p-4">
+    <section className="space-y-3 rounded-xl border border-brand/30 bg-brand/[0.04] p-4">
       <h3 className="flex items-center gap-2 font-medium">
-        <HandHeart className="size-4 text-primary" aria-hidden /> {L.title}
+        <HandHeart className="size-4 text-brand" aria-hidden /> {L.title}
       </h3>
       <p className="text-sm text-muted-foreground text-pretty">
         {L.intro}
@@ -68,7 +68,7 @@ export function AssistanceCheck() {
         <div
           className={cn(
             "rounded-lg p-3 text-sm text-pretty",
-            tier === "free_likely" ? "bg-safe/10" : tier === "discount_likely" ? "bg-primary/10" : "bg-muted",
+            tier === "free_likely" ? "bg-safe/10" : tier === "discount_likely" ? "bg-brand/10" : "bg-muted",
           )}
         >
           <p className="font-medium">

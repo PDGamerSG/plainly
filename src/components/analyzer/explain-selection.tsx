@@ -98,7 +98,7 @@ export function ExplainSelection({ container, text, language }: { container: Rea
         <div ref={boxRef} className="sticky bottom-0 z-10 -mx-5 -mb-4 border-t border-border bg-card/95 px-4 py-3 text-sm shadow-[0_-8px_24px_-12px_#0003] backdrop-blur" role="status" aria-live="polite">
           <div className="flex items-start justify-between gap-2">
             <p className="flex items-center gap-1.5 font-medium">
-              <Lightbulb className="size-4 text-primary" aria-hidden /> {L.title}
+              <Lightbulb className="size-4 text-brand" aria-hidden /> {L.title}
             </p>
             <button type="button" onClick={() => setResult(null)} aria-label="Close" className="rounded p-0.5 text-muted-foreground hover:bg-muted">
               <X className="size-4" />

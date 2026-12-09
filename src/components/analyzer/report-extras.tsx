@@ -148,7 +148,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
       {turns.length === 0 && (
         <div className="flex flex-wrap gap-2">
           {starters.map((s) => (
-            <button key={s} onClick={() => ask(s)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:border-primary/50">
+            <button key={s} onClick={() => ask(s)} className="rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:border-brand/50">
               {s}
             </button>
           ))}
@@ -250,12 +250,12 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
             }}
             className={cn(
               "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-              kind === k.id ? "border-primary bg-primary/[0.06]" : "border-border bg-card hover:border-primary/40",
+              kind === k.id ? "border-brand bg-brand/[0.06]" : "border-border bg-card hover:border-brand/40",
             )}
             aria-pressed={kind === k.id}
           >
             <span>{lang === "hi" ? (LETTER_LABELS_HI[k.id] ?? k.label) : k.label}</span>
-            {suggested.includes(k.id) && <span className="text-[10px] font-medium tracking-wide text-primary uppercase">{t("letter.suggested")}</span>}
+            {suggested.includes(k.id) && <span className="text-[10px] font-medium tracking-wide text-brand uppercase">{t("letter.suggested")}</span>}
           </button>
         ))}
       </div>
@@ -296,7 +296,7 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
           <Textarea
             value={letter.body}
             onChange={(e) => setLetter({ ...letter, body: e.target.value })}
-            className="min-h-80 rounded-none border-0 bg-transparent font-serif text-[15px] leading-relaxed focus-visible:ring-0"
+            className="min-h-80 rounded-none border-0 bg-transparent font-display text-[15px] leading-relaxed focus-visible:ring-0"
             aria-label="Letter text (editable)"
           />
           <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
@@ -368,7 +368,7 @@ function MathPanel({ session, status }: { session: AnalysisSession; status: Stat
               ) : c.status === "ok" ? (
                 <Check className="size-4 text-safe" aria-hidden />
               ) : (
-                <Calculator className="size-4 text-primary" aria-hidden />
+                <Calculator className="size-4 text-brand" aria-hidden />
               )}
               {c.title}
             </h3>

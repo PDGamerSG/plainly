@@ -3,57 +3,45 @@
 import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArchiveX, CalendarPlus, FileText, ShieldAlert, Trash2 } from "lucide-react";
+import { Archive, ArchiveX, CalendarPlus, FileText, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { loadVault, mergeIntoVault, removeFromVault, type VaultEntry } from "@/lib/client/vault";
-import { analyzeWithRules, redact } from "@/lib/analysis";
-import { getSample } from "@/lib/samples";
+import { loadExamples } from "@/lib/client/examples";
 import { daysBetween, todayIso } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { BackupControls } from "./backup-controls";
+import { PageHeading } from "@/components/app-shell/app-sidebar";
 import { useUiLang } from "@/lib/i18n";
 import { formatMoney } from "@/lib/analysis";
 
 const VV = {
   en: {
     back: "Back to vault", noDates: "No upcoming dates to export.", exported: "Calendar file downloaded with every upcoming date.",
-    title: "Your vault", sub: "Saved documents and every date that matters, in one place. Stored only in this browser; back it up to move it.",
+    kicker: "Saved on this device", title: "Your vault", sub: "Saved documents and every date that matters, in one place. Stored only in this browser; back it up to move it.",
     exportAll: "Export all dates", add: "Add a document", empty: "Nothing saved yet",
     emptySub: "Analyze a document and press Save. Its deadlines will show up here as a single timeline.", sample: "Try a sample",
     coming: "Coming up", noUpcoming: "No upcoming dates.", day: "day", days: "days", docs: "Documents",
     scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", remove: "Remove",
-    examples: "Load example documents", loaded: "Four example documents added. Remove them any time.", example: "example",
+    examples: "Load example documents", loaded: "Six example documents added. Remove them any time.", example: "example",
     owed: "Total asked for", soon: "Deadlines in 30 days", flags: "Important flags", scams: "Scams caught",
   },
   hi: {
     back: "मेरे दस्तावेज़ों पर लौटें", noDates: "आगे की कोई तारीख नहीं है।", exported: "सभी आने वाली तारीखों वाली कैलेंडर फ़ाइल डाउनलोड हो गई।",
-    title: "मेरे दस्तावेज़", sub: "सेव किए दस्तावेज़ और हर ज़रूरी तारीख, एक ही जगह। सिर्फ़ इसी ब्राउज़र में रखे जाते हैं; दूसरे फ़ोन पर ले जाने के लिए बैकअप लें।",
+    kicker: "इसी डिवाइस पर सेव", title: "मेरे दस्तावेज़", sub: "सेव किए दस्तावेज़ और हर ज़रूरी तारीख, एक ही जगह। सिर्फ़ इसी ब्राउज़र में रखे जाते हैं; दूसरे फ़ोन पर ले जाने के लिए बैकअप लें।",
     exportAll: "सभी तारीखें कैलेंडर में", add: "दस्तावेज़ जोड़ें", empty: "अभी कुछ सेव नहीं है",
     emptySub: "कोई दस्तावेज़ समझें और “सेव करें” दबाएँ। उसकी सारी तारीखें यहाँ एक साथ दिखेंगी।", sample: "नमूना देखें",
     coming: "आने वाली तारीखें", noUpcoming: "आगे कोई तारीख नहीं।", day: "दिन", days: "दिन", docs: "दस्तावेज़",
     scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", remove: "हटाएँ",
-    examples: "उदाहरण दस्तावेज़ जोड़ें", loaded: "चार उदाहरण दस्तावेज़ जोड़े गए। जब चाहें हटा दें।", example: "उदाहरण",
+    examples: "उदाहरण दस्तावेज़ जोड़ें", loaded: "छह उदाहरण दस्तावेज़ जोड़े गए। जब चाहें हटा दें।", example: "उदाहरण",
     owed: "कुल माँगी गई रकम", soon: "30 दिन में आख़िरी तारीखें", flags: "ज़रूरी चेतावनियाँ", scams: "पकड़े गए धोखे",
   },
 };
 
 const EMPTY: VaultEntry[] = [];
 
-/** Fictional documents that show what a filled vault looks like. Analyzed locally with the rules engine. */
-const EXAMPLE_IDS = ["medical-bill", "lease", "tax-notice", "gym-contract"];
-function loadExamples(label: string) {
-  const now = Date.now();
-  const entries: VaultEntry[] = EXAMPLE_IDS.flatMap((id, i) => {
-    const sample = getSample(id);
-    if (!sample) return [];
-    const r = redact(sample.text);
-    return [{ id: `example-${id}`, savedAt: new Date(now - i * 60_000).toISOString(), fileName: `${sample.title} (${label})`, text: r.text, analysis: analyzeWithRules(r.text, { redactionCount: r.redactions.length }) }];
-  });
-  mergeIntoVault(entries);
-}
 let cache: { raw: string | null; entries: VaultEntry[] } = { raw: null, entries: EMPTY };
 
 function subscribe(cb: () => void) {
@@ -92,22 +80,24 @@ export function VaultView() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-4xl tracking-tight">{L.title}</h1>
-          <p className="mt-1 text-muted-foreground">{L.sub}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <BackupControls entries={entries} />
-          <Button variant="outline" onClick={exportAll}>
-            <CalendarPlus aria-hidden /> {L.exportAll}
-          </Button>
-          <Link href="/app" className={buttonVariants()}>
-            {L.add}
-          </Link>
-        </div>
-      </div>
+    <div>
+      <PageHeading
+        kicker={L.kicker}
+        icon={Archive}
+        title={L.title}
+        subtitle={L.sub}
+        actions={
+          <>
+            <BackupControls entries={entries} />
+            <Button variant="outline" size="lg" onClick={exportAll}>
+              <CalendarPlus aria-hidden /> {L.exportAll}
+            </Button>
+            <Link href="/app" className={buttonVariants({ size: "lg" })}>
+              {L.add}
+            </Link>
+          </>
+        }
+      />
 
       {entries.length > 0 && <VaultStats entries={entries} today={today} labels={L} />}
 
@@ -133,7 +123,7 @@ export function VaultView() {
       ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
           <section aria-labelledby="upcoming">
-            <h2 id="upcoming" className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+            <h2 id="upcoming" className="text-[15px] font-semibold tracking-tight">
               {L.coming}
             </h2>
             {timeline.length === 0 ? (
@@ -146,7 +136,7 @@ export function VaultView() {
                     <li key={`${e.id}-${d.id}`}>
                       <button
                         onClick={() => router.push(`/report/${e.id}`)}
-                        className="flex w-full items-center gap-4 rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40"
+                        className="flex w-full items-center gap-4 rounded-lg border border-border bg-card p-3 text-left hover:border-brand/40"
                       >
                         <div className={cn("w-14 shrink-0 text-center", days <= 14 ? "text-risk-high" : "text-foreground")}>
                           <p className="font-mono text-xl leading-none tabular-nums">{days}</p>
@@ -167,16 +157,16 @@ export function VaultView() {
           </section>
 
           <section aria-labelledby="docs">
-            <h2 id="docs" className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
+            <h2 id="docs" className="text-[15px] font-semibold tracking-tight">
               {L.docs} ({entries.length})
             </h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {entries.map((e) => {
                 const high = e.analysis.risks.filter((r) => r.severity === "high").length;
                 return (
-                  <li key={e.id} className="group relative rounded-xl border border-border bg-card p-4 hover:border-primary/40">
+                  <li key={e.id} className="group relative rounded-xl border border-border bg-card p-4 hover:border-brand/40">
                     <button onClick={() => router.push(`/report/${e.id}`)} className="block w-full text-left">
-                      <FileText className="size-5 text-primary" aria-hidden />
+                      <FileText className="size-5 text-brand" aria-hidden />
                       <p className="mt-3 line-clamp-2 font-medium">{e.analysis.title}</p>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{e.analysis.bottomLine}</p>
                       <div className="mt-3 flex flex-wrap gap-2 text-xs">
@@ -231,11 +221,11 @@ function VaultStats({ entries, today, labels }: { entries: VaultEntry[]; today: 
     { label: labels.scams, value: String(scams), tone: scams ? "text-risk-high" : "" },
   ];
   return (
-    <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
       {tiles.map((t) => (
-        <div key={t.label} className="bg-card px-4 py-4">
-          <dd className={cn("font-serif text-3xl tracking-tight tabular-nums", t.tone)}>{t.value}</dd>
-          <dt className="mt-1 text-sm text-muted-foreground">{t.label}</dt>
+        <div key={t.label} className="flex flex-col-reverse justify-end bg-card px-5 py-5">
+          <dd className={cn("figure mt-2 text-[clamp(1.3rem,1.8vw,1.65rem)] leading-tight", t.tone)}>{t.value}</dd>
+          <dt className="text-[13px] text-muted-foreground">{t.label}</dt>
         </div>
       ))}
     </dl>

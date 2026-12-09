@@ -11,6 +11,7 @@ import { TextSize } from "./text-size";
 import { setUiLang, useT, useUiLang, type MsgKey } from "@/lib/i18n";
 
 const links: { href: string; key: MsgKey }[] = [
+  { href: "/dashboard", key: "nav.overview" },
   { href: "/app", key: "nav.analyze" },
   { href: "/compare", key: "nav.compare" },
   { href: "/scams", key: "nav.scams" },
@@ -49,7 +50,7 @@ function LangSwitch() {
 }
 
 /** Pages with the app sidebar, which already carries the navigation on large screens. */
-const APP_ROUTES = ["/app", "/report", "/vault", "/compare", "/scams", "/guides"];
+const APP_ROUTES = ["/app", "/dashboard", "/report", "/vault", "/compare", "/scams", "/guides"];
 
 /** The current path is runtime data, so it is read inside Suspense; the fallback is the same header without route-aware bits. */
 export function SiteHeader() {
@@ -112,7 +113,7 @@ function HeaderBody({ pathname }: { pathname: string }) {
                   aria-current={pathname === l.href ? "page" : undefined}
                   className={cn(
                     "block rounded-lg px-3 py-2.5 text-base",
-                    pathname === l.href ? "bg-primary/10 font-medium text-primary" : "text-foreground hover:bg-muted",
+                    pathname === l.href ? "bg-brand/10 font-medium text-brand" : "text-foreground hover:bg-muted",
                   )}
                 >
                   {t(l.key)}

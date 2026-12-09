@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Understand any bill, contract, notice or suspicious message before you sign or pay.",
     start_url: "/app",
     display: "standalone",
-    background_color: "#f6f3ec",
-    theme_color: "#1d4d3f",
+    background_color: "#ffffff",
+    theme_color: "#18181b",
     categories: ["finance", "productivity", "utilities"],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },

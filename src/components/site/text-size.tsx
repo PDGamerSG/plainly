@@ -38,7 +38,7 @@ export function TextSize({ className }: { className?: string }) {
           aria-label={s.title}
           onClick={() => applyTextSize(s.id)}
           className={cn(
-            "grid h-7 w-7 place-items-center rounded-md font-serif leading-none transition-colors",
+            "grid h-7 w-7 place-items-center rounded-md font-display leading-none transition-colors",
             ["text-xs", "text-sm", "text-base"][i],
             current === s.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
           )}

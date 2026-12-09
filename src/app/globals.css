@@ -5,49 +5,98 @@
 
 /*
  * Plainly design tokens.
- * Paper and ink: warm off-white surfaces, near-black ink, a deep evergreen
- * for primary actions and a highlighter yellow used only to mark text that
- * matters. Risk colors are reserved for risk.
+ * A quiet zinc workbench. Light by default, with an optional dark theme. One warm
+ * highlighter amber marks what matters and drives primary actions; risk
+ * colors are reserved for risk. Controls are 12px round, cards 16px.
  */
 :root {
-  --radius: 0.55rem;
+  --radius: 0.75rem;
 
-  --background: #f6f3ec;
-  --foreground: #1c1b18;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --sidebar: oklch(0.985 0.001 286);
 
-  --card: #fffdf8;
-  --card-foreground: #1c1b18;
-  --popover: #fffdf8;
-  --popover-foreground: #1c1b18;
+  --card: oklch(0.985 0.001 286);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
 
-  --primary: #1d4d3f;
-  --primary-foreground: #f6f3ec;
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --brand: #b45309;
 
-  --secondary: #ebe6da;
-  --secondary-foreground: #1c1b18;
+  --secondary: oklch(0.141 0.005 285.823 / 5%);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
 
-  --muted: #ece7dc;
-  --muted-foreground: #6b665b;
+  --muted: oklch(0.141 0.005 285.823 / 5%);
+  --muted-foreground: oklch(0.5 0.016 285.938);
 
-  --accent: #f3e3a1;
-  --accent-foreground: #1c1b18;
+  --accent: oklch(0.141 0.005 285.823 / 7%);
+  --accent-foreground: oklch(0.141 0.005 285.823);
 
-  --destructive: #b3361d;
-  --border: #ddd6c7;
-  --input: #d6cebd;
-  --ring: #1d4d3f;
+  --destructive: #b91c1c;
+  --border: oklch(0.21 0.006 285.885 / 10%);
+  --input: oklch(0.21 0.006 285.885 / 16%);
+  --ring: #d97706;
 
-  --highlight: #f7dc6f;
-  --risk-high: #b3361d;
-  --risk-medium: #b9770e;
-  --risk-low: #3e6e8e;
-  --safe: #2f7a55;
+  --highlight: #fcd779;
+  --risk-high: #b91c1c;
+  --risk-medium: #c2410c;
+  --risk-low: #1d4ed8;
+  --safe: #047857;
 
-  --chart-1: #1d4d3f;
-  --chart-2: #b9770e;
-  --chart-3: #3e6e8e;
-  --chart-4: #b3361d;
-  --chart-5: #6b665b;
+  --grid-line: rgb(0 0 0 / 2.2%);
+  --glow: rgb(245 184 90 / 12%);
+
+  --chart-1: #d97706;
+  --chart-2: #c2410c;
+  --chart-3: #1d4ed8;
+  --chart-4: #b91c1c;
+  --chart-5: oklch(0.5 0.016 285.938);
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.165 0.005 285.823);
+
+  --card: oklch(0.178 0.005 285.823);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.2 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --primary: #f5b85a;
+  --primary-foreground: #1d1406;
+  --brand: #f5b85a;
+
+  --secondary: oklch(0.985 0 0 / 7%);
+  --secondary-foreground: oklch(0.871 0.006 286.286);
+
+  --muted: oklch(0.985 0 0 / 6%);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+
+  --accent: oklch(0.92 0.004 286.32 / 10%);
+  --accent-foreground: oklch(0.985 0 0);
+
+  --destructive: #f87171;
+  --border: oklch(0.92 0.004 286.32 / 10%);
+  --input: oklch(0.92 0.004 286.32 / 16%);
+  --ring: #f5b85a;
+
+  --highlight: #f5b85a;
+  --risk-high: #f87171;
+  --risk-medium: #fb923c;
+  --risk-low: #93c5fd;
+  --safe: #6ee7b7;
+
+  --grid-line: rgb(255 255 255 / 1.6%);
+  --glow: rgb(245 184 90 / 9%);
+
+  --chart-1: #f5b85a;
+  --chart-2: #fb923c;
+  --chart-3: #93c5fd;
+  --chart-4: #f87171;
+  --chart-5: oklch(0.705 0.015 286.067);
 }
 
 @theme inline {
@@ -80,54 +129,93 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-fraunces);
+  --color-sidebar: var(--sidebar);
+  --color-brand: var(--brand);
+
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 6px);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scrollbar-color: var(--border) transparent;
+  }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "cv11";
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    top: -220px;
+    left: 50%;
+    width: min(1000px, 120vw);
+    height: 560px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, var(--glow), transparent 65%);
+    pointer-events: none;
   }
   ::selection {
-    background: var(--highlight);
+    background: color-mix(in oklab, var(--highlight) 40%, transparent);
     color: var(--foreground);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
   }
 }
 
-/* Marker-pen highlight for quoted evidence. */
+/* Highlighter for quoted evidence: a soft amber wash with a firm underline. */
 .mark {
-  background: linear-gradient(
-    104deg,
-    transparent 0.4em,
-    color-mix(in srgb, var(--highlight) 85%, transparent) 0.5em,
-    color-mix(in srgb, var(--highlight) 70%, transparent) 99%,
-    transparent 100%
-  );
+  background: color-mix(in oklab, var(--highlight) 22%, transparent);
+  box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--highlight) 75%, transparent);
   border-radius: 0.2em;
   padding: 0 0.15em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-/* Faint ruled-paper texture for document surfaces. */
+/* Document surfaces: a solid sheet with faint rules. */
 .paper {
-  background-color: var(--card);
+  background-color: var(--popover);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
     transparent 27px,
-    color-mix(in srgb, var(--border) 45%, transparent) 28px
+    color-mix(in oklab, var(--border) 55%, transparent) 28px
   );
+}
+
+/* Big tabular figures for money and counts. */
+.figure {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {

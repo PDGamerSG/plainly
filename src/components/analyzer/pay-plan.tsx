@@ -86,7 +86,7 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h3 className="flex items-center gap-2 font-medium">
-        <CalendarRange className="size-4 text-primary" aria-hidden /> {L.title}
+        <CalendarRange className="size-4 text-brand" aria-hidden /> {L.title}
       </h3>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1 text-sm">
@@ -109,7 +109,7 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
                   setMode(m);
                   setValue(m === "months" ? "6" : String(Math.ceil(Number(balance) / 6) || ""));
                 }}
-                className={cn("rounded px-1.5", mode === m ? "bg-primary/10 text-foreground" : "hover:text-foreground")}
+                className={cn("rounded px-1.5", mode === m ? "bg-brand/10 text-foreground" : "hover:text-foreground")}
               >
                 {m === "months" ? L.months : L.perMonth}
               </button>
@@ -128,7 +128,7 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
           </p>
           <div className="flex h-14 items-end gap-px" aria-hidden>
             {plan.balances.slice(0, 120).map((b, i) => (
-              <span key={i} className="flex-1 rounded-t-sm bg-primary/70" style={{ height: `${Math.max(3, (b / max) * 100)}%` }} />
+              <span key={i} className="flex-1 rounded-t-sm bg-brand/70" style={{ height: `${Math.max(3, (b / max) * 100)}%` }} />
             ))}
           </div>
           {proposal && (

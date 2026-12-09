@@ -83,11 +83,8 @@ export function MatchView() {
   if (result) return <MatchResult m={result} onBack={() => setResult(null)} />;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-14 sm:px-6">
-      <p className="mx-auto max-w-xl text-center text-muted-foreground text-pretty">
-        {L.intro}
-      </p>
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
+    <div>
+      <div className="grid gap-4 md:grid-cols-2">
         <SideInput label={L.bill} side={bill} onChange={setBill} />
         <SideInput label={L.eob} side={eob} onChange={setEob} />
       </div>
@@ -131,27 +128,27 @@ function MatchResult({ m, onBack }: { m: BillMatch; onBack: () => void }) {
           : L.unknown;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 pb-10 sm:px-6">
+    <div className="max-w-4xl space-y-8">
       <Button variant="ghost" size="sm" onClick={onBack}>
         <ArrowLeft aria-hidden /> {L.edit}
       </Button>
       <header className="space-y-4">
-        <h2 className={cn("font-serif text-3xl leading-tight text-balance sm:text-4xl", m.verdict === "overbilled" && "text-risk-high")}>
+        <h2 className={cn("font-display text-3xl leading-tight text-balance sm:text-4xl", m.verdict === "overbilled" && "text-risk-high")}>
           {headline}
         </h2>
         <dl className="flex flex-wrap gap-px overflow-hidden rounded-xl border border-border bg-border">
           <div className="min-w-[10rem] flex-1 bg-card px-4 py-3">
             <dt className="text-xs text-muted-foreground">{L.asks}</dt>
-            <dd className="font-serif text-2xl">{money(m.billDue)}</dd>
+            <dd className="font-display text-2xl">{money(m.billDue)}</dd>
           </div>
           <div className="min-w-[10rem] flex-1 bg-card px-4 py-3">
             <dt className="text-xs text-muted-foreground">{L.owes}</dt>
-            <dd className="font-serif text-2xl">{money(m.eobOwe)}</dd>
+            <dd className="font-display text-2xl">{money(m.eobOwe)}</dd>
           </div>
           {m.difference !== undefined && (
             <div className="min-w-[10rem] flex-1 bg-card px-4 py-3">
               <dt className="text-xs text-muted-foreground">{L.diff}</dt>
-              <dd className={cn("font-serif text-2xl", m.verdict === "overbilled" && "text-risk-high")}>{money(m.difference)}</dd>
+              <dd className={cn("font-display text-2xl", m.verdict === "overbilled" && "text-risk-high")}>{money(m.difference)}</dd>
             </div>
           )}
         </dl>
@@ -181,7 +178,7 @@ function MatchResult({ m, onBack }: { m: BillMatch; onBack: () => void }) {
 
       {m.lines.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-serif text-2xl">{L.lines}</h3>
+          <h3 className="font-display text-2xl">{L.lines}</h3>
           <div className="overflow-hidden rounded-xl border border-border">
             <table className="w-full text-sm">
               <thead className="bg-muted/60 text-left text-xs text-muted-foreground">

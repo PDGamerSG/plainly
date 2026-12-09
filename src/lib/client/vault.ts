@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import type { Analysis } from "@/lib/analysis/types";
 
 export interface VaultEntry {
@@ -55,4 +56,27 @@ export function mergeIntoVault(incoming: VaultEntry[]): number {
   }
   persist([...byId.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 100));
   return changed;
+}
+
+const EMPTY_VAULT: VaultEntry[] = [];
+let vaultCache: { raw: string | null; entries: VaultEntry[] } = { raw: null, entries: EMPTY_VAULT };
+
+function subscribeVault(cb: () => void) {
+  window.addEventListener("plainly:vault", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("plainly:vault", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+
+function vaultSnapshot(): VaultEntry[] {
+  const raw = window.localStorage.getItem(KEY);
+  if (raw !== vaultCache.raw) vaultCache = { raw, entries: loadVault() };
+  return vaultCache.entries;
+}
+
+/** Saved documents, kept in step with saves, removals and other tabs. Empty while prerendering. */
+export function useVault(): VaultEntry[] {
+  return useSyncExternalStore(subscribeVault, vaultSnapshot, () => EMPTY_VAULT);
 }

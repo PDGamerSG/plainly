@@ -20,11 +20,14 @@ Paperwork is where people lose money quietly. US consumers reported a record **$
 | **Masks personal data first** | Names, emails, phones, card numbers (Luhn), SSN, Aadhaar (Verhoeff), PAN, IBAN, account IDs and addresses are masked before text leaves the device, and again on the server. |
 | **Plain-language summary** | A one-line bottom line and a short summary, in 12 languages and three reading levels. |
 | **Deadlines** | Every date with its purpose, including computed ones ("respond within 30 days", "60 days' notice before the term ends"). Export to any calendar with reminders. |
-| **Money** | Every amount classified as due, charge, credit, fee or rate. |
+| **Money** | Every amount classified as due, charge, credit, fee or rate. In statement tables, a "You may owe" or "Amount due" column is read as the amount due. |
 | **Risk flags** | 27 clause patterns (auto-renewal, arbitration, collections, rate jumps, early termination fees, out-of-network charges, shut-off, eviction, repossession, court summons, hard-to-cancel terms...) and duplicate-charge detection. |
 | **Scam check** | A 0-100 score from pressure tactics, threats, gift card and crypto requests, OTP requests, shortened and lookalike links. |
 | **Report page** | Every analysis opens at `/report/<id>` with all sections on one page, a sticky section bar, at-a-glance tiles (amount, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money bar and a to-do checklist that remembers ticks. |
-| **Dashboard sidebar** | App pages share a sidebar: workspace navigation with the vault count, the open report's sections with live highlighting, and recent reports. A menu covers phones. |
+| **Workbench layout** | App pages share a full-height sidebar (workspace, the open report's sections with live highlighting, recent reports) and a top bar with breadcrumbs, search, language, text size and a light/dark switch. Light is the default. On phones the sidebar opens as a drawer. |
+| **Overview** | `/dashboard`: totals across every saved document (amount asked for, next deadline, important flags, scams caught), a searchable documents table filtered by type, the most urgent steps and the dates coming up. |
+| **Search everything** | Press ⌘K (Ctrl+K) to jump to a page, a saved document, a recent report or a sample, or to change theme, language and text size. |
+| **Download the report** | Save the whole report as a Markdown file: bottom line, to-do checklist, dates and money tables, flags with the sentence each came from, scam check and questions to ask. |
 | **Call script and log** | What to say when you phone the billing office, built from the findings, plus a log of who you spoke to and the reference number. |
 | **Evidence for everything** | Each finding links to the exact sentence it came from, highlighted in the document panel. |
 | **Ask** | Questions answered only from the document, with verified quotes. |

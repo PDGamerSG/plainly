@@ -128,7 +128,7 @@ export function IndicBar({ analysis, initial }: { analysis: Analysis; initial?: 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card p-3.5 print:hidden">
       <div className="flex flex-wrap items-center gap-2">
-        <Languages className="size-4 text-primary" aria-hidden />
+        <Languages className="size-4 text-brand" aria-hidden />
         <span className="text-sm font-medium">{L.read}</span>
         <Select value={lang} onValueChange={(v) => v && setLang(v as Lang)}>
           <SelectTrigger size="sm" className="w-48" aria-label={L.lang}>

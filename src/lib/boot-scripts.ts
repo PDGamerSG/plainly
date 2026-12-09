@@ -6,5 +6,6 @@
 
 export const TEXT_SIZE_KEY = "plainly.textSize";
 export const UI_LANG_KEY = "plainly.uiLang";
+export const THEME_KEY = "plainly.theme";
 
-export const BOOT_SCRIPT = `try{var s=localStorage.getItem("${TEXT_SIZE_KEY}");if(s&&s!=="100")document.documentElement.style.fontSize=s+"%";if(localStorage.getItem("${UI_LANG_KEY}")==="hi")document.documentElement.lang="hi"}catch(e){}`;
+export const BOOT_SCRIPT = `try{var s=localStorage.getItem("${TEXT_SIZE_KEY}");if(s&&s!=="100")document.documentElement.style.fontSize=s+"%";if(localStorage.getItem("${UI_LANG_KEY}")==="hi")document.documentElement.lang="hi";if(localStorage.getItem("${THEME_KEY}")==="dark"){document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark"}}catch(e){}`;

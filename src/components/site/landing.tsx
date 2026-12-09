@@ -133,27 +133,33 @@ export function Landing() {
   const c = COPY[useUiLang()];
   return (
     <main className="flex-1">
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-20 sm:px-6 md:grid-cols-[1.05fr_1fr] md:pt-20">
-        <div className="space-y-7">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
-            <ShieldAlert className="size-3.5 text-primary" aria-hidden />
-            {c.badge}
-          </p>
-          <h1 className="font-serif text-5xl leading-[1.05] tracking-tight text-balance sm:text-6xl">
-            {c.h1a} <span className="mark">Plainly.</span>
-          </h1>
-          <p className="max-w-xl text-lg text-pretty text-muted-foreground">{c.sub}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/app" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>
-              {c.cta} <ArrowRight aria-hidden />
-            </Link>
-            <Link href="/app?sample=medical-bill" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-5")}>
-              {c.sample}
-            </Link>
+      <section className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 md:pt-20">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
+          <div className="max-w-2xl space-y-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-safe" aria-hidden />
+              {c.badge}
+            </p>
+            <h1 className="font-display text-[clamp(2.6rem,6vw,4.25rem)] leading-[1.02] text-balance">
+              {c.h1a} <span className="mark">Plainly.</span>
+            </h1>
+            <p className="max-w-xl text-lg text-pretty text-muted-foreground">{c.sub}</p>
           </div>
-          <p className="text-sm text-muted-foreground">{c.free}</p>
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/app" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>
+                {c.cta} <ArrowRight aria-hidden />
+              </Link>
+              <Link href="/app?sample=medical-bill" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-5")}>
+                {c.sample}
+              </Link>
+            </div>
+            <p className="max-w-sm text-sm text-muted-foreground">{c.free}</p>
+          </div>
         </div>
-        <HeroDocument />
+        <div className="mt-12">
+          <HeroDocument />
+        </div>
       </section>
 
       <CoverageStats />
@@ -161,11 +167,11 @@ export function Landing() {
       <section className="border-y border-border/70 bg-card/60">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
           <div className="md:col-span-1">
-            <p className="font-serif text-6xl tracking-tight">$15.9B</p>
+            <p className="font-display text-6xl tracking-tight">$15.9B</p>
             <p className="mt-2 text-sm text-muted-foreground">{c.statNote}</p>
           </div>
           <div className="space-y-4 md:col-span-2">
-            <h2 className="font-serif text-3xl tracking-tight text-balance">{c.problemTitle}</h2>
+            <h2 className="font-display text-3xl tracking-tight text-balance">{c.problemTitle}</h2>
             <p className="text-muted-foreground text-pretty">{c.problem1}</p>
             <p className="text-muted-foreground text-pretty">{c.problem2}</p>
           </div>
@@ -173,7 +179,7 @@ export function Landing() {
       </section>
 
       <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-        <h2 className="font-serif text-4xl tracking-tight">{c.howTitle}</h2>
+        <h2 className="font-display text-4xl tracking-tight">{c.howTitle}</h2>
         <ol className="mt-10 grid gap-6 md:grid-cols-3">
           {c.steps.map(([title, body], i) => {
             const Icon = STEP_ICONS[i];
@@ -194,14 +200,14 @@ export function Landing() {
 
         <div className="mt-16 grid gap-10 md:grid-cols-[1fr_1.4fr]">
           <div className="space-y-3">
-            <h3 className="font-serif text-2xl tracking-tight">{c.readsTitle}</h3>
+            <h3 className="font-display text-2xl tracking-tight">{c.readsTitle}</h3>
             <p className="text-muted-foreground">{c.readsSub}</p>
             <ul className="space-y-2 pt-2 text-sm">
               {c.features.map((f, i) => {
                 const Icon = FEATURE_ICONS[i];
                 return (
                   <li key={f} className="flex gap-2">
-                    <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    <Icon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
                     {i === 3 ? (
                       <Link href="/compare" className="underline-offset-2 hover:underline">
                         {f}
@@ -219,7 +225,7 @@ export function Landing() {
               const Icon = DOC_ICONS[i];
               return (
                 <li key={label} className="flex gap-3 rounded-lg border border-border bg-card p-4">
-                  <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                  <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
                   <div>
                     <p className="font-medium">{label}</p>
                     <p className="text-sm text-muted-foreground">{note}</p>
@@ -235,13 +241,13 @@ export function Landing() {
 
       <section id="who" className="scroll-mt-20 border-t border-border/70 bg-secondary/50">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="font-serif text-4xl tracking-tight">{c.whoTitle}</h2>
+          <h2 className="font-display text-4xl tracking-tight">{c.whoTitle}</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {c.audiences.map(([title, body], i) => {
               const Icon = AUDIENCE_ICONS[i];
               return (
                 <div key={title} className="space-y-3">
-                  <Icon className="size-6 text-primary" aria-hidden />
+                  <Icon className="size-6 text-brand" aria-hidden />
                   <h3 className="text-lg font-medium">{title}</h3>
                   <p className="text-sm text-muted-foreground text-pretty">{body}</p>
                 </div>
@@ -250,7 +256,7 @@ export function Landing() {
           </div>
           <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-xl border border-border bg-card p-6 sm:p-8">
             <div>
-              <p className="font-serif text-2xl tracking-tight">{c.ctaTitle}</p>
+              <p className="font-display text-2xl tracking-tight">{c.ctaTitle}</p>
               <p className="mt-1 text-muted-foreground">{c.ctaSub}</p>
             </div>
             <Link href="/app" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>

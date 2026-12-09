@@ -15,6 +15,7 @@ import {
   Copy,
   Info,
   Printer,
+  Download,
   Quote,
   Share2,
   ShieldAlert,
@@ -38,6 +39,7 @@ import {
 } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile, googleCalendarUrl } from "@/lib/ics";
+import { reportToMarkdown } from "@/lib/report-markdown";
 import { saveToVault } from "@/lib/client/vault";
 import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
@@ -102,6 +104,9 @@ export function useReportNav(session: AnalysisSession): NavItem[] {
     [t, a, termCount, lang],
   );
 }
+
+/** Toolbar labels: shown when the report column is wide, otherwise the buttons are icons with a title. */
+const LBL = "sr-only @3xl:not-sr-only";
 
 export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
   const t = useT();
@@ -174,24 +179,40 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
   };
 
   return (
-    <section className="min-w-0 space-y-6" aria-label="Analysis">
+    <section className="@container min-w-0 space-y-6" aria-label="Analysis">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Button variant="ghost" size="sm" onClick={onReset}>
           <ArrowLeft aria-hidden /> {resetLabel ?? t("r.new")}
         </Button>
         <div className="flex flex-wrap gap-1.5">
-          <Button variant="outline" size="sm" onClick={readAloud} aria-pressed={speaking}>
-            {speaking ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />} {speaking ? t("r.stop") : t("r.listen")}
+          <Button variant="outline" size="sm" onClick={readAloud} aria-pressed={speaking} title={speaking ? t("r.stop") : t("r.listen")}>
+            {speaking ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />} <span className={LBL}>{speaking ? t("r.stop") : t("r.listen")}</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={exportCalendar}>
-            <CalendarPlus aria-hidden /> {t("r.calendar")}
+          <Button variant="outline" size="sm" onClick={exportCalendar} title={t("r.calendar")}>
+            <CalendarPlus aria-hidden /> <span className={LBL}>{t("r.calendar")}</span>
           </Button>
           <TrustedCheck analysis={a} />
-          <Button variant="outline" size="sm" onClick={share}>
-            <Share2 aria-hidden /> {t("r.share")}
+          <Button variant="outline" size="sm" onClick={share} title={t("r.share")}>
+            <Share2 aria-hidden /> <span className={LBL}>{t("r.share")}</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer aria-hidden /> {t("r.print")}
+          <Button variant="outline" size="sm" onClick={() => window.print()} title={t("r.print")}>
+            <Printer aria-hidden /> <span className={LBL}>{t("r.print")}</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            title={t("r.download")}
+            onClick={() => {
+              const name = a.title.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60).toLowerCase() || "report";
+              downloadFile(
+                `plainly-${name}.md`,
+                reportToMarkdown(a, { fileName: session.fileName, generatedOn: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) }),
+                "text/markdown",
+              );
+              toast.success(t("toast.downloaded"));
+            }}
+          >
+            <Download aria-hidden /> <span className={LBL}>{t("r.download")}</span>
           </Button>
           <Button size="sm" onClick={save} disabled={saved}>
             <BookmarkPlus aria-hidden /> {saved ? t("r.saved") : t("r.save")}
@@ -212,18 +233,18 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           )}
           <span className="text-xs text-muted-foreground">{a.stats.readingMinutes} {t("r.minSaved")}</span>
         </div>
-        <h1 className="font-serif text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{a.title}</h1>
+        <h1 className="font-display text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{a.title}</h1>
         <div
           className={cn(
             "rounded-xl border p-4 sm:p-5",
-            scamFirst ? "border-risk-high/40 bg-risk-high/[0.07]" : "border-primary/25 bg-primary/[0.05]",
+            scamFirst ? "border-risk-high/40 bg-risk-high/[0.07]" : "border-border bg-card",
           )}
         >
           <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            {scamFirst ? <ShieldAlert className="size-3.5 text-risk-high" /> : <CheckCircle2 className="size-3.5 text-primary" />}
+            {scamFirst ? <ShieldAlert className="size-3.5 text-risk-high" /> : <CheckCircle2 className="size-3.5 text-brand" />}
             {t("r.bottom")}
           </p>
-          <p className="mt-1.5 font-serif text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
+          <p className="mt-1.5 font-display text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
         <AtAGlance a={a} />
         <ReadabilityNote text={session.text} summary={a.summary} />
@@ -253,7 +274,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           {a.questions.length > 0 && (
             <div>
               <h3 className="flex items-center gap-2 font-medium">
-                <CircleHelp className="size-4 text-primary" aria-hidden /> {t("r.questions")}
+                <CircleHelp className="size-4 text-brand" aria-hidden /> {t("r.questions")}
               </h3>
               <ul className="mt-2 space-y-1.5">
                 {a.questions.map((q) => (
@@ -330,7 +351,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <EvidenceButton e={d.evidence} onFocus={onFocusEvidence} active={activeEvidence} inline />
                         <a
-                          className="text-xs text-primary underline-offset-2 hover:underline"
+                          className="text-xs text-brand underline-offset-2 hover:underline"
                           href={googleCalendarUrl(d, a.title)}
                           target="_blank"
                           rel="noreferrer"
@@ -449,7 +470,7 @@ function MoneyTable({ session, onFocus }: { session: AnalysisSession; onFocus: (
                 <span
                   className={cn(
                     "rounded px-1.5 py-0.5 text-xs",
-                    m.kind === "due" && "bg-primary/15 text-primary",
+                    m.kind === "due" && "bg-brand/15 text-brand",
                     m.kind === "fee" && "bg-risk-medium/15 text-risk-medium",
                     m.kind === "credit" && "bg-safe/15 text-safe",
                     !["due", "fee", "credit"].includes(m.kind) && "bg-muted text-muted-foreground",

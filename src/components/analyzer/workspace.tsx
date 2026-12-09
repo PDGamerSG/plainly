@@ -214,7 +214,7 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
   if (state.kind === "processing") return <ProcessingView steps={state.steps} ingest={state.ingest} />;
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
       <Report session={state.session} onReset={reset} onFocusEvidence={setActive} activeEvidence={active} />
       <DocumentView session={state.session} active={active} onClear={() => setActive(null)} />
     </div>

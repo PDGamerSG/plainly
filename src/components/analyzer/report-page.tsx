@@ -29,7 +29,7 @@ export function ReportPage() {
       <AppShell>
       <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-3 px-4 py-24 text-center">
         <FileQuestion className="size-8 text-muted-foreground" aria-hidden />
-        <p className="font-serif text-2xl">{lang === "hi" ? "यह रिपोर्ट इस डिवाइस पर नहीं है" : "This report isn't on this device"}</p>
+        <p className="font-display text-2xl">{lang === "hi" ? "यह रिपोर्ट इस डिवाइस पर नहीं है" : "This report isn't on this device"}</p>
         <p className="text-sm text-muted-foreground text-pretty">
           {lang === "hi"
             ? "रिपोर्ट सिर्फ़ उसी ब्राउज़र टैब में रहती हैं जहाँ बनाई गईं, जब तक आप उन्हें सेव न करें।"
@@ -72,8 +72,8 @@ function ReportLayout({
 }) {
   const nav = useReportNav(session);
   return (
-    <AppShell sections={nav}>
-      <div className="grid gap-6 py-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
+    <AppShell sections={nav} title={session.analysis.title}>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
         <Report
           session={session}
           onReset={onReset}

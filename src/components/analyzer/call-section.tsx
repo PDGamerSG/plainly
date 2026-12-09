@@ -66,7 +66,7 @@ export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeK
             <span
               className={cn(
                 "h-fit shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium tracking-wide uppercase",
-                s.kind === "point" ? "bg-risk-medium/15 text-risk-medium" : s.kind === "ask" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
+                s.kind === "point" ? "bg-risk-medium/15 text-risk-medium" : s.kind === "ask" ? "bg-brand/10 text-brand" : "bg-muted text-muted-foreground",
               )}
             >
               {L.kinds[s.kind]}

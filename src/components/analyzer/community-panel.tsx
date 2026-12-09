@@ -127,7 +127,7 @@ export function CommunityPanel({ session }: { session: AnalysisSession }) {
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
       <h3 className="flex items-center gap-2 font-medium">
-        <Users className="size-4 text-primary" aria-hidden /> {L.title}
+        <Users className="size-4 text-brand" aria-hidden /> {L.title}
       </h3>
       {indicators.length === 0 ? (
         <p className="text-sm text-muted-foreground">{L.nothing}</p>
