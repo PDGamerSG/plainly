@@ -3,12 +3,20 @@
 import { useSyncExternalStore } from "react";
 import type { Analysis } from "@/lib/analysis/types";
 
+import type { DocStatus } from "@/lib/doc-progress";
+export type { DocStatus };
+
 export interface VaultEntry {
   id: string;
   savedAt: string;
   fileName?: string;
   text: string;
   analysis: Analysis;
+  status?: DocStatus;
+  /** The person's own notes: who they called, what was agreed. */
+  notes?: string;
+  /** Set when status or notes change, so backups keep the newer copy. */
+  updatedAt?: string;
 }
 
 const KEY = "plainly.vault.v1";
@@ -28,11 +36,17 @@ function persist(entries: VaultEntry[]) {
   window.dispatchEvent(new Event("plainly:vault"));
 }
 
-export function saveToVault(entry: Omit<VaultEntry, "id" | "savedAt">): VaultEntry {
+/** Saves a document. Pass the report's id to keep one address for the report and its saved copy. */
+export function saveToVault(entry: Omit<VaultEntry, "id" | "savedAt"> & { id?: string }): VaultEntry {
   const entries = loadVault();
-  const e: VaultEntry = { ...entry, id: crypto.randomUUID(), savedAt: new Date().toISOString() };
-  persist([e, ...entries].slice(0, 100));
+  const e: VaultEntry = { ...entry, id: entry.id ?? crypto.randomUUID(), savedAt: new Date().toISOString() };
+  persist([e, ...entries.filter((x) => x.id !== e.id)].slice(0, 100));
   return e;
+}
+
+/** Records progress on a saved document: its status and the person's notes. */
+export function updateVaultEntry(id: string, patch: Partial<Pick<VaultEntry, "status" | "notes">>) {
+  persist(loadVault().map((e) => (e.id === id ? { ...e, ...patch, updatedAt: new Date().toISOString() } : e)));
 }
 
 export function removeFromVault(id: string) {
@@ -49,7 +63,7 @@ export function mergeIntoVault(incoming: VaultEntry[]): number {
   let changed = 0;
   for (const e of incoming) {
     const cur = byId.get(e.id);
-    if (!cur || cur.savedAt < e.savedAt) {
+    if (!cur || (cur.updatedAt ?? cur.savedAt) < (e.updatedAt ?? e.savedAt)) {
       byId.set(e.id, e);
       changed++;
     }

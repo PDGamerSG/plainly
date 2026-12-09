@@ -29,7 +29,6 @@ import { useUiLang } from "@/lib/i18n";
 
 const COPY = {
   en: {
-    badge: "Personal data is masked on your device first",
     h1a: "Read the fine print.",
     sub: "Bills, leases, medical statements, government letters and that message asking you to “verify your account”. Plainly tells you what it means, what you owe, what is due when, what looks wrong, and writes the reply.",
     cta: "Analyze a document",
@@ -76,7 +75,6 @@ const COPY = {
     ctaBtn: "Analyze it",
   },
   hi: {
-    badge: "निजी जानकारी पहले आपके ही डिवाइस पर छिपाई जाती है",
     h1a: "बारीक शर्तें पढ़िए,",
     sub: "बिल, किराए का अनुबंध, अस्पताल का बिल, सरकारी चिट्ठी, या “अपना खाता वेरिफ़ाई करें” वाला मैसेज। Plainly बताता है कि इसका मतलब क्या है, आपको कितना देना है, कब तक, क्या गड़बड़ लगता है, और जवाब भी लिख देता है।",
     cta: "दस्तावेज़ समझें",
@@ -136,10 +134,6 @@ export function Landing() {
       <section className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 md:pt-20">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
           <div className="max-w-2xl space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-safe" aria-hidden />
-              {c.badge}
-            </p>
             <h1 className="font-display text-[clamp(2.6rem,6vw,4.25rem)] leading-[1.02] text-balance">
               {c.h1a} <span className="mark">Plainly.</span>
             </h1>

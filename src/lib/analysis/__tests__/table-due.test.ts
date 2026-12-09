@@ -7,8 +7,9 @@ describe("table columns", () => {
     const r = redact(getSample("insurance-eob")!.text);
     const a = analyzeWithRules(r.text, { redactionCount: r.redactions.length });
     const due = a.money.filter((m) => m.kind === "due");
-    expect(due.map((m) => m.amount)).toContain(3190);
-    expect(Math.max(...due.map((m) => m.amount))).toBe(3190);
+    expect(due.map((m) => m.amount)).toEqual([3190]);
+    // Line items above the Total row are charges, not separate amounts due.
+    expect(a.money.filter((m) => m.kind === "charge").map((m) => m.amount)).toEqual(expect.arrayContaining([2850, 340]));
   });
 
   it("leaves tables without an amount-due column alone", () => {

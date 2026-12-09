@@ -1,160 +1,180 @@
 # Plainly
 
-**Understand any document before you sign or pay.**
+**Team Plainly**
 
-Plainly turns bills, leases, loan offers, medical statements, government notices and suspicious messages into plain language. It shows what you owe, what is due when, what looks wrong, whether it is a scam, and drafts the reply. Personal details are masked on your device before any text is analyzed.
+- Pallab Das
+- Sriram X Gen-Z IITian
+- Hydra Of Malice
 
-**Live:** https://plainly.pallabdas.me
+Live link: [plainly.pallabdas.me](https://plainly.pallabdas.me/)
 
-![Landing page](docs/screenshots/landing.jpg)
-
-## Why
-
-Paperwork is where people lose money quietly. US consumers reported a record **$15.9 billion** in fraud losses in 2025 (FTC), and 43% of US adults say they have received a medical or dental bill they believed was wrong (KFF). On top of that come billing errors nobody checked, auto-renewals nobody noticed, late fees from deadlines buried on page three, and appeals never filed because the letter was unreadable. The people hit hardest have the least time, the least legal help, and often a different first language.
-
-## What it does
-
-| | |
-| --- | --- |
-| **Reads anything** | PDFs (pdf.js), phone photos and screenshots (Tesseract OCR), pasted text. Multi-page letters from several photos, and OCR for Hindi, Bengali, Tamil, Telugu and five more scripts. All in the browser. |
-| **Masks personal data first** | Names, emails, phones, card numbers (Luhn), SSN, Aadhaar (Verhoeff), PAN, IBAN, account IDs and addresses are masked before text leaves the device, and again on the server. |
-| **Plain-language summary** | A one-line bottom line and a short summary, in 12 languages and three reading levels. |
-| **Deadlines** | Every date with its purpose, including computed ones ("respond within 30 days", "60 days' notice before the term ends"). Export to any calendar with reminders. |
-| **Money** | Every amount classified as due, charge, credit, fee or rate. In statement tables, a "You may owe" or "Amount due" column is read as the amount due. |
-| **Risk flags** | 27 clause patterns (auto-renewal, arbitration, collections, rate jumps, early termination fees, out-of-network charges, shut-off, eviction, repossession, court summons, hard-to-cancel terms...) and duplicate-charge detection. |
-| **Scam check** | A 0-100 score from pressure tactics, threats, gift card and crypto requests, OTP requests, shortened and lookalike links. |
-| **Report page** | Every analysis opens at `/report/<id>` with all sections on one page, a sticky section bar, at-a-glance tiles (amount, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money bar and a to-do checklist that remembers ticks. |
-| **Workbench layout** | App pages share a full-height sidebar (workspace, the open report's sections with live highlighting, recent reports) and a top bar with breadcrumbs, search, language, text size and a light/dark switch. Light is the default. On phones the sidebar opens as a drawer. |
-| **Overview** | `/dashboard`: totals across every saved document (amount asked for, next deadline, important flags, scams caught), a searchable documents table filtered by type, the most urgent steps and the dates coming up. |
-| **Search everything** | Press ⌘K (Ctrl+K) to jump to a page, a saved document, a recent report or a sample, or to change theme, language and text size. |
-| **Download the report** | Save the whole report as a Markdown file: bottom line, to-do checklist, dates and money tables, flags with the sentence each came from, scam check and questions to ask. |
-| **Call script and log** | What to say when you phone the billing office, built from the findings, plus a log of who you spoke to and the reference number. |
-| **Evidence for everything** | Each finding links to the exact sentence it came from, highlighted in the document panel. |
-| **Ask** | Questions answered only from the document, with verified quotes. |
-| **Reply letters** | Dispute a charge, request an itemized bill, ask for a payment plan, appeal, cancel, demand debt validation, report a scam. |
-| **Check the math** | Recomputes totals, duplicate savings, interest and increases; verifies with Wolfram\|Alpha when connected. |
-| **Payment plans** | Monthly payment, payoff date and total interest for the amount due, with a ready-to-send payment-plan proposal. |
-| **Compare versions** | Old lease vs. renewal, last year's policy vs. this year's: every changed amount, rate and period marked worse or better, new risky terms, moved dates and a word-level diff. |
-| **Words explained** | About 60 terms (deductible, APR, escrow, arbitration, garnishment...) found in the document and explained, each linked to where it appears. |
-| **Where to get help** | Free official services for the document type in the US, UK, India and EU, with fraud reporting first for scams. |
-| **Indian languages** | With Sarvam AI: read the result in 10 Indian languages, hear it read aloud, ask questions by voice, and use Sarvam's own model for the AI layer. |
-| **Community scam graph** | With Neo4j: links, sender domains and hashed phone numbers from reported scams form a graph, so a new message shows "reported 14 times" and which numbers travel with that link. |
-| **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser, with backup and restore (optionally locked with a passphrase, AES-256-GCM). |
-| **Hindi interface** | EN/हि switch for the whole app. With Sarvam connected, explanations, glossary and help text are in Hindi too. |
-| **Explain a sentence** | Select any part of the document to get it explained in plain words, from the document only. |
-| **Bill vs insurance** | Checks a provider's bill against the insurer's Explanation of Benefits and shows how much more it asks for, line by line. |
-| **Insurance codes** | Explains 25 claim adjustment reason codes (CO-45, PR-2...) and flags amounts the provider should absorb. |
-| **Loan-app threats** | Detects illegal recovery threats from Indian loan apps and points to RBI Sachet and the cyber crime portal. |
-| **Scam library** | `/scams`: 12 scams common in the US and India, how they work, warning signs, what to do, and an example to analyze. |
-| **Guides** | `/guides`: step-by-step help for medical bills, debt collectors, cancellations, paying a scammer, tax notices and leases. |
-| **Ask someone** | Send a masked summary to family, a friend or a caseworker by WhatsApp, text or email before paying. |
-| **Financial assistance** | For US hospital bills, checks income against the 2026 poverty guidelines and drafts the charity-care application. |
-| **Embed widget** | One script tag adds an "Explain this" button to a bank, hospital or legal-aid site (see `/developers`). |
-| **Share and install** | Share a masked plain-text summary with family or a caseworker. Installable as an app on phones and desktops. |
-| **Accessible** | Read aloud, print view, keyboard friendly, reduced-motion support. |
-
-![Findings linked to the source text](docs/screenshots/flags.jpg)
-
-<p>
-  <img src="docs/screenshots/scam-mobile.jpg" alt="Scam check on mobile" width="260" />
-  <img src="docs/screenshots/vault.jpg" alt="Deadline vault" width="520" />
+<p align="center">
+  <img src="docs/images/hero.png" width="760"
+       alt="Plainly's landing page with the headline 'Read the fine print. Plainly.' above a picture of a report: a hospital bill with $3,768.00 due, a deadline of March 14, two important flags and a charges table marking a CT scan as a possible duplicate">
 </p>
+
+Plainly explains bills, leases, loan offers, medical and insurance statements, government notices and suspicious messages in plain words. It shows what you owe, what is due when, what looks wrong and whether the message is a scam, then drafts the reply. It is built for people who get paperwork they cannot easily read: older adults, people reading in a second language, and the family members and caseworkers who help them. It was made for the Dev Winter of Creativity hackathon.
+
+This repository holds the whole web app: the Next.js pages and API routes, a rules engine that reads documents without any AI key, an optional AI layer (Claude, Sarvam or any OpenAI-compatible model), Sarvam translation and voice for Indian languages, an optional Neo4j scam graph, the unit tests, and the Render deployment file.
+
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| Reads any document | Takes a PDF, phone photos of a paper letter (OCR in the browser, with eight Indian scripts) or pasted text. Names, account, card, phone and ID numbers are masked on the device before anything is sent. |
+| One report per document | Opens `/report/<id>` with a bottom line, the amount due, the next deadline, important flags with the exact sentence each came from, a scam score, a to-do checklist, a money breakdown and a deadline timeline. |
+| Acts for you | Drafts ten kinds of reply letter (itemized bill, dispute, payment plan, appeal, debt validation and more), writes a phone script with a call log, works out a payment plan, and checks US hospital financial assistance against the 2026 poverty guidelines. |
+| Answers questions | Answers questions about the document with quotes from it, explains any sentence you select, and explains 57 jargon terms and 25 insurance denial codes when it finds them. |
+| Keeps track | Saves documents in the browser with a status (open, paid, disputed, done), notes, an encrypted backup and one calendar of every deadline. The Overview page totals what is owed and lists overdue and upcoming dates. |
+| Compares | Shows what changed between two versions of a contract, and checks a hospital bill against the insurer's statement line by line. |
+| Spots scams | Scores 20 scam signals, describes 12 common scams in the US and India with examples, and points to official reporting services in four regions. |
+| Speaks your language | Explains in 12 languages at three reading levels, reads aloud, takes spoken questions in Indian languages, and switches the whole interface to Hindi. |
 
 ## How it works
 
+The browser reads and masks the document, the server analyzes it with the rules engine and, when a key is set, an AI model, and the report stays in the browser.
+
+```mermaid
+flowchart TB
+  visitor["Visitor<br/>browser"]
+  subgraph browser["In the browser"]
+    direction LR
+    ingest["Read the file<br/>unpdf, tesseract.js"] --> mask["Mask personal data<br/>src/lib/analysis/redact.ts"]
+    store[("Reports and vault<br/>sessionStorage, localStorage")]
+  end
+  subgraph app["Next.js app on Render"]
+    direction LR
+    api["API routes<br/>src/app/api"] --> rules["Rules engine<br/>src/lib/analysis"]
+    api --> enhance["AI layer<br/>src/lib/llm"]
+  end
+  ai["AI model<br/>Claude, Sarvam or OpenAI-compatible"]
+  sarvam["Sarvam AI<br/>translation and speech"]
+  neo[("Neo4j<br/>community scam graph")]
+
+  visitor --> ingest
+  mask --> api
+  api --> store
+  enhance -.-> ai
+  api -.-> sarvam
+  api -.-> neo
 ```
-Browser                                        Server (Next.js route handlers)
-PDF text (unpdf) ─┐
-Photo OCR (tesseract.js) ─┼─> text ─> mask PII ─> POST /api/analyze ─> mask again
-Paste / samples ──┘                                     ├─> rules engine (always)
-                                                        └─> AI model (optional) ─> merge
-                                              POST /api/ask      grounded Q&A
-                                              POST /api/letter   reply drafts
-                                              POST /api/compute  Wolfram|Alpha
-                                              POST /api/translate, /api/speak, /api/listen   Sarvam AI
-                                              POST /api/scam-graph/lookup, /report           Neo4j
-Compare (in browser), vault (localStorage), .ics export, share, print
-```
 
-The **rules engine** (`src/lib/analysis`) is deterministic and tested. It runs with no API keys and gives the reliable backbone: dates, amounts, clause risks, scam signals and the exact offsets of each quote.
+The visitor's file is read and masked in the browser, then the masked text goes to `POST /api/analyze`. The server masks it again, runs the rules engine, and, when a model key is set, lets the AI layer rewrite the explanation and add findings it can quote from the document. The report comes back to the browser and is kept in `sessionStorage`, or in `localStorage` once saved. Dashed arrows are optional services that switch on with an environment variable. With none set the app runs on the rules engine alone, and if the server cannot be reached the same engine runs in the browser. [The architecture notes](docs/ARCHITECTURE.md) have the component diagram, the request flow and the data model.
 
-The **AI layer** (`src/lib/llm`) is optional. It rewrites the explanation for the reader's language and reading level and adds risks the rules missed. It cannot remove a rules finding, and a model-proposed risk is kept only if its quote appears verbatim in the document. Providers:
+## Screenshots
 
-- Claude through the official Anthropic SDK, with structured outputs and server-side refusal fallback (default model `claude-opus-5-5`)
-- Any OpenAI-compatible endpoint: Groq, Cerebras, Gemini, OpenRouter, Llama API or a local Ollama. Several have free tiers.
-- Sarvam AI's `sarvam-105b`, strong in Indian languages, using the same key as translation and voice
+Taken from the app running locally (`npm run dev`, rules engine only, no API keys) in headless Chromium at 1440 × 900, light theme. The phone shot is 390 × 844.
 
-## Run it
+<p align="center">
+  <img src="docs/images/report.png" width="860"
+       alt="A report for a hospital bill: the sidebar lists the report's sections, the main column shows the bottom line 'Don't pay yet. Ask for an itemized bill and question the duplicate charge first.', $3,768.00 due, a January 14, 2027 deadline and 3 of 4 flags important, and the document on the right highlights the duplicate CT scan">
+  <br><em>A report: bottom line, amount due, deadline, flags, and the source document with the duplicate CT scan highlighted.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/overview.png"
+         alt="The Overview page with six example documents: $7,800.17 and ₹3,121.20 asked for, the next deadline December 17, 2026, a documents table with status labels and a to-do list"></td>
+    <td width="50%"><img src="docs/images/compare.png"
+         alt="Comparing a 2027 lease with its 2028 renewal: 8 clauses changed and 1 new, with rent, late fee, notice period and rent increase all marked worse"></td>
+  </tr>
+  <tr>
+    <td><em>The Overview: totals, documents with status, and what to do next.</em></td>
+    <td><em>Comparing a lease with its renewal.</em></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/images/scam-mobile.png" width="300"
+       alt="A bank KYC text message on a phone: the bottom line says not to reply, click, call or pay, and the scam risk reads 100 out of 100, likely scam">
+  <br><em>A KYC text message checked on a phone.</em>
+</p>
+
+## Tech stack
+
+| Component | Purpose | License |
+| --- | --- | --- |
+| Next.js 16 and React 19 | Pages, API routes and server rendering | MIT |
+| TypeScript and Tailwind CSS 4 | Code and styling | Apache-2.0, MIT |
+| shadcn/ui on Base UI, cmdk, Sonner | Buttons, dialogs, the ⌘K menu, toasts | MIT |
+| Lucide | Icons | ISC |
+| Onest and Geist Mono | Fonts, served by `next/font` | OFL-1.1 |
+| zod 4 | Validates every API request and AI reply | MIT |
+| unpdf (pdf.js) and tesseract.js | Reads PDFs and photos in the browser | MIT, Apache-2.0 |
+| Anthropic TypeScript SDK | Optional Claude model for the AI layer | Apache-2.0 |
+| Sarvam AI API | Optional `sarvam-105b` model, translation, speech in and out | Hosted service terms |
+| neo4j-driver | Optional community scam graph | Apache-2.0 |
+| Wolfram\|Alpha LLM API | Optional check of the arithmetic | Hosted service terms |
+| Vitest | Unit tests | MIT |
+| Render, Namecheap, GitHub | Hosting, DNS and source | Hosted service terms |
+
+## Quick start
+
+You need Node.js 22 (Render builds with 22; 20 or later works) and npm. No API key is needed. If a step fails, see [the troubleshooting guide](docs/TROUBLESHOOTING.md).
 
 ```bash
+git clone https://github.com/PDGamerSG/plainly.git
+cd plainly
+cp .env.example .env.local    # optional: keys are listed in docs/CONFIGURATION.md
 npm install
-npm run dev
+npm run dev                   # http://localhost:3000
 ```
 
-Open http://localhost:3000 and try a sample. It works with no keys.
+Open http://localhost:3000 and pick a sample document. Each optional feature (AI explanations, Indian languages, the scam graph, math checks) appears once its key is set.
 
-To turn on more features, copy `.env.example` to `.env.local` and fill in any of:
+### Checks
 
 ```bash
-ANTHROPIC_API_KEY=...          # Claude
-OPENAI_COMPAT_BASE_URL=...     # or any OpenAI-compatible provider
-OPENAI_COMPAT_API_KEY=...
-OPENAI_COMPAT_MODEL=...
-WOLFRAM_APP_ID=...             # free developer AppID
-SARVAM_API_KEY=...             # Indian-language translation, voice and read-aloud
-NEO4J_URI=...                  # community scam graph (Aura Free works)
-NEO4J_PASSWORD=...
+npm run lint
+npm run typecheck
+npm test
+npm run build
 ```
 
-Each feature appears only when its key is set.
+There is no CI workflow in the repository, so run these before opening a pull request. `npm test` runs the Vitest suite in `src/lib/**/__tests__`.
 
-Other scripts: `npm test` (unit tests), `npm run lint`, `npm run build`.
+### Deploy
 
-## Deploy
+The live site runs on Render from `render.yaml`: one Node web service on the Starter plan in Singapore that builds `main` on every push (`npm ci && npm run build`, then `npm start`) and checks health at `/api/status`. Secret values are entered in the Render dashboard. The domain is a Namecheap CNAME to the Render service. Steps are in [the deployment notes](docs/operations/deployment.md).
 
-Plainly runs on [Render](https://render.com) from this GitHub repo. `render.yaml` is a Render Blueprint: one Node web service on the Starter plan that builds `main` on every push (`npm ci && npm run build`, then `npm start`) and serves `plainly.pallabdas.me`.
+## Repository map
 
-1. In Render, choose **New > Blueprint** and connect this repo.
-2. Fill in the secret values Render asks for (`ANTHROPIC_API_KEY`, `SARVAM_API_KEY`, `NEO4J_*`, `WOLFRAM_APP_ID`), or leave them empty to run on the rules engine alone.
-3. Point a CNAME for your domain at the service's `onrender.com` address.
+| Path | What it holds |
+| --- | --- |
+| `src/app` | Pages (`/`, `/app`, `/report/[id]`, `/dashboard`, `/vault`, `/compare`, `/scams`, `/guides`, `/privacy`, `/developers`, `/embed`) |
+| `src/app/api` | API routes: analyze, ask, letter, compute, translate, speak, listen, scam-graph, status |
+| `src/lib/analysis` | Masking, extraction of dates and money, clause rules, scam scoring, the engine and its tests |
+| `src/lib/llm` | AI provider selection, the AI layer and the number guard |
+| `src/lib/client` | File reading and OCR, the vault, report storage, backups |
+| `src/lib` | Letters, glossary, help links, comparison, bill matching, payment plans, Sarvam, scam graph, Hindi strings |
+| `src/components` | App shell, analyzer and report, overview, vault, compare, content pages and UI parts |
+| `public/embed.js` | Script that adds an "Explain this" button to another site |
+| `render.yaml` | Render Blueprint for the live deployment |
+| `docs` | Architecture, configuration, user guide, API, design, operations, security and tests |
 
-Any Node 20+ host works the same way: `npm ci && npm run build && npm start`, with `PORT` set by the host.
+## Documentation
 
-## API
+- [Architecture](docs/ARCHITECTURE.md): how the parts fit together, the request flow and the data model.
+- [Configuration](docs/CONFIGURATION.md): every environment variable, its default, and what reads it.
+- [User guide](docs/user-guide.md): each page of the site and what it does.
+- [API](docs/api/README.md): the JSON endpoints and their limits.
+- [Design](docs/DESIGN.md): colours, type, layout and the light and dark themes.
+- [Deployment](docs/operations/deployment.md): Render, the domain and the health check.
+- [Threat model](docs/security/threat-model.md): what personal data goes where, and the protections.
+- [Test plan](docs/testing/test-plan.md): the unit tests and the browser checks.
+- [Troubleshooting](docs/TROUBLESHOOTING.md): setup and deploy problems and their fixes.
+- [Project plan](docs/PLAN.md) and [hackathon submission](docs/SUBMISSION.md).
 
-The same engine is available as JSON for banks, insurers, hospitals and legal aid teams. See `/developers` in the app.
+## Known limits
 
-```bash
-curl -X POST http://localhost:3000/api/analyze \
-  -H "content-type: application/json" \
-  -d '{"text":"Amount due: $842.17. You must respond within 30 days of the notice date.","language":"es","readingLevel":"simple"}'
-```
-
-## Project layout
-
-```
-src/lib/analysis/     redaction, extraction, clause rules, scam model, engine, tests
-src/lib/llm/          provider interface and AI enhancement
-src/lib/client/       in-browser file reading and the vault
-src/lib/letters.ts    reply letter templates
-src/lib/mathchecks.ts arithmetic checks
-src/lib/compare.ts    version comparison and word diff
-src/lib/glossary.ts   jargon glossary; src/lib/help.ts official help by region
-src/lib/sarvam.ts     Sarvam translate, text-to-speech, speech-to-text
-src/lib/scam-graph.ts Neo4j scam graph; src/lib/indicators.ts in-browser indicator hashing
-src/app/api/          analyze, ask, letter, compute, translate, speak, listen, scam-graph, status
-src/components/       landing, analyzer workspace, vault
-docs/PLAN.md          research, market fit, architecture, roadmap
-```
-
-## Built with
-
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui on Base UI, zod, unpdf (pdf.js), tesseract.js, the Anthropic TypeScript SDK, the Wolfram|Alpha LLM API, Sarvam AI, Neo4j, Sonner, Lucide icons, Vitest.
-
-## Limits
-
-Plainly explains documents. It is not legal, medical, tax or financial advice. Automatic masking catches common formats but is not perfect. OCR quality depends on the photo.
+- Plainly explains documents. It is not legal, medical, tax or financial advice.
+- Masking uses patterns for common formats (names after labels, emails, phones, cards, SSN, Aadhaar, PAN, IBAN, account numbers, addresses). An unusual format can slip through, and an AI provider then receives it.
+- Reports and the vault live in one browser. Clearing site data deletes them unless a backup was downloaded, and nothing syncs between devices.
+- OCR quality depends on the photo. Blurry or angled photos give wrong amounts and dates.
+- The rules engine reads English best. Documents in other languages get a weaker rules pass, and the AI layer does most of the work.
+- Rate limits are kept in the server's memory, so they reset on every deploy and apply per instance.
+- The repository has no browser tests and no CI. The end-to-end checks in the test plan were run by hand with Playwright.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE) and the [third-party notices](THIRD_PARTY_NOTICES.md).

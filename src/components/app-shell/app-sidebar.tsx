@@ -111,7 +111,7 @@ function Sidebar({ sections, open, onClose }: { sections?: NavItem[]; open: bool
       id="app-sidebar"
       aria-label={L.workspace}
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-border bg-sidebar px-3 pt-5 transition-transform duration-200 ease-[cubic-bezier(.23,1,.32,1)] [scrollbar-width:thin] print:hidden lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto [&>*]:shrink-0 border-r border-border bg-sidebar px-3 pt-5 transition-transform duration-200 ease-[cubic-bezier(.23,1,.32,1)] [scrollbar-width:thin] print:hidden lg:translate-x-0",
         open ? "translate-x-0" : "-translate-x-full",
       )}
     >
@@ -320,10 +320,6 @@ function Topbar({ onMenu, title }: { onMenu: () => void; title?: string }) {
           >
             <Search className="size-[17px]" aria-hidden />
           </button>
-          <span className="mx-1 hidden h-8 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs whitespace-nowrap text-muted-foreground xl:flex">
-            <span className="size-1.5 rounded-full bg-safe" aria-hidden />
-            {lang === "hi" ? "डिवाइस पर निजी" : "Private on device"}
-          </span>
           <LangSwitch />
           <TextSize className="hidden sm:inline-flex" />
           <ThemeToggle />

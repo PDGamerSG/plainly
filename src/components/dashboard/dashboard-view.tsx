@@ -28,6 +28,7 @@ import { loadExamples } from "@/lib/client/examples";
 import { daysBetween, formatMoney, todayIso } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { DOC_TYPE_LABELS, type DocType } from "@/lib/analysis/types";
+import { summarizeDoc, type DocSummary, type Progress } from "@/lib/doc-progress";
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
 import { useUiLang } from "@/lib/i18n";
@@ -66,7 +67,9 @@ const T = {
     search: "Search documents",
     all: "All",
     attention: "Needs attention",
-    status: { scam: "Likely scam", action: "Needs action", soon: "Due soon", clear: "On track" },
+    status: { scam: "Likely scam", overdue: "Overdue", action: "Needs action", soon: "Due soon", clear: "On track", disputed: "Disputed", paid: "Paid", done: "Done" },
+    overdueTitle: (n: number) => `${n} ${n === 1 ? "document is" : "documents are"} past an important date`,
+    overdueSub: "Open each one to see what was due. If it is already handled, mark it paid or done on the report.",
     cols: { doc: "Document", type: "Type", next: "Next date", due: "Amount", status: "Status" },
     noMatch: "No documents match.",
     todo: "To do next",
@@ -108,7 +111,9 @@ const T = {
     search: "दस्तावेज़ खोजें",
     all: "सभी",
     attention: "ध्यान दें",
-    status: { scam: "शायद धोखा", action: "काम बाकी", soon: "जल्द देय", clear: "ठीक है" },
+    status: { scam: "शायद धोखा", overdue: "तारीख निकल गई", action: "काम बाकी", soon: "जल्द देय", clear: "ठीक है", disputed: "आपत्ति की", paid: "भुगतान हुआ", done: "पूरा" },
+    overdueTitle: (n: number) => `${n} दस्तावेज़ों की ज़रूरी तारीख निकल चुकी है`,
+    overdueSub: "हर एक खोलकर देखें कि क्या देय था। अगर काम हो चुका है, तो रिपोर्ट पर उसे भुगतान हुआ या पूरा चिह्नित करें।",
     cols: { doc: "दस्तावेज़", type: "प्रकार", next: "अगली तारीख", due: "रकम", status: "स्थिति" },
     noMatch: "कोई दस्तावेज़ नहीं मिला।",
     todo: "आगे क्या करें",
@@ -133,30 +138,31 @@ const T = {
   },
 };
 
-type Status = "scam" | "action" | "soon" | "clear";
+type Status = Progress;
 
 const STATUS_STYLE: Record<Status, string> = {
   scam: "border-risk-high/25 bg-risk-high/10 text-risk-high",
+  overdue: "border-risk-high/25 bg-risk-high/10 text-risk-high",
   action: "border-risk-medium/25 bg-risk-medium/10 text-risk-medium",
   soon: "border-brand/25 bg-brand/10 text-brand",
   clear: "border-safe/25 bg-safe/10 text-safe",
+  disputed: "border-risk-low/25 bg-risk-low/10 text-risk-low",
+  paid: "border-border bg-muted text-muted-foreground",
+  done: "border-border bg-muted text-muted-foreground",
 };
 
-interface Row {
+interface Row extends DocSummary {
   e: VaultEntry;
-  due?: { amount: number; currency: string };
-  next?: { date: string; label: string; days: number };
-  high: number;
   status: Status;
 }
 
 function StatusPill({ r, label }: { r: Row; label: string }) {
   return (
     <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap", STATUS_STYLE[r.status])}>
-      {r.status === "clear" && <Check className="size-3" aria-hidden />}
+      {(r.status === "clear" || r.status === "paid" || r.status === "done") && <Check className="size-3" aria-hidden />}
       {r.status === "scam" && <ShieldAlert className="size-3" aria-hidden />}
       {label}
-      {r.high > 0 && r.status !== "scam" && <span className="tabular-nums opacity-80">· {r.high}</span>}
+      {r.high > 0 && !r.finished && r.status !== "disputed" && <span className="tabular-nums opacity-80">· {r.high}</span>}
     </span>
   );
 }
@@ -165,16 +171,8 @@ const noop = () => () => {};
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 function summarize(e: VaultEntry, today: string): Row {
-  const a = e.analysis;
-  const dues = a.money.filter((m) => m.kind === "due" && m.currency !== "%");
-  const due = dues.length ? dues.reduce((x, y) => (y.amount > x.amount ? y : x)) : undefined;
-  const upcoming = a.deadlines.filter((d) => d.date >= today).sort((x, y) => x.date.localeCompare(y.date));
-  const n = upcoming[0];
-  const next = n ? { date: n.date, label: n.label.replace(/ \(.*\)$/, ""), days: daysBetween(today, n.date) } : undefined;
-  const high = a.risks.filter((r) => r.severity === "high").length;
-  const status: Status =
-    a.scam.verdict === "likely_scam" ? "scam" : next && next.days <= 14 ? "soon" : high > 0 || a.actions.some((x) => x.priority === "high") ? "action" : "clear";
-  return { e, due: due && { amount: due.amount, currency: due.currency }, next, high, status };
+  const d = summarizeDoc(e.analysis, e.status, today);
+  return { ...d, e, status: d.progress };
 }
 
 export function DashboardView() {
@@ -190,13 +188,15 @@ export function DashboardView() {
   const rows = useMemo(() => (today ? entries.map((e) => summarize(e, today)) : []), [entries, today]);
   const owed = useMemo(() => {
     const m = new Map<string, number>();
-    for (const r of rows) if (r.due && r.status !== "scam") m.set(r.due.currency, (m.get(r.due.currency) ?? 0) + r.due.amount);
+    for (const r of rows) if (r.due && !r.finished) m.set(r.due.currency, (m.get(r.due.currency) ?? 0) + r.due.amount);
     return [...m];
   }, [rows]);
-  const owingDocs = rows.filter((r) => r.due && r.status !== "scam").length;
+  const owingDocs = rows.filter((r) => r.due && !r.finished).length;
+  const overdue = rows.filter((r) => r.status === "overdue");
   const timeline = useMemo(
     () =>
       rows
+        .filter((r) => !r.finished)
         .flatMap((r) => r.e.analysis.deadlines.filter((d) => d.date >= today).map((d) => ({ d, r })))
         .sort((x, y) => x.d.date.localeCompare(y.d.date)),
     [rows, today],
@@ -207,9 +207,10 @@ export function DashboardView() {
   const todos = useMemo(() => {
     const rank = { high: 0, medium: 1, low: 2 } as const;
     return rows
-      .filter((r) => r.status !== "clear")
+      .filter((r) => !r.finished && r.status !== "clear")
+      .sort((x, y) => Number(y.status === "overdue") - Number(x.status === "overdue"))
       .flatMap((r) => r.e.analysis.actions.map((x) => ({ x, r })))
-      .sort((p, n) => rank[p.x.priority] - rank[n.x.priority] || (p.x.dueDate ?? "9999").localeCompare(n.x.dueDate ?? "9999"))
+      .sort((p, n) => Number(n.r.status === "overdue") - Number(p.r.status === "overdue") || rank[p.x.priority] - rank[n.x.priority] || (p.x.dueDate ?? "9999").localeCompare(n.x.dueDate ?? "9999"))
       .slice(0, 5);
   }, [rows]);
 
@@ -340,6 +341,26 @@ export function DashboardView() {
           </div>
         </dl>
       </section>
+
+      {overdue.length > 0 && (
+        <div role="alert" className="mt-5 flex flex-wrap items-start gap-3 rounded-2xl border border-risk-high/25 bg-risk-high/[0.06] px-5 py-4">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-risk-high" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-risk-high">{L.overdueTitle(overdue.length)}</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{L.overdueSub}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {overdue.map((r) => (
+                <li key={r.e.id}>
+                  <Link href={`/report/${r.e.id}`} className="inline-flex max-w-[40ch] items-center gap-1.5 rounded-full border border-risk-high/25 bg-background px-3 py-1 text-xs hover:border-risk-high/50">
+                    <span className="truncate">{r.e.analysis.title}</span>
+                    <span className="shrink-0 text-risk-high">· {r.missed && formatDate(r.missed.date)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         {/* Documents table */}

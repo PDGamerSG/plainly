@@ -26,6 +26,7 @@ const VV = {
     coming: "Coming up", noUpcoming: "No upcoming dates.", day: "day", days: "days", docs: "Documents",
     scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", remove: "Remove",
     examples: "Load example documents", loaded: "Six example documents added. Remove them any time.", example: "example",
+    statuses: { paid: "Paid", disputed: "Disputed", done: "Done" },
     owed: "Total asked for", soon: "Deadlines in 30 days", flags: "Important flags", scams: "Scams caught",
   },
   hi: {
@@ -36,6 +37,7 @@ const VV = {
     coming: "आने वाली तारीखें", noUpcoming: "आगे कोई तारीख नहीं।", day: "दिन", days: "दिन", docs: "दस्तावेज़",
     scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", remove: "हटाएँ",
     examples: "उदाहरण दस्तावेज़ जोड़ें", loaded: "छह उदाहरण दस्तावेज़ जोड़े गए। जब चाहें हटा दें।", example: "उदाहरण",
+    statuses: { paid: "भुगतान हुआ", disputed: "आपत्ति की", done: "पूरा" },
     owed: "कुल माँगी गई रकम", soon: "30 दिन में आख़िरी तारीखें", flags: "ज़रूरी चेतावनियाँ", scams: "पकड़े गए धोखे",
   },
 };
@@ -175,7 +177,10 @@ export function VaultView() {
                             <ShieldAlert className="size-3" /> {L.scam}
                           </span>
                         )}
-                        {high > 0 && <span className="rounded bg-risk-high/10 px-1.5 py-0.5 text-risk-high">{high} {L.important}</span>}
+                        {e.status && e.status !== "open" && (
+                          <span className="rounded bg-foreground px-1.5 py-0.5 text-background">{L.statuses[e.status]}</span>
+                        )}
+                        {high > 0 && e.status !== "paid" && e.status !== "done" && <span className="rounded bg-risk-high/10 px-1.5 py-0.5 text-risk-high">{high} {L.important}</span>}
                         <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
                           {L.saved} {new Date(e.savedAt).toLocaleDateString()}
                         </span>

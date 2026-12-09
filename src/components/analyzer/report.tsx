@@ -40,7 +40,8 @@ import {
 import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile, googleCalendarUrl } from "@/lib/ics";
 import { reportToMarkdown } from "@/lib/report-markdown";
-import { saveToVault } from "@/lib/client/vault";
+import { DocTracking } from "./doc-tracking";
+import { saveToVault, useVault } from "@/lib/client/vault";
 import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
 import { ScamMeter } from "./scam-meter";
@@ -111,7 +112,9 @@ const LBL = "sr-only @3xl:not-sr-only";
 export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
   const t = useT();
   const { analysis: a } = session;
-  const [saved, setSaved] = useState(Boolean(fromVault));
+  const [savedHere, setSaved] = useState(Boolean(fromVault));
+  const inVault = useVault().some((e) => e.id === reportId);
+  const saved = savedHere || inVault;
   const [speaking, setSpeaking] = useState(false);
   const scamFirst = a.scam.verdict === "likely_scam";
   const today = todayIso();
@@ -173,7 +176,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
   };
 
   const save = () => {
-    saveToVault({ analysis: a, text: session.text, fileName: session.fileName });
+    saveToVault({ analysis: a, text: session.text, fileName: session.fileName, id: reportId });
     setSaved(true);
     toast.success(t("toast.saved"));
   };
@@ -247,6 +250,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           <p className="mt-1.5 font-display text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
         <AtAGlance a={a} />
+        {reportId && <DocTracking id={reportId} />}
         <ReadabilityNote text={session.text} summary={a.summary} />
         <p className="text-[15px] leading-relaxed text-pretty">{a.summary}</p>
         <IndicBar analysis={a} initial={session.options.language} />

@@ -118,6 +118,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
           text: session.text,
           question,
           language: session.options.language,
+          findings: session.analysis.risks.slice(0, 12).map((r) => `${r.title}: ${r.explanation}`.slice(0, 500)),
           history: turns.slice(-8).map((t) => ({ role: t.role, content: t.content })),
         }),
       });

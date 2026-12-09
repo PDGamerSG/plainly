@@ -13,6 +13,8 @@ const Body = z.object({
   question: z.string().min(2).max(500),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(12).default([]),
   language: z.string().max(8).default("en"),
+  /** What Plainly already found in this document (flag titles and explanations), so answers can build on it. */
+  findings: z.array(z.string().max(500)).max(12).default([]),
 });
 
 const Answer = z.object({
@@ -22,7 +24,9 @@ const Answer = z.object({
 });
 
 const SYSTEM = `You answer questions about one document for an ordinary person. Personal details in the document are masked.
-Answer only from the document. If the document does not say, reply that it does not say, set inDocument to false, and suggest who to ask.
+Answer only from the document and from the findings listed with it, which were worked out from the same document.
+When the document does not state a reason but shows the facts (for example the same charge on the same date twice), say what it shows and what that most likely means, call it a possible reason, and say who can confirm it.
+If neither the document nor the findings cover the question, reply that the document does not say, set inDocument to false, and suggest who to ask.
 Support your answer with up to 3 short quotes copied exactly, character for character, from the document.
 Keep answers short and plain. Do not give legal, medical or tax advice beyond explaining the document.`;
 
@@ -30,7 +34,7 @@ export async function POST(req: Request) {
   if (!rateLimit(req, "ask", 40, 10 * 60_000)) return tooMany();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  const { question, history, language } = parsed.data;
+  const { question, history, language, findings } = parsed.data;
   const text = redact(parsed.data.text).text;
 
   const provider = getProvider();
@@ -54,7 +58,7 @@ export async function POST(req: Request) {
       system: SYSTEM,
       schema: Answer,
       maxTokens: 4000,
-      user: `Answer in ${langLabel}.\n\n<document>\n${text}\n</document>\n\n${convo ? `Conversation so far:\n${convo}\n\n` : ""}Question: ${question}\n\nReturn JSON: {"answer": string, "quotes": [string], "inDocument": boolean}`,
+      user: `Answer in ${langLabel}.\n\n<document>\n${text}\n</document>\n\n${findings.length ? `Findings:\n${findings.map((f) => `- ${f}`).join("\n")}\n\n` : ""}${convo ? `Conversation so far:\n${convo}\n\n` : ""}Question: ${question}\n\nReturn JSON: {"answer": string, "quotes": [string], "inDocument": boolean}`,
     });
     // Only keep quotes that really appear in the document.
     const quotes = out.quotes.map((q) => q.trim()).filter((q) => q.length > 3 && text.includes(q)).slice(0, 3);

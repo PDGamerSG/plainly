@@ -1,5 +1,7 @@
 "use client";
 
+import { todayIso } from "@/lib/analysis/extract";
+
 import { useRef, useState } from "react";
 import { DownloadCloud, KeyRound, Loader2, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
@@ -80,7 +82,7 @@ export function BackupControls({ entries }: { entries: VaultEntry[] }) {
     setBusy(true);
     try {
       const text = await createBackup(entries, pass || undefined);
-      downloadFile(`plainly-vault-${new Date().toISOString().slice(0, 10)}.json`, text, "application/json");
+      downloadFile(`plainly-vault-${todayIso()}.json`, text, "application/json");
       toast.success(pass ? L.lockedDone : L.done);
       close();
     } finally {

@@ -285,6 +285,19 @@ export function lastColumnIsDue(text: string, rowStart: number): boolean {
   return false;
 }
 
+/** True when the row is a line item in a table block that also has its own "Total" row. */
+export function isLineAboveTotal(text: string, rowStart: number): boolean {
+  const lineEnd = text.indexOf("\n", rowStart);
+  const row = text.slice(rowStart, lineEnd === -1 ? undefined : lineEnd);
+  if (/^\s*(?:grand\s+)?total\b/i.test(row)) return false;
+  const after = text.slice(lineEnd === -1 ? text.length : lineEnd + 1).split("\n");
+  for (const line of after) {
+    if (!line.trim()) return false;
+    if (/^\s*(?:grand\s+)?total\b/i.test(line)) return true;
+  }
+  return false;
+}
+
 export function moneyKind(seg: Segment, f: FoundMoney): MoneyItem["kind"] {
   const t = seg.text;
   if (f.negative) return "credit";
