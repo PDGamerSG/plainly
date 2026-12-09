@@ -67,3 +67,21 @@ describe("share summary", () => {
     expect(reportToText(a, { markdown: true })).toMatch(/^# /);
   });
 });
+
+describe("trusted check message", () => {
+  it("summarises a scam for a family member without personal details", async () => {
+    const { trustedCheckMessage, shareLinks } = await import("@/lib/share");
+    const r = redact(getSample("kyc-sms")!.text);
+    const a = analyzeWithRules(r.text, { now: NOW });
+    const m = trustedCheckMessage(a);
+    expect(m).toMatch(/probably a scam/);
+    expect(m).not.toMatch(/98765/);
+    expect(shareLinks(m, "x").whatsapp).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  });
+  it("includes the amount and deadline for a bill", async () => {
+    const { trustedCheckMessage } = await import("@/lib/share");
+    const m = trustedCheckMessage(load("medical-bill").a);
+    expect(m).toContain("$3,768.00");
+    expect(m).toMatch(/January 14, 2027/);
+  });
+});
