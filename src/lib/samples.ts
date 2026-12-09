@@ -307,6 +307,18 @@ https://ezpass-tollpay.top/us
 
 (Reply Y and reopen this message to activate the link, or copy it into your browser.)`,
   },
+  {
+    id: "loan-app-threat",
+    title: "Loan app recovery threat",
+    blurb: "\"We will message all your contacts\"",
+    text: `WhatsApp message from +91 70000 12345
+
+Dear customer, your loan of Rs. 4,000 from QuickRupee app is OVERDUE by 2 days. Total payable now Rs. 6,850 including penalty.
+
+Pay within 2 hours to this UPI ID quickrupee.recovery@okaxis or we will send your morphed photos to all your contacts and make you viral as a fraud. We will also inform your employer and family.
+
+This is final warning. Do not ignore.`,
+  },
 ];
 
 export const getSample = (id: string | null | undefined) => SAMPLES.find((s) => s.id === id);

@@ -116,6 +116,12 @@ const SIGNALS: SignalRule[] = [
     pattern: /\b(digital arrest|(?:cbi|ed|ncb|narcotics|customs|cyber cell|trai|crime branch) (?:officer|official|department|case)|parcel (?:contains|containing|with) (?:drugs|illegal|contraband|passports)|money laundering case|(?:stay|remain) on (?:the )?video call|your (?:aadhaar|sim|number) (?:is |has been )?(?:linked|used) (?:in|for|to) (?:a )?(?:crime|illegal))\b/i,
   },
   {
+    id: "contact_shaming",
+    title: "Threatens to message your contacts or share your photos",
+    weight: 30,
+    pattern: /\b((?:send|message|call|inform|tell|share (?:it )?with) (?:all |each of )?your (?:contacts|contact list|family|relatives|friends|colleagues|employer|office)|(?:morphed|obscene|nude|edited) (?:photos?|pictures?|images?)|(?:fraud|defaulter|chor|cheater) (?:poster|photo|message)s?|make you (?:viral|famous)|post (?:your )?(?:photo|picture) (?:on|in) (?:social media|whatsapp groups?|facebook))\b/i,
+  },
+  {
     id: "reply_to_activate",
     title: "Asks you to reply so a blocked link starts working",
     weight: 18,

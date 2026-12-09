@@ -150,6 +150,12 @@ const RESOURCES: Record<Region, HelpResource[]> = {
       for: ["scam", "message"],
     },
     {
+      name: "RBI Sachet",
+      url: "https://sachet.rbi.org.in/",
+      what: "Report unauthorised lenders, illegal loan apps and anyone taking deposits without RBI permission.",
+      for: ["loan_credit", "legal_notice", "scam", "message"],
+    },
+    {
       name: "RBI Complaint Management System",
       url: "https://cms.rbi.org.in/",
       what: "Complain to the RBI Ombudsman about a bank, NBFC or payment app, after complaining to them first.",

@@ -234,6 +234,14 @@ export const CLAUSE_RULES: ClauseRule[] = [
     only: ["insurance", "medical_bill"],
   },
   {
+    id: "loan_app_harassment",
+    title: "Illegal debt-recovery threats",
+    severity: "high",
+    pattern: /\b((?:send|message|call|inform|tell) (?:all |each of )?your (?:contacts|contact list|family|relatives|friends|colleagues|employer)|(?:morphed|obscene|edited) (?:photos?|pictures?)|(?:fraud|defaulter) poster|make you viral)\b/i,
+    explanation: "Threatening to contact your family, friends or employer, or to share edited photos, is harassment. In India, RBI rules bar lenders and their agents from contacting your contacts this way, and many apps that do it are not authorised lenders at all.",
+    suggestion: "Do not pay under threat. Screenshot the messages, revoke the app's access to contacts and photos, report it at sachet.rbi.org.in and cybercrime.gov.in (or call 1930), and tell the people in your contacts not to respond.",
+  },
+  {
     id: "response_required",
     title: "A response is required",
     severity: "high",
