@@ -37,7 +37,7 @@ Never put a real key in `.env.example`, a commit or an issue. Every key is read 
 | `NEO4J_URI` | unset | Neo4j connection URI (Aura Free works). With the password, turns on scam reports and lookups | `src/lib/scam-graph.ts` |
 | `NEO4J_USERNAME` | `neo4j` | Database user | `src/lib/scam-graph.ts` |
 | `NEO4J_PASSWORD` | unset | Database password | `src/lib/scam-graph.ts` |
-| `NEO4J_DATABASE` | `neo4j` | Database name | `src/lib/scam-graph.ts` |
+| `NEO4J_DATABASE` | home database | Database name. Leave unset on Aura: the user's home database is used (newer instances name it after the instance ID) | `src/lib/scam-graph.ts` |
 | `SCAM_GRAPH_SECRET` | derived from `NEO4J_PASSWORD` | HMAC secret for phone fingerprints. Changing it orphans earlier reports. `render.yaml` generates one | `src/lib/scam-graph.ts:67` |
 
 ## Other
