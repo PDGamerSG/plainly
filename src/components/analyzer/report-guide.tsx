@@ -12,6 +12,8 @@ import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { AssistanceCheck } from "./assistance-check";
 import { useUiLang, type MsgKey } from "@/lib/i18n";
+import { useAutoTranslate } from "@/lib/client/auto-translate";
+import { useStatus } from "./report-extras";
 
 const GUIDE_COPY = {
   en: {
@@ -68,6 +70,18 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
   const L = GUIDE_COPY[useUiLang()];
   const terms = useMemo(() => findTerms(session.text), [session.text]);
   const codes = useMemo(() => findDenialCodes(session.text), [session.text]);
+  const status = useStatus();
+  const lang = useUiLang();
+  // Definitions are written in English; with a Hindi interface and Sarvam connected they are translated in one call.
+  const source = useMemo(
+    () => [
+      ...codes.flatMap((c) => [c.info.meaning, c.group ? GROUPS[c.group].meaning : "", c.info.tip]),
+      ...terms.flatMap((t) => [t.definition, t.tip ?? ""]),
+    ],
+    [codes, terms],
+  );
+  const shown = useAutoTranslate(source.map((x) => x || "-"), lang === "hi" && Boolean(status?.sarvam));
+  const tr = (i: number) => (source[i] ? shown[i] : "");
   if (!terms.length && !codes.length) {
     return (
       <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
@@ -81,7 +95,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
         <section className="space-y-2">
           <h3 className="font-medium">{L.codes}</h3>
           <ul className="space-y-2">
-            {codes.map((c) => (
+            {codes.map((c, ci) => (
               <li
                 key={c.raw}
                 className={cn(
@@ -93,11 +107,11 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
                   <span className="font-mono font-medium">{c.raw}</span>
                   {c.group && <span className="text-xs text-muted-foreground">{GROUPS[c.group].label}</span>}
                 </div>
-                <p className="mt-1 text-pretty">{c.info.meaning}</p>
-                {c.group && <p className="mt-1 text-muted-foreground text-pretty">{GROUPS[c.group].meaning}</p>}
+                <p className="mt-1 text-pretty">{tr(ci * 3)}</p>
+                {c.group && <p className="mt-1 text-muted-foreground text-pretty">{tr(ci * 3 + 1)}</p>}
                 <p className="mt-1 text-pretty">
                   <span className="font-medium">{L.whatToDo} </span>
-                  {c.info.tip}
+                  {tr(ci * 3 + 2)}
                 </p>
                 <button
                   type="button"
@@ -123,15 +137,19 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
         </p>
       )}
       <dl className="grid gap-2 sm:grid-cols-2">
-        {terms.map((t) => (
+        {terms.map((t, ti) => (
           <div key={t.term} className="flex flex-col rounded-lg border border-border bg-card p-3.5">
             <dt className="flex items-baseline justify-between gap-2">
               <span className="font-serif text-lg leading-tight">{t.term}</span>
               {t.occurrences > 1 && <span className="font-mono text-[10px] text-muted-foreground">×{t.occurrences}</span>}
             </dt>
             <dd className="mt-1 flex flex-1 flex-col text-sm text-pretty">
-              <span>{t.definition}</span>
-              {t.tip && <span className="mt-1.5 text-muted-foreground">{L.tip} {t.tip}</span>}
+              <span>{tr(codes.length * 3 + ti * 2)}</span>
+              {t.tip && (
+                <span className="mt-1.5 text-muted-foreground">
+                  {L.tip} {tr(codes.length * 3 + ti * 2 + 1)}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() =>
@@ -158,6 +176,12 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
   const a = session.analysis;
   const [region, setRegion] = useState<Region>(() => guessRegion(a, session.redactions));
   const items = useMemo(() => helpFor(a, region), [a, region]);
+  const status = useStatus();
+  const lang = useUiLang();
+  const whats = useAutoTranslate(
+    items.map((r) => r.what),
+    lang === "hi" && Boolean(status?.sarvam),
+  );
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -205,7 +229,7 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
                 </a>
               )}
             </div>
-            <p className="mt-1 text-sm text-pretty">{r.what}</p>
+            <p className="mt-1 text-sm text-pretty">{whats[i] ?? r.what}</p>
           </li>
         ))}
       </ul>
