@@ -6,6 +6,7 @@ import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import { ExplainSelection } from "./explain-selection";
 
 interface Range {
   start: number;
@@ -26,6 +27,7 @@ export function DocumentView({
   const { analysis, text } = session;
   const t = useT();
   const activeRef = useRef<HTMLElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const ranges = useMemo(() => {
     const out: Range[] = [];
@@ -100,7 +102,7 @@ export function DocumentView({
           <Legend className="bg-primary/15" label={t("doc.due")} />
           <Legend className="bg-risk-medium/25" label={t("doc.scam")} />
         </div>
-        <div className="paper flex-1 overflow-auto px-5 py-4">
+        <div ref={scrollRef} className="paper relative flex-1 overflow-auto px-5 py-4">
           <pre className="font-mono text-[12.5px] leading-[28px] whitespace-pre-wrap break-words">
             {pieces.map((p, i) =>
               p.range ? (
@@ -123,6 +125,7 @@ export function DocumentView({
               ),
             )}
           </pre>
+          <ExplainSelection container={scrollRef} text={text} language={session.options.language} />
         </div>
       </div>
     </aside>
