@@ -44,6 +44,7 @@ import { ReportGuide, GUIDE_TABS, useTermCount } from "./report-guide";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
 import { TrustedCheck } from "./trusted-check";
+import { useT, type MsgKey } from "@/lib/i18n";
 
 interface Props {
   session: AnalysisSession;
@@ -66,9 +67,10 @@ const SEV_TEXT: Record<Severity, string> = {
   medium: "text-risk-medium",
   low: "text-risk-low",
 };
-const SEV_LABEL: Record<Severity, string> = { high: "Important", medium: "Worth checking", low: "Good to know" };
+const SEV_LABEL: Record<Severity, MsgKey> = { high: "sev.high", medium: "sev.medium", low: "sev.low" };
 
-export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel = "New document", fromVault }: Props) {
+export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault }: Props) {
+  const t = useT();
   const { analysis: a } = session;
   const [saved, setSaved] = useState(Boolean(fromVault));
   const [speaking, setSpeaking] = useState(false);
@@ -139,24 +141,24 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
     <section className="min-w-0 space-y-6" aria-label="Analysis">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Button variant="ghost" size="sm" onClick={onReset}>
-          <ArrowLeft aria-hidden /> {resetLabel}
+          <ArrowLeft aria-hidden /> {resetLabel ?? t("r.new")}
         </Button>
         <div className="flex flex-wrap gap-1.5">
           <Button variant="outline" size="sm" onClick={readAloud} aria-pressed={speaking}>
-            {speaking ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />} {speaking ? "Stop" : "Listen"}
+            {speaking ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />} {speaking ? t("r.stop") : t("r.listen")}
           </Button>
           <Button variant="outline" size="sm" onClick={exportCalendar}>
-            <CalendarPlus aria-hidden /> Calendar
+            <CalendarPlus aria-hidden /> {t("r.calendar")}
           </Button>
           <TrustedCheck analysis={a} />
           <Button variant="outline" size="sm" onClick={share}>
-            <Share2 aria-hidden /> Share
+            <Share2 aria-hidden /> {t("r.share")}
           </Button>
           <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer aria-hidden /> Print
+            <Printer aria-hidden /> {t("r.print")}
           </Button>
           <Button size="sm" onClick={save} disabled={saved}>
-            <BookmarkPlus aria-hidden /> {saved ? "Saved" : "Save"}
+            <BookmarkPlus aria-hidden /> {saved ? t("r.saved") : t("r.save")}
           </Button>
         </div>
       </div>
@@ -183,7 +185,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         >
           <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {scamFirst ? <ShieldAlert className="size-3.5 text-risk-high" /> : <CheckCircle2 className="size-3.5 text-primary" />}
-            Bottom line
+            {t("r.bottom")}
           </p>
           <p className="mt-1.5 font-serif text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
@@ -206,22 +208,22 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
       <Tabs defaultValue={scamFirst ? "scam" : "actions"}>
         <div className="-mx-1 overflow-x-auto px-1 print:hidden">
           <TabsList variant="line" className="w-max">
-            <TabsTrigger value="actions">To do <Count n={counts.actions} /></TabsTrigger>
-            <TabsTrigger value="flags">Flags <Count n={counts.flags} /></TabsTrigger>
-            <TabsTrigger value="dates">Dates <Count n={counts.dates} /></TabsTrigger>
-            <TabsTrigger value="money">Money <Count n={counts.money} /></TabsTrigger>
-            <TabsTrigger value="scam">Scam check</TabsTrigger>
-            {EXTRA_TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
-                {t.label}
+            <TabsTrigger value="actions">{t("tab.actions")} <Count n={counts.actions} /></TabsTrigger>
+            <TabsTrigger value="flags">{t("tab.flags")} <Count n={counts.flags} /></TabsTrigger>
+            <TabsTrigger value="dates">{t("tab.dates")} <Count n={counts.dates} /></TabsTrigger>
+            <TabsTrigger value="money">{t("tab.money")} <Count n={counts.money} /></TabsTrigger>
+            <TabsTrigger value="scam">{t("tab.scam")}</TabsTrigger>
+            {EXTRA_TABS.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {t(tab.label)}
               </TabsTrigger>
             ))}
-            {GUIDE_TABS.map((t) => (
-              <TabsTrigger key={t.value} value={t.value}>
-                {t.label} {t.value === "words" && <Count n={termCount} />}
+            {GUIDE_TABS.map((tab) => (
+              <TabsTrigger key={tab.value} value={tab.value}>
+                {t(tab.label)} {tab.value === "words" && <Count n={termCount} />}
               </TabsTrigger>
             ))}
-            <TabsTrigger value="privacy">Privacy</TabsTrigger>
+            <TabsTrigger value="privacy">{t("tab.privacy")}</TabsTrigger>
           </TabsList>
         </div>
 
@@ -243,7 +245,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           {a.questions.length > 0 && (
             <div>
               <h3 className="flex items-center gap-2 font-medium">
-                <CircleHelp className="size-4 text-primary" aria-hidden /> Questions to ask them
+                <CircleHelp className="size-4 text-primary" aria-hidden /> {t("r.questions")}
               </h3>
               <ul className="mt-2 space-y-1.5">
                 {a.questions.map((q) => (
@@ -275,12 +277,12 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                 <h3 className="flex items-center gap-2 font-medium">
                   <AlertTriangle className={cn("size-4", SEV_TEXT[r.severity])} aria-hidden /> {r.title}
                 </h3>
-                <span className={cn("text-xs font-medium", SEV_TEXT[r.severity])}>{SEV_LABEL[r.severity]}</span>
+                <span className={cn("text-xs font-medium", SEV_TEXT[r.severity])}>{t(SEV_LABEL[r.severity])}</span>
               </div>
               <p className="mt-1.5 text-sm text-pretty">{r.explanation}</p>
               {r.suggestion && (
                 <p className="mt-1.5 text-sm text-muted-foreground text-pretty">
-                  <span className="font-medium text-foreground">What to do: </span>
+                  <span className="font-medium text-foreground">{t("r.whatToDo")} </span>
                   {r.suggestion}
                 </p>
               )}
@@ -384,8 +386,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
       </Tabs>
 
       <p className="border-t border-border pt-4 text-xs text-muted-foreground">
-        Plainly explains documents in plain language. It is not legal, medical or financial advice. Check important decisions with a
-        qualified professional or a free local legal aid service.
+        {t("r.disclaimer")}
       </p>
     </section>
   );

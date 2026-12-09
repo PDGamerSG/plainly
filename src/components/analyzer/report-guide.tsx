@@ -11,10 +11,11 @@ import { REGION_LABELS, guessRegion, helpFor, type Region } from "@/lib/help";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { AssistanceCheck } from "./assistance-check";
+import type { MsgKey } from "@/lib/i18n";
 
-export const GUIDE_TABS: { value: string; label: string }[] = [
-  { value: "words", label: "Words" },
-  { value: "help", label: "Get help" },
+export const GUIDE_TABS: { value: string; label: MsgKey }[] = [
+  { value: "words", label: "tab.words" },
+  { value: "help", label: "tab.help" },
 ];
 
 export function ReportGuide({ session, onFocusEvidence }: { session: AnalysisSession; onFocusEvidence: (e: Evidence) => void }) {
