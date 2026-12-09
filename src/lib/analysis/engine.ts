@@ -30,7 +30,7 @@ import {
 } from "./types";
 
 const DEADLINE_RE =
-  /\b(due|by|before|no later than|deadline|expir\w*|must|respond|reply|pay(?:ment)?|appeal|cancel\w*|renew\w*|until|last day|ends?|ending|effective|starts?|begins?|hearing|appointment|submit|file|terminat\w*|move[- ]out|vacate|valid (?:until|through|till))\b/i;
+  /\b(due|by|before|no later than|deadline|expir\w*|must|respond|reply|pay(?:ment)?|appeal|cancel\w*|renew\w*|until|last day|ends?|ending|effective|starts?|begins?|hearing|appointment|submit|file|terminat\w*|move[- ]out|vacate|valid (?:until|through|till)|disconnect\w*|received|quit)\b/i;
 const NOT_DEADLINE_RE =
   /\b(date of service|service date|statement date|issue(?:d)? (?:date|on)|print(?:ed)? (?:date|on)|date of birth|dob|born|invoice date|bill date|notice date|billing date|date of notice|posted on|sent on|last payment received|payment received|visit date|admission date|discharge date)\b/i;
 const DOC_DATE_RE =
@@ -38,6 +38,8 @@ const DOC_DATE_RE =
 
 function deadlineLabel(seg: string): { label: string; severity: Severity } {
   const t = seg.toLowerCase();
+  if (/\b(pay (?:rent )?or quit|or (?:to )?vacate|notice to quit)\b/.test(t)) return { label: "Pay or leave by", severity: "high" };
+  if (/\b(disconnect\w*|cut off|shut[- ]?off)\b/.test(t)) return { label: "Pay before service is cut off", severity: "high" };
   if (/\b(appeal|hearing)\b/.test(t)) return { label: "Appeal or hearing deadline", severity: "high" };
   if (/\b(respond|reply|response)\b/.test(t)) return { label: "Respond by", severity: "high" };
   if (/\b(collections?|final notice|past due|overdue)\b/.test(t)) return { label: "Pay before collections", severity: "high" };
@@ -136,7 +138,7 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
     // Anchored to something other than the document date ("of account opening"): no fixed date.
     const anchoredElsewhere =
       /^\s*(?:before|prior to|ahead of)\b/i.test(after) ||
-      /^\s*(?:of|after|from|following)\s+(?!(?:the |this |your )?(?:(?:date of|receiv\w*|receipt of) )?(?:the |this )?(?:notice|letter|statement|bill|document)\b)/i.test(after);
+      /^\s*(?:of|after|from|following)\s+(?!(?:the |this |your )?(?:(?:date of|receiv\w*|receipt of|service of|delivery of) )?(?:the |this )?(?:notice|letter|statement|bill|document)\b)/i.test(after);
     if (anchoredElsewhere) continue;
     const { label, severity } = deadlineLabel(seg.text);
     const date = addDays(base, r.days);

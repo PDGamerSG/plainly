@@ -101,3 +101,22 @@ describe("urgent notice rules", () => {
     expect(a.actions.some((x) => /court|legal aid/i.test(x.text))).toBe(true);
   });
 });
+
+describe("urgent notice samples", () => {
+  it("dates an Indian disconnection notice and masks the consumer name", () => {
+    const r = redact(getSample("power-disconnection")!.text);
+    const a = analyzeWithRules(r.text, { now: NOW });
+    expect(a.docType).toBe("utility_bill");
+    expect(r.text).not.toContain("Ravi Kumar");
+    expect(a.deadlines[0]).toMatchObject({ date: "2026-12-17", label: expect.stringMatching(/^Pay before service is cut off/) });
+    expect(a.money.find((m) => m.kind === "due")!.amount).toBe(3121.2);
+  });
+
+  it("counts a pay-or-quit window from service of the notice", () => {
+    const r = redact(getSample("pay-or-quit")!.text);
+    const a = analyzeWithRules(r.text, { now: NOW });
+    expect(r.text).not.toContain("Jordan Ellis");
+    expect(a.deadlines[0]).toMatchObject({ date: "2026-12-10", label: expect.stringMatching(/^Pay or leave by/) });
+    expect(a.risks.map((x) => x.rule)).toContain("eviction");
+  });
+});
