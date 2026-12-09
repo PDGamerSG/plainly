@@ -180,7 +180,7 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
       void run({
         text: sample.text,
         fileName: `${sample.title} (sample)`,
-        options: { language: "en", readingLevel: "standard", useAi: true },
+        options: { language: readUiLang(), readingLevel: "standard", useAi: true },
       });
     }, 0);
     return () => clearTimeout(t);
