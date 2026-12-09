@@ -72,6 +72,12 @@ const RESOURCES: Record<Region, HelpResource[]> = {
       for: ["lease"],
     },
     {
+      name: "LIHEAP energy bill help",
+      url: "https://www.acf.hhs.gov/ocs/low-income-home-energy-assistance-program-liheap",
+      what: "Federal help with heating and cooling bills, and with avoiding a shut-off.",
+      for: ["utility_bill"],
+    },
+    {
       name: "NFCC credit counseling",
       url: "https://www.nfcc.org/",
       what: "Non-profit credit counselors who help with debt plans and budgeting.",
