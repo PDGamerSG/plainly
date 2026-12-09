@@ -1,0 +1,124 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { CalendarRange, Copy } from "lucide-react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { formatMoney, todayIso, type Analysis } from "@/lib/analysis";
+import { addDays, formatDate } from "@/lib/analysis/extract";
+import { planPayments } from "@/lib/payplan";
+
+/** The amount due and the rate the document mentions, if any. */
+function defaults(a: Analysis) {
+  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const rate = a.money.find((m) => m.currency === "%" && /\b(apr|interest|annual|per annum|p\.a\.)\b/i.test(m.evidence.quote));
+  return { due, apr: rate && rate.amount < 100 ? rate.amount : 0 };
+}
+
+export function PayPlan({ analysis }: { analysis: Analysis }) {
+  const d = useMemo(() => defaults(analysis), [analysis]);
+  const [balance, setBalance] = useState(d.due ? String(d.due.amount) : "");
+  const [apr, setApr] = useState(String(d.apr));
+  const [mode, setMode] = useState<"monthly" | "months">("months");
+  const [value, setValue] = useState("6");
+  const currency = d.due?.currency ?? "USD";
+  const start = useMemo(() => addDays(todayIso(), 30).slice(0, 8) + "01", []);
+
+  const plan = useMemo(() => {
+    const b = Number(balance);
+    const v = Number(value);
+    if (!(b > 0) || !(v > 0)) return null;
+    return planPayments({
+      balance: b,
+      apr: Math.max(0, Number(apr) || 0),
+      ...(mode === "monthly" ? { monthly: v } : { months: Math.min(Math.round(v), 120) }),
+      start,
+    });
+  }, [balance, apr, mode, value, start]);
+
+  if (!d.due) return null;
+  const money = (n: number) => formatMoney(n, currency);
+  const max = plan?.balances.length ? Number(balance) : 1;
+
+  const proposal =
+    plan?.ok &&
+    `I would like to set up a payment plan for the balance of ${money(Number(balance))}. I can pay ${money(plan.monthly)} per month for ${plan.months} months, starting ${formatDate(start)}. Please confirm in writing that no further late fees will be added and that the account will not be sent to collections while I keep to this plan.`;
+
+  return (
+    <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+      <h3 className="flex items-center gap-2 font-medium">
+        <CalendarRange className="size-4 text-primary" aria-hidden /> Plan your payments
+      </h3>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="space-y-1 text-sm">
+          <span className="text-muted-foreground">Balance</span>
+          <Input inputMode="decimal" value={balance} onChange={(e) => setBalance(e.target.value)} className="bg-background font-mono" />
+        </label>
+        <label className="space-y-1 text-sm">
+          <span className="text-muted-foreground">Interest (APR %)</span>
+          <Input inputMode="decimal" value={apr} onChange={(e) => setApr(e.target.value)} className="bg-background font-mono" />
+        </label>
+        <div className="space-y-1 text-sm">
+          <div className="flex gap-1 text-muted-foreground" role="radiogroup" aria-label="Plan by">
+            {(["months", "monthly"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  setValue(m === "months" ? "6" : String(Math.ceil(Number(balance) / 6) || ""));
+                }}
+                className={cn("rounded px-1.5", mode === m ? "bg-primary/10 text-foreground" : "hover:text-foreground")}
+              >
+                {m === "months" ? "Months" : "Per month"}
+              </button>
+            ))}
+          </div>
+          <Input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className="bg-background font-mono" aria-label={mode === "months" ? "Number of months" : "Monthly payment"} />
+        </div>
+      </div>
+
+      {plan && !plan.ok && <p className="rounded-md bg-risk-medium/10 p-2.5 text-sm text-pretty">{plan.problem}</p>}
+      {plan?.ok && (
+        <>
+          <p className="text-[15px] text-pretty">
+            Pay <strong className="font-mono">{money(plan.monthly)}</strong> a month for <strong>{plan.months} months</strong>, done by{" "}
+            <strong>{formatDate(plan.payoffDate)}</strong>.{" "}
+            {plan.totalInterest > 0 ? (
+              <>
+                Interest adds <strong className="font-mono text-risk-medium">{money(plan.totalInterest)}</strong>, so you pay {money(plan.totalPaid)} in
+                total.
+              </>
+            ) : (
+              <>No interest, so you pay {money(plan.totalPaid)} in total.</>
+            )}
+          </p>
+          <div className="flex h-14 items-end gap-px" aria-hidden>
+            {plan.balances.slice(0, 120).map((b, i) => (
+              <span key={i} className="flex-1 rounded-t-sm bg-primary/70" style={{ height: `${Math.max(3, (b / max) * 100)}%` }} />
+            ))}
+          </div>
+          {proposal && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+              <p className="max-w-xl text-xs text-muted-foreground text-pretty">Ask for it in writing: copy a short proposal to send them.</p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard.writeText(proposal);
+                  toast.success("Proposal copied");
+                }}
+              >
+                <Copy aria-hidden /> Copy proposal
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

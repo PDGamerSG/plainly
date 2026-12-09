@@ -14,6 +14,7 @@ import { retrieve } from "@/lib/ask";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
 import { VoiceButton } from "./voice-button";
+import { PayPlan } from "./pay-plan";
 
 export const EXTRA_TABS: { value: string; label: string }[] = [
   { value: "ask", label: "Ask" },
@@ -318,13 +319,17 @@ function MathPanel({ session, status }: { session: AnalysisSession; status: Stat
 
   if (!checks.length)
     return (
-      <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
-        <Calculator className="size-4" aria-hidden /> No calculations to check in this document.
-      </p>
+      <div className="space-y-3">
+        <PayPlan analysis={session.analysis} />
+        <p className="flex items-center gap-2 rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+          <Calculator className="size-4" aria-hidden /> No calculations to check in this document.
+        </p>
+      </div>
     );
 
   return (
     <div className="space-y-3">
+      <PayPlan analysis={session.analysis} />
       <p className="text-sm text-muted-foreground">
         We recalculate the numbers ourselves.{" "}
         {status?.wolfram ? "You can also verify each one with Wolfram|Alpha." : "Connect Wolfram|Alpha to verify each calculation independently."}
