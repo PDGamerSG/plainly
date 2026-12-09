@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
-import { CompareView } from "@/components/compare/compare-view";
+import { CompareModes } from "@/components/compare/compare-modes";
 
 export const metadata: Metadata = {
   title: "Compare two versions",
-  description: "See every changed number, clause and date between an old and new version of a lease, policy or contract.",
+  description: "See what changed between two versions of a contract, or check a medical bill against your insurance statement.",
 };
 
 export default function ComparePage() {
@@ -12,7 +12,7 @@ export default function ComparePage() {
     <>
       <SiteHeader />
       <main className="flex flex-1 flex-col">
-        <CompareView />
+        <CompareModes />
       </main>
     </>
   );

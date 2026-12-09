@@ -26,7 +26,7 @@ import { ACCEPT, ingestFile } from "@/lib/client/ingest";
 import { compareDocuments, compareHeadline, type ChangedClause, type Comparison } from "@/lib/compare";
 import { COMPARE_SAMPLE } from "@/lib/compare-samples";
 
-interface Side {
+export interface Side {
   text: string;
   name: string;
 }
@@ -95,7 +95,7 @@ export function CompareView() {
   );
 }
 
-function SideInput({ label, side, onChange }: { label: string; side: Side; onChange: (s: Side) => void }) {
+export function SideInput({ label, side, onChange }: { label: string; side: Side; onChange: (s: Side) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
   const read = async (file?: File | null) => {

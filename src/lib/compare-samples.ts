@@ -30,3 +30,50 @@ export const COMPARE_SAMPLE = {
   before: { name: "Lease 2027", text: getSample("lease")!.text },
   after: { name: "Renewal 2028", text: RENEWAL_SAMPLE },
 };
+
+/** A fictional in-network visit where the clinic bills more than the insurer says the patient owes. */
+export const MATCH_SAMPLE = {
+  bill: {
+    name: "Clinic bill",
+    text: `HARBORVIEW ORTHOPEDIC CLINIC
+Patient Statement
+
+Statement date: December 3, 2026
+Patient: Daniel Brooks
+Account: HOC-558201
+
+Date of service: November 12, 2026
+
+Service                                   Charge
+Office visit, new patient                 $380.00
+Knee X-ray, 3 views                       $290.00
+Knee injection                            $510.00
+
+Total charges:                            $1,180.00
+Insurance payments:                       $0.00
+Amount due:                               $1,180.00
+
+Please pay by January 2, 2027.`,
+  },
+  eob: {
+    name: "Insurance statement",
+    text: `SUMMIT BLUE HEALTH PLAN
+Explanation of Benefits
+THIS IS NOT A BILL
+
+Statement date: November 28, 2026
+Member: Daniel Brooks
+Provider: Harborview Orthopedic Clinic (in-network)
+Date of service: November 12, 2026
+
+Service                      Billed      Allowed     Plan paid   You may owe
+Office visit, new patient    $380.00     $210.00     $150.00     $60.00
+Knee X-ray, 3 views          $290.00     $120.00     $96.00      $24.00
+Knee injection               $510.00     $300.00     $240.00     $60.00
+Total                        $1,180.00   $630.00     $486.00     $144.00
+
+Adjustment codes: CO-45 (charge exceeds fee schedule), PR-3 (copay), PR-2 (coinsurance).
+
+Your provider has agreed to accept the allowed amount. You may owe the amount shown in "You may owe".`,
+  },
+};
