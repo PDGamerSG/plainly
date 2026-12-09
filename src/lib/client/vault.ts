@@ -41,3 +41,18 @@ export function removeFromVault(id: string) {
 export function clearVault() {
   persist([]);
 }
+
+/** Add entries from a backup, keeping the newer copy when an id exists in both. Returns how many were added or updated. */
+export function mergeIntoVault(incoming: VaultEntry[]): number {
+  const byId = new Map(loadVault().map((e) => [e.id, e]));
+  let changed = 0;
+  for (const e of incoming) {
+    const cur = byId.get(e.id);
+    if (!cur || cur.savedAt < e.savedAt) {
+      byId.set(e.id, e);
+      changed++;
+    }
+  }
+  persist([...byId.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 100));
+  return changed;
+}

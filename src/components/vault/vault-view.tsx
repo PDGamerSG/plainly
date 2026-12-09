@@ -13,6 +13,7 @@ import { buildIcs, downloadFile } from "@/lib/ics";
 import { Report } from "@/components/analyzer/report";
 import { DocumentView } from "@/components/analyzer/document-view";
 import type { AnalysisSession } from "@/components/analyzer/workspace";
+import { BackupControls } from "./backup-controls";
 
 const EMPTY: VaultEntry[] = [];
 let cache: { raw: string | null; entries: VaultEntry[] } = { raw: null, entries: EMPTY };
@@ -84,9 +85,10 @@ export function VaultView() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-4xl tracking-tight">Your vault</h1>
-          <p className="mt-1 text-muted-foreground">Saved documents and every date that matters, in one place. Stored only in this browser.</p>
+          <p className="mt-1 text-muted-foreground">Saved documents and every date that matters, in one place. Stored only in this browser; back it up to move it.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <BackupControls entries={entries} />
           <Button variant="outline" onClick={exportAll}>
             <CalendarPlus aria-hidden /> Export all dates
           </Button>
