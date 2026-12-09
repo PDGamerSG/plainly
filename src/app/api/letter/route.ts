@@ -1,4 +1,5 @@
 import { rateLimit, tooMany } from "@/lib/server/rate-limit";
+import { sarvamEnabled, toSarvamCode, translate } from "@/lib/sarvam";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { AnalysisSchema } from "@/lib/analysis/types";
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
         "You write short, firm, polite letters that ordinary people send to companies and agencies. Use only facts given to you. Keep placeholders in square brackets for anything you do not know (account numbers, addresses, phone). Never invent laws, reference numbers or deadlines. Plain text only, no markdown.",
       schema: Letter,
       maxTokens: 4000,
-      user: `Write a letter to: ${label}. Write it in ${langLabel}.
+      user: `Write a letter to: ${label}. Write the whole letter, subject included, in ${langLabel}${language === "en" ? "" : `, translating the template below; keep amounts, dates and [placeholders] exactly as they are`}.
 Sender name: ${yourName?.trim() || "[Your name]"}
 Extra details from the sender: ${notes?.trim() || "none"}
 
@@ -53,6 +54,20 @@ ${template.body}
 
 Return JSON: {"subject": string, "body": string}`,
     });
+    // Some models copy the English template instead of translating it.
+    const target = toSarvamCode(language);
+    const looksEnglish = (t: string) => (t.match(/[A-Za-z]/g)?.length ?? 0) > t.replace(/\s/g, "").length * 0.6;
+    if (language !== "en" && target && sarvamEnabled() && looksEnglish(out.body)) {
+      try {
+        const [subject, body] = await Promise.all([
+          translate(out.subject, target, AbortSignal.timeout(20_000)),
+          translate(out.body, target, AbortSignal.timeout(30_000)),
+        ]);
+        return NextResponse.json({ subject, body, source: "ai", model: `${provider.model} + sarvam-translate` });
+      } catch (e) {
+        console.error("Letter translation failed:", e instanceof Error ? e.message : e);
+      }
+    }
     return NextResponse.json({ ...out, source: "ai", model: provider.model });
   } catch (err) {
     console.error("Letter failed:", err instanceof Error ? err.message : err);
