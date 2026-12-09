@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, FileUp, Lock, Sparkles, ClipboardPaste } from "lucide-react";
+import { Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, ScanText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { SAMPLES } from "@/lib/samples";
-import { ACCEPT } from "@/lib/client/ingest";
+import { ACCEPT, OCR_LANGS, isImage, ocrLangFor, type OcrLang } from "@/lib/client/ingest";
 import { LANGUAGES, MAX_CHARS } from "@/lib/analysis/request";
 import type { ReadingLevel } from "@/lib/analysis";
 
@@ -17,7 +17,7 @@ export interface InputOptions {
 }
 
 interface Props {
-  onSubmit: (input: { text?: string; file?: File; options: InputOptions; fileName?: string }) => void;
+  onSubmit: (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang }) => void;
 }
 
 const LEVELS: { id: ReadingLevel; label: string; hint: string }[] = [
@@ -33,8 +33,20 @@ export function InputPanel({ onSubmit }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
 
-  const submitFile = (file?: File | null) => {
-    if (file) onSubmit({ file, options });
+  const [pages, setPages] = useState<File[]>([]);
+  const [ocrLang, setOcrLang] = useState<OcrLang | null>(null);
+  const lang = ocrLang ?? ocrLangFor(options.language);
+
+  /** Photos collect into a page tray so a multi-page letter reads as one document; other files go straight in. */
+  const addFiles = (list?: FileList | File[] | null) => {
+    const files = [...(list ?? [])];
+    if (!files.length) return;
+    const images = files.filter(isImage);
+    if (images.length === files.length) {
+      setPages((p) => [...p, ...images].slice(0, 10));
+      return;
+    }
+    onSubmit({ files, options, ocrLang: lang });
   };
 
   return (
@@ -55,7 +67,7 @@ export function InputPanel({ onSubmit }: Props) {
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          submitFile(e.dataTransfer.files?.[0]);
+          addFiles(e.dataTransfer.files);
         }}
         className={cn(
           "mt-8 rounded-2xl border-2 border-dashed border-input bg-card p-6 transition-colors sm:p-8",
@@ -84,7 +96,11 @@ export function InputPanel({ onSubmit }: Props) {
             accept={ACCEPT}
             className="sr-only"
             aria-label="Choose a document file"
-            onChange={(e) => submitFile(e.target.files?.[0])}
+            multiple
+            onChange={(e) => {
+              addFiles(e.target.files);
+              e.target.value = "";
+            }}
           />
           <input
             ref={camRef}
@@ -93,8 +109,28 @@ export function InputPanel({ onSubmit }: Props) {
             capture="environment"
             className="sr-only"
             aria-label="Take a photo of a document"
-            onChange={(e) => submitFile(e.target.files?.[0])}
+            onChange={(e) => {
+              addFiles(e.target.files);
+              e.target.value = "";
+            }}
           />
+          {pages.length > 0 && (
+            <PageTray
+              pages={pages}
+              ocrLang={lang}
+              onOcrLang={setOcrLang}
+              onRemove={(i) => {
+                releasePreview(pages[i]);
+                setPages((p) => p.filter((_, k) => k !== i));
+              }}
+              onAdd={() => camRef.current?.click()}
+              onRead={() => {
+                onSubmit({ files: pages, options, ocrLang: lang });
+                pages.forEach(releasePreview);
+                setPages([]);
+              }}
+            />
+          )}
         </div>
 
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
@@ -206,6 +242,98 @@ export function InputPanel({ onSubmit }: Props) {
       <p className="mt-10 flex items-center justify-center gap-2 text-xs text-muted-foreground">
         <Lock className="size-3.5" aria-hidden /> Names, account numbers, cards, phone numbers and emails are masked before analysis.
       </p>
+    </div>
+  );
+}
+
+/** One preview URL per photo, released when the photo leaves the tray. */
+const previews = new WeakMap<File, string>();
+function previewUrl(f: File): string {
+  let u = previews.get(f);
+  if (!u) {
+    u = URL.createObjectURL(f);
+    previews.set(f, u);
+  }
+  return u;
+}
+function releasePreview(f: File) {
+  const u = previews.get(f);
+  if (u) URL.revokeObjectURL(u);
+  previews.delete(f);
+}
+
+function PageTray({
+  pages,
+  ocrLang,
+  onOcrLang,
+  onRemove,
+  onAdd,
+  onRead,
+}: {
+  pages: File[];
+  ocrLang: OcrLang;
+  onOcrLang: (l: OcrLang) => void;
+  onRemove: (i: number) => void;
+  onAdd: () => void;
+  onRead: () => void;
+}) {
+  const urls = pages.map(previewUrl);
+
+  return (
+    <div className="mt-6 space-y-3 border-t border-border pt-5 text-left">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium">
+          {pages.length} {pages.length === 1 ? "page" : "pages"} ready
+        </p>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          Text in photo
+          <select
+            value={ocrLang}
+            onChange={(e) => onOcrLang(e.target.value as OcrLang)}
+            className="h-8 rounded-lg border border-border bg-background px-2 text-sm text-foreground"
+          >
+            {OCR_LANGS.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <ol className="flex gap-2 overflow-x-auto pb-1">
+        {pages.map((f, i) => (
+          <li key={`${f.name}-${i}`} className="relative shrink-0">
+            {urls[i] && (
+              // eslint-disable-next-line @next/next/no-img-element -- local blob preview
+              <img src={urls[i]} alt={`Page ${i + 1}`} className="h-24 w-[4.5rem] rounded-md border border-border object-cover" />
+            )}
+            <span className="absolute bottom-1 left-1 rounded bg-foreground/80 px-1 font-mono text-[10px] text-background">{i + 1}</span>
+            <button
+              type="button"
+              onClick={() => onRemove(i)}
+              aria-label={`Remove page ${i + 1}`}
+              className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-foreground text-background"
+            >
+              <X className="size-3" />
+            </button>
+          </li>
+        ))}
+        {pages.length < 10 && (
+          <li className="shrink-0">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="grid h-24 w-[4.5rem] place-items-center rounded-md border border-dashed border-input text-muted-foreground hover:border-primary/60 hover:text-foreground"
+              aria-label="Add another page"
+            >
+              <Plus className="size-5" />
+            </button>
+          </li>
+        )}
+      </ol>
+      <Button onClick={onRead} className="w-full sm:w-auto">
+        <ScanText aria-hidden /> Read {pages.length === 1 ? "this page" : `all ${pages.length} pages`}
+      </Button>
     </div>
   );
 }
