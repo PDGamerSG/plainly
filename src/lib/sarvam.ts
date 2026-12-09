@@ -66,15 +66,21 @@ export function chunk(text: string, max: number): string[] {
   return out;
 }
 
-export async function translate(text: string, target: IndicCode, signal?: AbortSignal): Promise<string> {
+/**
+ * sarvam-translate:v1 rejects "auto" as a source, so pass the language the
+ * text is actually in. Plainly's own output is English unless the AI layer
+ * wrote it in another language.
+ */
+export async function translate(text: string, target: IndicCode, signal?: AbortSignal, source: IndicCode = "en-IN"): Promise<string> {
   const model = process.env.SARVAM_TRANSLATE_MODEL || "sarvam-translate:v1";
+  if (source === target) return text;
   const parts = chunk(text, 900);
   const out: string[] = [];
   for (const input of parts) {
     const res = await fetch(`${BASE}/translate`, {
       method: "POST",
       headers: headers(),
-      body: JSON.stringify({ input, source_language_code: "auto", target_language_code: target, model }),
+      body: JSON.stringify({ input, source_language_code: source, target_language_code: target, model }),
       signal,
     });
     await check(res, "translate");
