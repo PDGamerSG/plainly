@@ -10,6 +10,7 @@ import { ACCEPT, OCR_LANGS, isImage, ocrLangFor, type OcrLang } from "@/lib/clie
 import { LANGUAGES, MAX_CHARS } from "@/lib/analysis/request";
 import type { ReadingLevel } from "@/lib/analysis";
 import { readUiLang, useT, useUiLang, type MsgKey } from "@/lib/i18n";
+import { RecentReports } from "./recent-reports";
 
 const TRAY = {
   en: {
@@ -262,6 +263,8 @@ export function InputPanel({ onSubmit }: Props) {
           </label>
         </div>
       </div>
+
+      <RecentReports />
 
       <div className="mt-10">
         <p className="text-sm font-medium">{t("in.samples")}</p>

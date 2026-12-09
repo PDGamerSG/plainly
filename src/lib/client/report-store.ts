@@ -10,6 +10,20 @@ import { loadVault } from "./vault";
  * documents come from the vault instead.
  */
 const PREFIX = "plainly.report.";
+const INDEX = "plainly.reports.index";
+
+export interface RecentReport {
+  id: string;
+  title: string;
+  at: string;
+  verdict: string;
+  high: number;
+}
+
+/** Reports made in this tab, newest first. Returns the raw string so it can be a store snapshot. */
+export function readRecentRaw(): string {
+  return sessionStorage.getItem(INDEX) ?? "[]";
+}
 
 export function saveReport(session: AnalysisSession): string {
   const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
@@ -20,6 +34,15 @@ export function saveReport(session: AnalysisSession): string {
     for (const k of Object.keys(sessionStorage)) if (k.startsWith(PREFIX)) sessionStorage.removeItem(k);
     sessionStorage.setItem(PREFIX + id, JSON.stringify(session));
   }
+  const recent: RecentReport[] = JSON.parse(readRecentRaw());
+  const entry: RecentReport = {
+    id,
+    title: session.analysis.title,
+    at: new Date().toISOString(),
+    verdict: session.analysis.scam.verdict,
+    high: session.analysis.risks.filter((r) => r.severity === "high").length,
+  };
+  sessionStorage.setItem(INDEX, JSON.stringify([entry, ...recent.filter((r) => sessionStorage.getItem(PREFIX + r.id))].slice(0, 8)));
   return id;
 }
 

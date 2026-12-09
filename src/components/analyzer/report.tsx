@@ -46,6 +46,7 @@ import { AskSection, LetterSection, MathSection } from "./report-extras";
 import { HelpSection, WordsSection, useTermCount } from "./report-guide";
 import { ReportSection, SectionNav, type NavItem } from "./report-section";
 import { AtAGlance, Checklist } from "./report-overview";
+import { DateTimeline, MoneyBreakdown, ReadabilityNote } from "./report-visuals";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
 import { TrustedCheck } from "./trusted-check";
@@ -214,6 +215,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           <p className="mt-1.5 font-serif text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
         <AtAGlance a={a} />
+        <ReadabilityNote text={session.text} summary={a.summary} />
         <p className="text-[15px] leading-relaxed text-pretty">{a.summary}</p>
         <IndicBar analysis={a} initial={session.options.language} />
         <dl className="flex flex-wrap gap-px overflow-hidden rounded-xl border border-border bg-border">
@@ -292,6 +294,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         {/* Dates */}
         <ReportSection id="dates" title={t("tab.dates")} icon={CalendarDays} count={counts.dates}>
           <div className="space-y-3">
+          <DateTimeline a={a} />
           {a.deadlines.length === 0 && <Empty icon={Info} text={t("r.noDates")} />}
           {a.deadlines.length > 0 && (
             <ol className="relative space-y-3 border-l border-border pl-5">
@@ -336,6 +339,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         {/* Money */}
         <ReportSection id="money" title={t("tab.money")} icon={Banknote} count={counts.money}>
           <div>
+          <MoneyBreakdown a={a} />
           {a.money.length === 0 ? (
             <Empty icon={Info} text={t("r.noMoney")} />
           ) : (
