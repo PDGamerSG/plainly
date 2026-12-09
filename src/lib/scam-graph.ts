@@ -58,7 +58,8 @@ interface StoredIndicator {
   display: string;
 }
 
-const DB = () => process.env.NEO4J_DATABASE || "neo4j";
+// Unset means the user's home database: newer Aura instances name it after the instance ID, not "neo4j".
+const DB = () => process.env.NEO4J_DATABASE || undefined;
 export const graphEnabled = () => Boolean(process.env.NEO4J_URI && process.env.NEO4J_PASSWORD);
 
 function pepper(): string {
