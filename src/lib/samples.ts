@@ -249,6 +249,50 @@ FREEZE. Memberships may be frozen for up to 3 months per year for a fee of $15.0
 
 LIABILITY. IronPeak is not responsible for injury, theft or loss on the premises, and you agree to hold harmless IronPeak and its staff from all claims.`,
   },
+  {
+    id: "power-disconnection",
+    title: "Electricity disconnection notice (India)",
+    blurb: "Pay within 15 days or supply is cut",
+    text: `DAKSHIN VIDYUT DISTRIBUTION LIMITED
+Disconnection Notice under Section 56 of the Electricity Act, 2003
+
+Notice date: 2 December 2026
+Consumer name: Ravi Kumar
+Consumer number: 4410029871
+Address: 14 Lake View Road, Jayanagar
+
+Your electricity bill for October 2026 remains unpaid.
+
+Energy charges: Rs. 2,840.00
+Fixed charges: Rs. 220.00
+Late payment surcharge: Rs. 61.20
+Total amount payable: Rs. 3,121.20
+
+If the total amount payable is not received within 15 days of this notice, your electricity supply will be disconnected without further notice. A reconnection fee of Rs. 500.00 will be charged to restore supply.
+
+You may pay online, at any customer care centre, or through authorised payment apps. If you have already paid, please ignore this notice. For billing disputes, contact the Consumer Grievance Redressal Forum.`,
+  },
+  {
+    id: "pay-or-quit",
+    title: "Pay rent or quit notice",
+    blurb: "Three days to pay or leave",
+    text: `THREE-DAY NOTICE TO PAY RENT OR QUIT
+
+To: Tenant Jordan Ellis and all others in possession
+Premises: 310 Cedar Lane, Unit 12
+
+Date of notice: December 7, 2026
+
+You are hereby notified that rent is now due and unpaid for the premises above, in the amount of $1,650.00 for the period December 1, 2026 to December 31, 2026, plus late fees of $115.00.
+
+Total due: $1,765.00
+
+WITHIN THREE (3) DAYS after service of this notice, you are required to pay the amount due in full or to vacate and surrender possession of the premises. If you fail to do so, the landlord will begin legal proceedings for unlawful detainer (eviction) against you to recover possession, rent owed, court costs and attorney fees.
+
+Payment must be made by cashier's check or money order to Maple Court Property Management LLC at the leasing office.
+
+Landlord / Agent: Maple Court Property Management LLC`,
+  },
 ];
 
 export const getSample = (id: string | null | undefined) => SAMPLES.find((s) => s.id === id);

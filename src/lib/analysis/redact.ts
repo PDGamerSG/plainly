@@ -138,7 +138,7 @@ const RULES: Rule[] = [
   {
     type: "name",
     re: new RegExp(
-      `\\b((?:Dear|Hi|Hello|Attn:?|Attention:?|Patient(?: name)?:|Name:|Tenant:|Borrower:|Insured:|Guarantor:|Employee:|Member:|Taxpayer:|Mr\\.?|Mrs\\.?|Ms\\.?|Dr\\.?)\\s+)(${NAME})`,
+      `\\b((?:Dear|Hi|Hello|Attn:?|Attention:?|Patient(?: name)?:|(?:Consumer|Customer|Account holder|Applicant|Insured) name:|Name:|Tenants?:?|Borrower:|Insured:|Guarantor:|Employee:|Member:|Taxpayer:|Mr\\.?|Mrs\\.?|Ms\\.?|Dr\\.?)\\s+)(${NAME})`,
       "g",
     ),
     mask: (m) => {

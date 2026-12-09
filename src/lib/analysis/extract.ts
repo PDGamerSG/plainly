@@ -301,7 +301,7 @@ const TYPE_KEYWORDS: Record<Exclude<DocType, "other">, RegExp[]> = {
   insurance: [/\bpolicy\b/i, /\bpremium\b/i, /\bdeductible\b/i, /\bclaim\b/i, /\bexplanation of benefits\b/i, /\bcoverage\b/i, /\binsured\b/i, /\bcopay\b/i],
   lease: [/\blease\b/i, /\blandlord\b/i, /\btenant\b/i, /\bsecurity deposit\b/i, /\bpremises\b/i, /\brent\b/i, /\bsublet\b/i],
   loan_credit: [/\bAPR\b/, /\bannual percentage rate\b/i, /\bloan\b/i, /\bborrower\b/i, /\bcredit card\b/i, /\bminimum payment\b/i, /\bprincipal\b/i, /\binterest rate\b/i, /\bEMI\b/],
-  utility_bill: [/\bkwh\b/i, /\bmeter\b/i, /\belectricity\b/i, /\bwater\b/i, /\bgas\b/i, /\bbilling period\b/i, /\busage\b/i, /\bbroadband\b/i, /\bdata plan\b/i],
+  utility_bill: [/\bkwh\b/i, /\bunits? consumed\b/i, /\bconsumer (?:no|number|name)\b/i, /\benergy charges?\b/i, /\b(?:electricity|power|water) supply\b/i, /\breconnection\b/i, /\bmeter\b/i, /\belectricity\b/i, /\bwater\b/i, /\bgas\b/i, /\bbilling period\b/i, /\busage\b/i, /\bbroadband\b/i, /\bdata plan\b/i],
   tax_government: [/\btax\b/i, /\bIRS\b/, /\bincome tax\b/i, /\bnotice\b/i, /\bdepartment of\b/i, /\bassessment\b/i, /\bgovernment\b/i, /\bmunicipal\b/i, /\bfiling\b/i, /\bbenefits?\b/i],
   employment: [/\bemployee\b/i, /\bemployer\b/i, /\bsalary\b/i, /\bnon-compete\b/i, /\bprobation\b/i, /\bnotice period\b/i, /\boffer letter\b/i, /\bseverance\b/i],
   subscription_contract: [/\bsubscription\b/i, /\bmembership\b/i, /\bauto[- ]?renew/i, /\bterms of service\b/i, /\bcancel(?:lation)?\b/i, /\bbilling cycle\b/i, /\bagreement\b/i],
