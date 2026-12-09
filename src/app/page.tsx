@@ -112,10 +112,10 @@ export default function LandingPage() {
         <section className="border-y border-border/70 bg-card/60">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
             <div className="md:col-span-1">
-              <p className="font-serif text-6xl tracking-tight">$12.5B</p>
+              <p className="font-serif text-6xl tracking-tight">$15.9B</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Fraud losses reported by US consumers in 2024, up 25% on the year before, according to
-                the Federal Trade Commission. Experts expect the true figure is far higher.
+                Fraud losses reported by US consumers in 2025, a record, according to the Federal Trade
+                Commission. Most people never report, so the true figure is far higher.
               </p>
             </div>
             <div className="space-y-4 md:col-span-2">

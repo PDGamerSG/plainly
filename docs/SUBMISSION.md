@@ -18,7 +18,7 @@ Copy each section into the matching Devpost field.
 
 ## Inspiration
 
-Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported $12.5 billion in fraud losses in 2024, up 25% on 2023, according to the FTC.
+Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported a record $15.9 billion in fraud losses in 2025, according to the FTC; Indians lost around ₹20,000 crore to cyber fraud the same year; and 43% of US adults say they have received a medical or dental bill they believed was wrong (KFF).
 
 People with lawyers, accountants or a relative who "reads this stuff" are protected. Everyone else guesses. We wanted to give everyone that friend.
 
@@ -41,6 +41,10 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plai
 - plans payments for what you owe and drafts the payment-plan request;
 - flags the notices with the worst outcomes if ignored: shut-offs, evictions, repossessions and court summons;
 - reads multi-page letters from several photos, including Hindi and other Indian scripts;
+- adds an "Explain this" button to any partner website with one script tag;
+- lets you ask someone you trust before paying, by WhatsApp, text or email;
+- checks whether a US hospital bill may qualify for financial assistance, and drafts the application;
+- catches the most reported text scams: fake tolls, task jobs, bank fraud alerts, wrong-number openers and India's digital arrest calls;
 - keeps a vault with one timeline of every upcoming date across your documents, with an encrypted backup you can restore on another device.
 
 Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
