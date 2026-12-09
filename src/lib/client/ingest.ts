@@ -21,8 +21,59 @@ const TEXT_EXT = /\.(txt|md|eml|csv|json|html?)$/i;
 
 export const ACCEPT = ".pdf,.txt,.md,.eml,.csv,image/*";
 
+/** Scripts Tesseract can read alongside English. Codes are Tesseract language codes. */
+export const OCR_LANGS = [
+  { code: "eng", label: "English" },
+  { code: "eng+hin", label: "English + हिन्दी / मराठी" },
+  { code: "eng+ben", label: "English + বাংলা" },
+  { code: "eng+tam", label: "English + தமிழ்" },
+  { code: "eng+tel", label: "English + తెలుగు" },
+  { code: "eng+kan", label: "English + ಕನ್ನಡ" },
+  { code: "eng+mal", label: "English + മലയാളം" },
+  { code: "eng+guj", label: "English + ગુજરાતી" },
+  { code: "eng+pan", label: "English + ਪੰਜਾਬੀ" },
+  { code: "eng+spa", label: "English + Español" },
+] as const;
+export type OcrLang = (typeof OCR_LANGS)[number]["code"];
+
+/** Best OCR language for the explanation language the reader picked. */
+export function ocrLangFor(language: string): OcrLang {
+  const map: Record<string, OcrLang> = { hi: "eng+hin", bn: "eng+ben", ta: "eng+tam", es: "eng+spa" };
+  return map[language] ?? "eng";
+}
+
+export const isImage = (f: File) => IMAGE_TYPES.test(f.type);
+
+/**
+ * Read several files as one document, in order, such as photos of each
+ * page of a letter. Tesseract caches language data after the first page.
+ */
+export async function ingestFiles(
+  files: File[],
+  onProgress?: (p: IngestProgress) => void,
+  opts: { ocrLang?: OcrLang } = {},
+): Promise<IngestResult> {
+  if (files.length === 1) return ingestFile(files[0], onProgress, opts);
+  const parts: string[] = [];
+  const n = files.length;
+  for (let i = 0; i < n; i++) {
+    const r = await ingestFile(
+      files[i],
+      (p) => onProgress?.({ ...p, progress: (i + p.progress) / n, message: `Page ${i + 1} of ${n}: ${p.message}` }),
+      opts,
+    );
+    parts.push(r.text);
+  }
+  onProgress?.({ stage: "done", progress: 1, message: `Read ${n} pages` });
+  return { text: parts.join("\n\n"), source: files.every(isImage) ? "image" : "pdf", pages: n, fileName: `${files[0].name} + ${n - 1} more` };
+}
+
 /** Read a file into plain text, entirely in the browser. */
-export async function ingestFile(file: File, onProgress?: (p: IngestProgress) => void): Promise<IngestResult> {
+export async function ingestFile(
+  file: File,
+  onProgress?: (p: IngestProgress) => void,
+  opts: { ocrLang?: OcrLang } = {},
+): Promise<IngestResult> {
   const report = (p: IngestProgress) => onProgress?.(p);
 
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
@@ -43,7 +94,7 @@ export async function ingestFile(file: File, onProgress?: (p: IngestProgress) =>
   if (IMAGE_TYPES.test(file.type)) {
     report({ stage: "ocr", progress: 0.05, message: "Loading text recognition" });
     const { createWorker } = await import("tesseract.js");
-    const worker = await createWorker("eng", 1, {
+    const worker = await createWorker(opts.ocrLang ?? "eng", 1, {
       logger: (m: { status: string; progress: number }) => {
         if (m.status === "recognizing text") {
           report({ stage: "ocr", progress: 0.15 + m.progress * 0.85, message: "Reading text from image" });

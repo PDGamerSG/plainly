@@ -10,7 +10,7 @@ import { DocumentView } from "./document-view";
 import { analyzeWithRules, redact, type Analysis, type Evidence, type Redaction } from "@/lib/analysis";
 import { todayIso } from "@/lib/analysis/extract";
 import { getSample } from "@/lib/samples";
-import { ingestFile, type IngestProgress } from "@/lib/client/ingest";
+import { ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
 
 export interface AnalysisSession {
   analysis: Analysis;
@@ -45,15 +45,18 @@ export function Workspace() {
       s.kind === "processing" ? { ...s, steps: s.steps.map((st) => (st.id === id ? { ...st, status } : st)) } : s,
     );
 
-  const run = useCallback(async (input: { text?: string; file?: File; options: InputOptions; fileName?: string }) => {
+  const run = useCallback(async (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang }) => {
     setActive(null);
-    setState({ kind: "processing", steps: initialSteps(Boolean(input.file)) });
+    const hasFiles = Boolean(input.files?.length);
+    setState({ kind: "processing", steps: initialSteps(hasFiles) });
     try {
       let raw = input.text ?? "";
       let fileName = input.fileName;
-      if (input.file) {
-        const res = await ingestFile(input.file, (p) =>
-          setState((s) => (s.kind === "processing" ? { ...s, ingest: p } : s)),
+      if (input.files?.length) {
+        const res = await ingestFiles(
+          input.files,
+          (p) => setState((s) => (s.kind === "processing" ? { ...s, ingest: p } : s)),
+          { ocrLang: input.ocrLang },
         );
         raw = res.text;
         fileName = res.fileName;
