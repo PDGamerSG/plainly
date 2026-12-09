@@ -3,7 +3,7 @@ import { ProsePage } from "@/components/site/prose-page";
 
 export const metadata: Metadata = { title: "API for teams" };
 
-const req = `curl -X POST https://YOUR-DEPLOYMENT/api/analyze \\
+const req = `curl -X POST https://plainly.pallabdas.me/api/analyze \\
   -H "content-type: application/json" \\
   -d '{
     "text": "Amount due: $842.17. If you do not agree, you must respond within 30 days...",
@@ -49,6 +49,11 @@ export default function DevelopersPage() {
           <li><code>POST /api/ask</code>: <code>{"{ text, question, language }"}</code> returns an answer grounded in the document with verified quotes.</li>
           <li><code>POST /api/letter</code>: <code>{"{ kind, analysis, yourName?, notes? }"}</code> drafts a reply letter. Kinds: <code>itemized_bill</code>, <code>dispute_charge</code>, <code>payment_plan</code>, <code>appeal</code>, <code>cancel</code>, <code>debt_validation</code>, <code>clarify_terms</code>, <code>report_scam</code>.</li>
           <li><code>POST /api/compute</code>: <code>{"{ query }"}</code> verifies arithmetic through Wolfram|Alpha.</li>
+          <li><code>POST /api/translate</code>: <code>{"{ text, target }"}</code> translates into an Indian language (Sarvam). <code>target</code> is a code such as <code>hi-IN</code> or <code>ta-IN</code>.</li>
+          <li><code>POST /api/speak</code>: <code>{"{ text, language }"}</code> returns base64 WAV clips (Sarvam Bulbul).</li>
+          <li><code>POST /api/listen</code>: multipart <code>audio</code> returns <code>{"{ transcript, language }"}</code> (Sarvam Saaras).</li>
+          <li><code>POST /api/scam-graph/lookup</code>: <code>{"{ keys }"}</code> returns how often each domain or phone fingerprint was reported, and what was reported with it (Neo4j).</li>
+          <li><code>POST /api/scam-graph/report</code>: <code>{"{ indicators, signals, verdict, score, docType }"}</code> records a scam report.</li>
           <li><code>GET /api/status</code>: which model provider and integrations are active.</li>
         </ul>
       </section>
