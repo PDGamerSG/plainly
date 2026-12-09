@@ -12,6 +12,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://plainly.pallabdas.me"),
   title: {
     default: "Plainly: understand any document before you sign or pay",
     template: "%s · Plainly",
@@ -25,6 +26,8 @@ export const metadata: Metadata = {
       "Understand any document before you sign or pay. Plain language, deadlines, money, risks and scam checks in seconds.",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Plainly", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

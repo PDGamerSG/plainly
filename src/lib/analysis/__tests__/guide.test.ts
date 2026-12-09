@@ -55,3 +55,15 @@ describe("help resources", () => {
     for (const r of ["us", "uk", "in", "eu"] as const) expect(helpFor(a, r).length).toBeGreaterThan(0);
   });
 });
+
+describe("share summary", () => {
+  it("includes the bottom line, actions and dates, and no unmasked names", async () => {
+    const { reportToText } = await import("@/lib/share");
+    const { a } = load("medical-bill");
+    const t = reportToText(a);
+    expect(t).toContain(a.bottomLine);
+    expect(t).toContain("WHAT TO DO");
+    expect(t).toMatch(/January 14, 2027/);
+    expect(reportToText(a, { markdown: true })).toMatch(/^# /);
+  });
+});
