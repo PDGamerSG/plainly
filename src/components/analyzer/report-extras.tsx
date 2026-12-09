@@ -14,12 +14,13 @@ import { retrieve } from "@/lib/ask";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
 import { VoiceButton } from "./voice-button";
+import type { MsgKey } from "@/lib/i18n";
 import { PayPlan } from "./pay-plan";
 
-export const EXTRA_TABS: { value: string; label: string }[] = [
-  { value: "ask", label: "Ask" },
-  { value: "letter", label: "Reply letter" },
-  { value: "math", label: "Check the math" },
+export const EXTRA_TABS: { value: string; label: MsgKey }[] = [
+  { value: "ask", label: "tab.ask" },
+  { value: "letter", label: "tab.letter" },
+  { value: "math", label: "tab.math" },
 ];
 
 export interface Status {

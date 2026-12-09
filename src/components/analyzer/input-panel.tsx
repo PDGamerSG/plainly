@@ -9,6 +9,7 @@ import { SAMPLES } from "@/lib/samples";
 import { ACCEPT, OCR_LANGS, isImage, ocrLangFor, type OcrLang } from "@/lib/client/ingest";
 import { LANGUAGES, MAX_CHARS } from "@/lib/analysis/request";
 import type { ReadingLevel } from "@/lib/analysis";
+import { readUiLang, useT, type MsgKey } from "@/lib/i18n";
 
 export interface InputOptions {
   language: string;
@@ -20,16 +21,18 @@ interface Props {
   onSubmit: (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang; separate?: boolean }) => void;
 }
 
-const LEVELS: { id: ReadingLevel; label: string; hint: string }[] = [
-  { id: "simple", label: "Simple", hint: "Short sentences, no jargon" },
-  { id: "standard", label: "Standard", hint: "Clear and complete" },
-  { id: "expert", label: "Detailed", hint: "Keeps the technical terms" },
+const LEVELS: { id: ReadingLevel; label: MsgKey; hint: string }[] = [
+  { id: "simple", label: "level.simple", hint: "Short sentences, no jargon" },
+  { id: "standard", label: "level.standard", hint: "Clear and complete" },
+  { id: "expert", label: "level.expert", hint: "Keeps the technical terms" },
 ];
 
 export function InputPanel({ onSubmit }: Props) {
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [options, setOptions] = useState<InputOptions>({ language: "en", readingLevel: "standard", useAi: true });
+  const t = useT();
+  // This panel only renders in the browser, so the saved interface language is readable here.
+  const [options, setOptions] = useState<InputOptions>(() => ({ language: readUiLang(), readingLevel: "standard", useAi: true }));
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
 
@@ -59,9 +62,9 @@ export function InputPanel({ onSubmit }: Props) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="space-y-2 text-center">
-        <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">What did they send you?</h1>
+        <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{t("in.title")}</h1>
         <p className="text-muted-foreground">
-          A bill, contract, letter, or a message that feels off. We&apos;ll explain it and tell you what to do.
+          {t("in.sub")}
         </p>
       </div>
 
@@ -86,15 +89,15 @@ export function InputPanel({ onSubmit }: Props) {
             <FileUp className="size-5 text-primary" aria-hidden />
           </span>
           <div>
-            <p className="font-medium">Drop a PDF, photo or screenshot here</p>
-            <p className="text-sm text-muted-foreground">Text is read on your device. Nothing is uploaded until personal details are masked.</p>
+            <p className="font-medium">{t("in.drop")}</p>
+            <p className="text-sm text-muted-foreground">{t("in.private")}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
             <Button onClick={() => fileRef.current?.click()}>
-              <FileUp aria-hidden /> Choose file
+              <FileUp aria-hidden /> {t("in.choose")}
             </Button>
             <Button variant="outline" onClick={() => camRef.current?.click()}>
-              <Camera aria-hidden /> Take a photo
+              <Camera aria-hidden /> {t("in.photo")}
             </Button>
           </div>
           <input
@@ -144,7 +147,7 @@ export function InputPanel({ onSubmit }: Props) {
         </div>
 
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" /> or paste the text <span className="h-px flex-1 bg-border" />
+          <span className="h-px flex-1 bg-border" /> {t("in.or")} <span className="h-px flex-1 bg-border" />
         </div>
 
         <label htmlFor="doc-text" className="sr-only">
@@ -154,13 +157,13 @@ export function InputPanel({ onSubmit }: Props) {
           id="doc-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Paste an email, text message, contract clause or bill…"
+          placeholder={t("in.placeholder")}
           className="min-h-36 resize-y bg-background font-mono text-[13px] leading-relaxed"
           maxLength={MAX_CHARS}
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
-            {text.length > 0 ? `${text.length.toLocaleString()} characters` : " "}
+            {text.length > 0 ? `${text.length.toLocaleString()} ${t("in.chars")}` : " "}
           </p>
           <div className="flex gap-2">
             <Button
@@ -174,10 +177,10 @@ export function InputPanel({ onSubmit }: Props) {
                 }
               }}
             >
-              <ClipboardPaste aria-hidden /> Paste
+              <ClipboardPaste aria-hidden /> {t("in.paste")}
             </Button>
             <Button disabled={text.trim().length < 20} onClick={() => onSubmit({ text, options })}>
-              Explain this
+              {t("in.explain")}
             </Button>
           </div>
         </div>
@@ -185,7 +188,7 @@ export function InputPanel({ onSubmit }: Props) {
 
       <div className="mt-6 grid gap-4 rounded-xl border border-border bg-card/60 p-4 sm:grid-cols-[1fr_auto] sm:items-end">
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Explain it…</legend>
+          <legend className="text-sm font-medium">{t("in.explainIt")}</legend>
           <div className="inline-flex rounded-lg border border-border bg-background p-0.5" role="radiogroup">
             {LEVELS.map((l) => (
               <button
@@ -200,14 +203,14 @@ export function InputPanel({ onSubmit }: Props) {
                   options.readingLevel === l.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {l.label}
+                {t(l.label)}
               </button>
             ))}
           </div>
         </fieldset>
         <div className="flex flex-wrap items-end gap-4">
           <label className="space-y-2 text-sm">
-            <span className="block font-medium">In</span>
+            <span className="block font-medium">{t("in.in")}</span>
             <select
               value={options.language}
               onChange={(e) => setOptions((o) => ({ ...o, language: e.target.value }))}
@@ -227,13 +230,13 @@ export function InputPanel({ onSubmit }: Props) {
               onChange={(e) => setOptions((o) => ({ ...o, useAi: e.target.checked }))}
               className="size-4 accent-[var(--primary)]"
             />
-            <Sparkles className="size-3.5 text-primary" aria-hidden /> Use AI when available
+            <Sparkles className="size-3.5 text-primary" aria-hidden /> {t("in.ai")}
           </label>
         </div>
       </div>
 
       <div className="mt-10">
-        <p className="text-sm font-medium">No document handy? Try one of these:</p>
+        <p className="text-sm font-medium">{t("in.samples")}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.map((s) => (
             <button

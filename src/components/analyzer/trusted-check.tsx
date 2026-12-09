@@ -9,9 +9,11 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { cn } from "@/lib/utils";
 import type { Analysis } from "@/lib/analysis";
 import { shareLinks, trustedCheckMessage } from "@/lib/share";
+import { useT } from "@/lib/i18n";
 
 /** Send a short summary to someone you trust before paying or replying. */
 export function TrustedCheck({ analysis }: { analysis: Analysis }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const initial = useMemo(() => trustedCheckMessage(analysis), [analysis]);
   const [message, setMessage] = useState(initial);
@@ -21,7 +23,7 @@ export function TrustedCheck({ analysis }: { analysis: Analysis }) {
   return (
     <>
       <Button variant={urgent ? "default" : "outline"} size="sm" onClick={() => setOpen(true)}>
-        <UserCheck aria-hidden /> Ask someone
+        <UserCheck aria-hidden /> {t("r.ask")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
