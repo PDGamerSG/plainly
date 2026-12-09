@@ -267,6 +267,10 @@ function buildActions(a: {
     else add(`${d.label.replace(/ \(.*\)$/, "")}: ${formatDate(d.date)}.`, "high", d.date);
   }
   if (has("collections")) add("Respond before the deadline to protect your credit. Ask for proof of the debt if unsure.", "high");
+  if (has("court_summons")) add("File a response or appear by the court's deadline, even if you owe the money. Contact legal aid today.", "high");
+  if (has("eviction")) add("Contact legal aid or a housing counselor now. Do not ignore an eviction or foreclosure notice.", "high");
+  if (has("disconnection")) add("Call the provider before the cut-off date to ask for a payment arrangement or hardship protection.", "high");
+  if (has("repossession")) add("Talk to the lender before a payment is missed to ask about a deferment or a new plan.", "medium");
   if (has("out_of_network")) add("Call your insurer and ask why this was not covered. Request an appeal if it should be.", "high");
   if (has("response_required")) add("Send your response in a way you can prove (portal, tracked mail) and keep a copy.", "high");
   if (has("auto_renewal") || has("cancellation_notice")) add("Add the cancellation window to your calendar now.", "medium");

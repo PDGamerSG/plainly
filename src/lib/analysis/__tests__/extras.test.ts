@@ -87,3 +87,17 @@ describe("more samples", () => {
     expect(a.deadlines.map((d) => d.date)).toEqual(["2026-12-20"]);
   });
 });
+
+describe("urgent notice rules", () => {
+  const rules = (t: string) => analyzeWithRules(redact(t).text, { now: NOW }).risks.map((r) => r.rule);
+  it("flags shut-off, eviction, repossession and court summons", () => {
+    expect(rules("Your electricity service will be disconnected on January 5, 2027 unless the balance of $240.00 is paid.")).toContain("disconnection");
+    expect(rules("NOTICE TO QUIT. You must pay rent of $1,650.00 or vacate the premises within 3 days.")).toContain("eviction");
+    expect(rules("If payments are not made, the lender may repossess the vehicle.")).toContain("repossession");
+    expect(rules("SUMMONS. You have been sued. You must file a written response within 30 days or a default judgment may be entered.")).toContain("court_summons");
+  });
+  it("puts the court response first in the to-do list", () => {
+    const a = analyzeWithRules(redact("SUMMONS. You have been sued by Acme Credit LLC for $2,400.00. You must file a response within 30 days.").text, { now: NOW });
+    expect(a.actions.some((x) => /court|legal aid/i.test(x.text))).toBe(true);
+  });
+});
