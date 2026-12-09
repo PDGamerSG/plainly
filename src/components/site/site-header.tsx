@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { TextSize } from "./text-size";
 
 const links = [
   { href: "/app", label: "Analyze" },
@@ -21,15 +22,18 @@ export function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="rounded-md px-3 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md px-3 py-1.5 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               {l.label}
             </Link>
           ))}
         </nav>
-        <Link href="/app" className={cn(buttonVariants({ size: "sm" }))}>
-          Open a document
-        </Link>
+        <div className="flex items-center gap-2">
+          <TextSize />
+          <Link href="/app" className={cn(buttonVariants({ size: "sm" }))}>
+            Open a document
+          </Link>
+        </div>
       </div>
     </header>
   );
