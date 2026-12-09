@@ -10,7 +10,7 @@ Plainly turns bills, leases, loan offers, medical statements, government notices
 
 ## Why
 
-Paperwork is where people lose money quietly. US consumers reported **$12.5 billion** in fraud losses in 2024, up 25% on the year before (FTC). On top of that come billing errors nobody checked, auto-renewals nobody noticed, late fees from deadlines buried on page three, and appeals never filed because the letter was unreadable. The people hit hardest have the least time, the least legal help, and often a different first language.
+Paperwork is where people lose money quietly. US consumers reported a record **$15.9 billion** in fraud losses in 2025 (FTC), and 43% of US adults say they have received a medical or dental bill they believed was wrong (KFF). On top of that come billing errors nobody checked, auto-renewals nobody noticed, late fees from deadlines buried on page three, and appeals never filed because the letter was unreadable. The people hit hardest have the least time, the least legal help, and often a different first language.
 
 ## What it does
 
@@ -34,6 +34,9 @@ Paperwork is where people lose money quietly. US consumers reported **$12.5 bill
 | **Indian languages** | With Sarvam AI: read the result in 10 Indian languages, hear it read aloud, ask questions by voice, and use Sarvam's own model for the AI layer. |
 | **Community scam graph** | With Neo4j: links, sender domains and hashed phone numbers from reported scams form a graph, so a new message shows "reported 14 times" and which numbers travel with that link. |
 | **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser, with backup and restore (optionally locked with a passphrase, AES-256-GCM). |
+| **Ask someone** | Send a masked summary to family, a friend or a caseworker by WhatsApp, text or email before paying. |
+| **Financial assistance** | For US hospital bills, checks income against the 2026 poverty guidelines and drafts the charity-care application. |
+| **Embed widget** | One script tag adds an "Explain this" button to a bank, hospital or legal-aid site (see `/developers`). |
 | **Share and install** | Share a masked plain-text summary with family or a caseworker. Installable as an app on phones and desktops. |
 | **Accessible** | Read aloud, print view, keyboard friendly, reduced-motion support. |
 
