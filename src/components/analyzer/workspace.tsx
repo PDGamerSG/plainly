@@ -14,6 +14,7 @@ import { getScam } from "@/lib/scam-library";
 import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
 import { saveToVault } from "@/lib/client/vault";
 import { readUiLang } from "@/lib/i18n";
+import { saveReport } from "@/lib/client/report-store";
 
 /** Toasts fire outside render, so they read the saved interface language directly. */
 const hi = () => readUiLang() === "hi";
@@ -112,7 +113,7 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
     [router],
   );
 
-  const run = useCallback(async (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang; separate?: boolean }) => {
+  const run = useCallback(async (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang; separate?: boolean; fromLink?: boolean }) => {
     if (input.separate && input.files && input.files.length > 1) return runBatch(input.files, input.options, input.ocrLang);
     setActive(null);
     const hasFiles = Boolean(input.files?.length);
@@ -140,12 +141,20 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
       const { analysis, redactions } = r;
       const finalText = r.text;
       setStep("analyze", "done");
-      setState({ kind: "result", session: { analysis, text: finalText, redactions, fileName, options: input.options } });
+      const session: AnalysisSession = { analysis, text: finalText, redactions, fileName, options: input.options };
+      if (embedded) {
+        setState({ kind: "result", session });
+        return;
+      }
+      // Each analysis gets its own page with every section on it.
+      const id = saveReport(session);
+      if (input.fromLink) router.replace(`/report/${id}`);
+      else router.push(`/report/${id}`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : hi() ? "यह दस्तावेज़ पढ़ने में कुछ गड़बड़ हुई।" : "Something went wrong reading that document.");
       setState({ kind: "idle" });
     }
-  }, [runBatch]);
+  }, [runBatch, embedded, router]);
 
   // Embedded on a partner site: tell the host we are ready, then analyze what it sends.
   useEffect(() => {
@@ -183,6 +192,7 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
         text: sample.text,
         fileName: `${sample.title} (sample)`,
         options: { language: readUiLang(), readingLevel: "standard", useAi: true },
+        fromLink: true,
       });
     }, 0);
     return () => clearTimeout(t);

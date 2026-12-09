@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { BookOpenText, ExternalLink, LifeBuoy, Phone, Quote } from "lucide-react";
-import { TabsContent } from "@/components/ui/tabs";
+import { ReportSection } from "./report-section";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { findTerms } from "@/lib/glossary";
@@ -49,16 +49,19 @@ export const GUIDE_TABS: { value: string; label: MsgKey }[] = [
   { value: "help", label: "tab.help" },
 ];
 
-export function ReportGuide({ session, onFocusEvidence }: { session: AnalysisSession; onFocusEvidence: (e: Evidence) => void }) {
+export function WordsSection({ session, onFocusEvidence, title, count }: { session: AnalysisSession; onFocusEvidence: (e: Evidence) => void; title: string; count: number }) {
   return (
-    <>
-      <TabsContent value="words" className="mt-5">
-        <WordsPanel session={session} onFocusEvidence={onFocusEvidence} />
-      </TabsContent>
-      <TabsContent value="help" className="mt-5">
-        <HelpPanel session={session} />
-      </TabsContent>
-    </>
+    <ReportSection id="words" title={title} icon={BookOpenText} count={count}>
+      <WordsPanel session={session} onFocusEvidence={onFocusEvidence} />
+    </ReportSection>
+  );
+}
+
+export function HelpSection({ session, title }: { session: AnalysisSession; title: string }) {
+  return (
+    <ReportSection id="help" title={title} icon={LifeBuoy}>
+      <HelpPanel session={session} />
+    </ReportSection>
   );
 }
 

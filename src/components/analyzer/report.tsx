@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
+  Banknote,
+  CalendarDays,
+  EyeOff,
+  ListChecks,
   BookmarkPlus,
   CalendarPlus,
   CheckCircle2,
@@ -22,7 +26,6 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import {
   REDACTION_LABELS,
@@ -39,8 +42,10 @@ import { saveToVault } from "@/lib/client/vault";
 import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
 import { ScamMeter } from "./scam-meter";
-import { ReportExtras, EXTRA_TABS } from "./report-extras";
-import { ReportGuide, GUIDE_TABS, useTermCount } from "./report-guide";
+import { AskSection, LetterSection, MathSection } from "./report-extras";
+import { HelpSection, WordsSection, useTermCount } from "./report-guide";
+import { ReportSection, SectionNav, type NavItem } from "./report-section";
+import { AtAGlance, Checklist } from "./report-overview";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
 import { TrustedCheck } from "./trusted-check";
@@ -55,6 +60,8 @@ interface Props {
   resetLabel?: string;
   /** Opened from the vault: already saved. */
   fromVault?: boolean;
+  /** Id of the report page, used to remember ticked to-do items. */
+  reportId?: string;
 }
 
 const SEV_STYLE: Record<Severity, string> = {
@@ -69,7 +76,7 @@ const SEV_TEXT: Record<Severity, string> = {
 };
 const SEV_LABEL: Record<Severity, MsgKey> = { high: "sev.high", medium: "sev.medium", low: "sev.low" };
 
-export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault }: Props) {
+export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
   const t = useT();
   const { analysis: a } = session;
   const [saved, setSaved] = useState(Boolean(fromVault));
@@ -89,6 +96,23 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
       scam: a.scam.signals.length,
     }),
     [a],
+  );
+
+  const navItems: NavItem[] = useMemo(
+    () => [
+      { id: "actions", label: t("tab.actions"), count: counts.actions },
+      { id: "flags", label: t("tab.flags"), count: counts.flags, alert: a.risks.some((r) => r.severity === "high") },
+      { id: "dates", label: t("tab.dates"), count: counts.dates },
+      { id: "money", label: t("tab.money"), count: counts.money },
+      { id: "scam", label: t("tab.scam"), alert: a.scam.verdict !== "likely_safe" },
+      { id: "math", label: t("tab.math") },
+      { id: "words", label: t("tab.words"), count: termCount },
+      { id: "help", label: t("tab.help") },
+      { id: "letter", label: t("tab.letter") },
+      { id: "ask", label: t("tab.ask") },
+      { id: "privacy", label: t("tab.privacy") },
+    ],
+    [t, counts, a, termCount],
   );
 
   const exportCalendar = () => {
@@ -189,11 +213,12 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           </p>
           <p className="mt-1.5 font-serif text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
+        <AtAGlance a={a} />
         <p className="text-[15px] leading-relaxed text-pretty">{a.summary}</p>
         <IndicBar analysis={a} initial={session.options.language} />
         <dl className="flex flex-wrap gap-px overflow-hidden rounded-xl border border-border bg-border">
           {a.facts
-            .filter((f) => f.label !== "Type")
+            .filter((f) => !["Type", "Amount due", "Next date"].includes(f.label))
             .map((f) => (
               <div key={f.label} className="min-w-[10rem] flex-1 bg-card px-4 py-3">
                 <dt className="text-xs text-muted-foreground">{f.label}</dt>
@@ -205,43 +230,13 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         </dl>
       </header>
 
-      <Tabs defaultValue={scamFirst ? "scam" : "actions"}>
-        <div className="-mx-1 overflow-x-auto px-1 print:hidden">
-          <TabsList variant="line" className="w-max">
-            <TabsTrigger value="actions">{t("tab.actions")} <Count n={counts.actions} /></TabsTrigger>
-            <TabsTrigger value="flags">{t("tab.flags")} <Count n={counts.flags} /></TabsTrigger>
-            <TabsTrigger value="dates">{t("tab.dates")} <Count n={counts.dates} /></TabsTrigger>
-            <TabsTrigger value="money">{t("tab.money")} <Count n={counts.money} /></TabsTrigger>
-            <TabsTrigger value="scam">{t("tab.scam")}</TabsTrigger>
-            {EXTRA_TABS.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                {t(tab.label)}
-              </TabsTrigger>
-            ))}
-            {GUIDE_TABS.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                {t(tab.label)} {tab.value === "words" && <Count n={termCount} />}
-              </TabsTrigger>
-            ))}
-            <TabsTrigger value="privacy">{t("tab.privacy")}</TabsTrigger>
-          </TabsList>
-        </div>
+      <SectionNav items={navItems} />
 
+      <div className="space-y-6">
         {/* To do */}
-        <TabsContent value="actions" className="mt-5 space-y-6">
-          <ol className="space-y-2">
-            {a.actions.map((x, i) => (
-              <li key={x.id} className={cn("flex gap-3 rounded-lg border p-3.5", SEV_STYLE[x.priority])}>
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground font-mono text-xs text-background">
-                  {i + 1}
-                </span>
-                <div className="flex-1">
-                  <p className="text-pretty">{x.text}</p>
-                  {x.dueDate && <p className={cn("mt-0.5 text-xs", SEV_TEXT[x.priority])}>{dueIn(x.dueDate, today)}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
+        <ReportSection id="actions" title={t("tab.actions")} icon={ListChecks} count={counts.actions}>
+          <div className="space-y-6">
+          <Checklist actions={a.actions} storeKey={reportId ?? a.title} />
           {a.questions.length > 0 && (
             <div>
               <h3 className="flex items-center gap-2 font-medium">
@@ -266,10 +261,12 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               </ul>
             </div>
           )}
-        </TabsContent>
+          </div>
+        </ReportSection>
 
         {/* Flags */}
-        <TabsContent value="flags" className="mt-5 space-y-3">
+        <ReportSection id="flags" title={t("tab.flags")} icon={AlertTriangle} count={counts.flags} tone={a.risks.some((r) => r.severity === "high") ? "alert" : undefined}>
+          <div className="space-y-3">
           {a.risks.length === 0 && <Empty icon={ShieldCheck} text={t("r.noRisks")} />}
           {a.risks.map((r) => (
             <article key={r.id} className={cn("rounded-lg border p-4", SEV_STYLE[r.severity])}>
@@ -289,10 +286,12 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               <EvidenceButton e={r.evidence} onFocus={onFocusEvidence} active={activeEvidence} />
             </article>
           ))}
-        </TabsContent>
+          </div>
+        </ReportSection>
 
         {/* Dates */}
-        <TabsContent value="dates" className="mt-5 space-y-3">
+        <ReportSection id="dates" title={t("tab.dates")} icon={CalendarDays} count={counts.dates}>
+          <div className="space-y-3">
           {a.deadlines.length === 0 && <Empty icon={Info} text={t("r.noDates")} />}
           {a.deadlines.length > 0 && (
             <ol className="relative space-y-3 border-l border-border pl-5">
@@ -331,19 +330,23 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               })}
             </ol>
           )}
-        </TabsContent>
+          </div>
+        </ReportSection>
 
         {/* Money */}
-        <TabsContent value="money" className="mt-5">
+        <ReportSection id="money" title={t("tab.money")} icon={Banknote} count={counts.money}>
+          <div>
           {a.money.length === 0 ? (
             <Empty icon={Info} text={t("r.noMoney")} />
           ) : (
             <MoneyTable session={session} onFocus={onFocusEvidence} />
           )}
-        </TabsContent>
+          </div>
+        </ReportSection>
 
         {/* Scam */}
-        <TabsContent value="scam" className="mt-5 space-y-4">
+        <ReportSection id="scam" title={t("tab.scam")} icon={ShieldAlert} tone={a.scam.verdict !== "likely_safe" ? "alert" : undefined}>
+          <div className="space-y-4">
           <ScamMeter score={a.scam.score} verdict={a.scam.verdict} />
           <CommunityPanel session={session} />
           {a.scam.signals.length === 0 ? (
@@ -360,13 +363,18 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               ))}
             </ul>
           )}
-        </TabsContent>
+          </div>
+        </ReportSection>
 
-        <ReportExtras session={session} />
-        <ReportGuide session={session} onFocusEvidence={onFocusEvidence} />
+        <MathSection session={session} />
+        <WordsSection session={session} onFocusEvidence={onFocusEvidence} title={t("tab.words")} count={termCount} />
+        <HelpSection session={session} title={t("tab.help")} />
+        <LetterSection session={session} />
+        <AskSection session={session} />
 
         {/* Privacy */}
-        <TabsContent value="privacy" className="mt-5 space-y-3">
+        <ReportSection id="privacy" title={t("tab.privacy")} icon={EyeOff} count={session.redactions.length}>
+          <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
             {t("r.privacyNote")}
           </p>
@@ -382,8 +390,9 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               ))}
             </ul>
           )}
-        </TabsContent>
-      </Tabs>
+          </div>
+        </ReportSection>
+      </div>
 
       <p className="border-t border-border pt-4 text-xs text-muted-foreground">
         {t("r.disclaimer")}
@@ -474,10 +483,6 @@ function EvidenceButton({
   );
 }
 
-function Count({ n }: { n: number }) {
-  if (!n) return null;
-  return <span className="rounded-full bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">{n}</span>;
-}
 
 function Empty({ icon: Icon, text }: { icon: typeof Info; text: string }) {
   return (
