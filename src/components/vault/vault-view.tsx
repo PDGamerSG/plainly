@@ -137,7 +137,7 @@ export function VaultView() {
                   return (
                     <li key={`${e.id}-${d.id}`}>
                       <button
-                        onClick={() => router.push(`/report/${e.id}`)}
+                        onClick={() => router.push(`/report/${e.id}?from=vault`)}
                         className="flex w-full items-center gap-4 rounded-lg border border-border bg-card p-3 text-left hover:border-brand/40"
                       >
                         <div className={cn("w-14 shrink-0 text-center", days <= 14 ? "text-risk-high" : "text-foreground")}>
@@ -167,7 +167,7 @@ export function VaultView() {
                 const high = e.analysis.risks.filter((r) => r.severity === "high").length;
                 return (
                   <li key={e.id} className="group relative rounded-xl border border-border bg-card p-4 hover:border-brand/40">
-                    <button onClick={() => router.push(`/report/${e.id}`)} className="block w-full text-left">
+                    <button onClick={() => router.push(`/report/${e.id}?from=vault`)} className="block w-full text-left">
                       <FileText className="size-5 text-brand" aria-hidden />
                       <p className="mt-3 line-clamp-2 font-medium">{e.analysis.title}</p>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{e.analysis.bottomLine}</p>

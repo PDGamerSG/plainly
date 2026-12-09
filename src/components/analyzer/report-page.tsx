@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { FileQuestion } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import type { Evidence } from "@/lib/analysis";
@@ -17,10 +17,16 @@ const noop = () => () => {};
 
 export function ReportPage() {
   const { id } = useParams<{ id: string }>();
+  // Opened from the vault: the tab may also hold its own copy of the report under the same id.
+  const viaVault = useSearchParams().get("from") === "vault";
   const router = useRouter();
   const lang = useUiLang();
   const raw = useSyncExternalStore(noop, () => readReportRaw(id), () => undefined);
-  const session = useMemo(() => (raw ? (JSON.parse(raw) as AnalysisSession & { fromVault?: boolean }) : null), [raw]);
+  const session = useMemo(() => {
+    if (!raw) return null;
+    const s = JSON.parse(raw) as AnalysisSession & { fromVault?: boolean };
+    return viaVault ? { ...s, fromVault: true } : s;
+  }, [raw, viaVault]);
   const [active, setActive] = useState<Evidence | null>(null);
 
   if (raw === undefined) return <div className="flex-1" />;
