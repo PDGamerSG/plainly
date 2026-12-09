@@ -178,7 +178,8 @@ Radiologist reading fee         $340.00     $0.00       $0.00       $340.00
 Total                           $3,190.00   $0.00       $0.00       $3,190.00
 
 Claim status: DENIED
-Reason code N54: Prior authorization was not obtained for this service.
+Reason code CO-197: Precertification/authorization absent.
+Radiologist reading fee adjustment: CO-45.
 
 Your plan year deductible: $1,500.00. Amount applied to date: $1,500.00.
 Out-of-pocket maximum: $6,000.00. Amount met to date: $2,120.00.

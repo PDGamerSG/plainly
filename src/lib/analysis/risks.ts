@@ -225,6 +225,15 @@ export const CLAUSE_RULES: ClauseRule[] = [
     only: ["employment"],
   },
   {
+    id: "contractual_writeoff",
+    title: "Some charges may not be yours to pay",
+    severity: "high",
+    pattern: /\bCO[- ]?(?:4|5|11|16|18|29|45|97|197)\b/,
+    explanation: "A CO (contractual obligation) code means the provider is expected to absorb that amount, often because of a coding error, a late filing, a missing authorization or a price above the agreed rate. An in-network provider normally cannot bill you for it.",
+    suggestion: "Compare your bill with this statement. If the provider bills you for a CO amount, ask them to remove it or resubmit the claim.",
+    only: ["insurance", "medical_bill"],
+  },
+  {
     id: "response_required",
     title: "A response is required",
     severity: "high",
