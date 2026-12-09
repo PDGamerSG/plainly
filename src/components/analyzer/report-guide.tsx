@@ -75,7 +75,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
   // Definitions are written in English; with a Hindi interface and Sarvam connected they are translated in one call.
   const source = useMemo(
     () => [
-      ...codes.flatMap((c) => [c.info.meaning, c.group ? GROUPS[c.group].meaning : "", c.info.tip]),
+      ...codes.flatMap((c) => [c.info.meaning, c.group ? GROUPS[c.group].meaning : "", c.info.tip, c.group ? GROUPS[c.group].label : ""]),
       ...terms.flatMap((t) => [t.definition, t.tip ?? ""]),
     ],
     [codes, terms],
@@ -105,13 +105,13 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-mono font-medium">{c.raw}</span>
-                  {c.group && <span className="text-xs text-muted-foreground">{GROUPS[c.group].label}</span>}
+                  {c.group && <span className="text-xs text-muted-foreground">{tr(ci * 4 + 3)}</span>}
                 </div>
-                <p className="mt-1 text-pretty">{tr(ci * 3)}</p>
-                {c.group && <p className="mt-1 text-muted-foreground text-pretty">{tr(ci * 3 + 1)}</p>}
+                <p className="mt-1 text-pretty">{tr(ci * 4)}</p>
+                {c.group && <p className="mt-1 text-muted-foreground text-pretty">{tr(ci * 4 + 1)}</p>}
                 <p className="mt-1 text-pretty">
                   <span className="font-medium">{L.whatToDo} </span>
-                  {tr(ci * 3 + 2)}
+                  {tr(ci * 4 + 2)}
                 </p>
                 <button
                   type="button"
@@ -144,10 +144,10 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
               {t.occurrences > 1 && <span className="font-mono text-[10px] text-muted-foreground">×{t.occurrences}</span>}
             </dt>
             <dd className="mt-1 flex flex-1 flex-col text-sm text-pretty">
-              <span>{tr(codes.length * 3 + ti * 2)}</span>
+              <span>{tr(codes.length * 4 + ti * 2)}</span>
               {t.tip && (
                 <span className="mt-1.5 text-muted-foreground">
-                  {L.tip} {tr(codes.length * 3 + ti * 2 + 1)}
+                  {L.tip} {tr(codes.length * 4 + ti * 2 + 1)}
                 </span>
               )}
               <button
