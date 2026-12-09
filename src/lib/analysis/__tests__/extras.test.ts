@@ -182,3 +182,10 @@ describe("loan app harassment", () => {
     expect(a.actions.some((x) => /sachet/i.test(x.text))).toBe(true);
   });
 });
+
+describe("issuer guess skips links", () => {
+  it("does not use a bare URL line as the sender", () => {
+    const a = analyzeWithRules("https://ezpass-tollpay.top/us\nYou have an outstanding toll balance of $6.99. Pay within 24 hours.", { now: NOW });
+    expect(a.title).not.toMatch(/https?:/);
+  });
+});

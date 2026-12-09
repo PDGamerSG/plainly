@@ -15,6 +15,7 @@ import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { BackupControls } from "./backup-controls";
 import { useUiLang } from "@/lib/i18n";
+import { formatMoney } from "@/lib/analysis";
 
 const VV = {
   en: {
@@ -25,6 +26,7 @@ const VV = {
     coming: "Coming up", noUpcoming: "No upcoming dates.", day: "day", days: "days", docs: "Documents",
     scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", remove: "Remove",
     examples: "Load example documents", loaded: "Four example documents added. Remove them any time.", example: "example",
+    owed: "Total asked for", soon: "Deadlines in 30 days", flags: "Important flags", scams: "Scams caught",
   },
   hi: {
     back: "मेरे दस्तावेज़ों पर लौटें", noDates: "आगे की कोई तारीख नहीं है।", exported: "सभी आने वाली तारीखों वाली कैलेंडर फ़ाइल डाउनलोड हो गई।",
@@ -34,6 +36,7 @@ const VV = {
     coming: "आने वाली तारीखें", noUpcoming: "आगे कोई तारीख नहीं।", day: "दिन", days: "दिन", docs: "दस्तावेज़",
     scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", remove: "हटाएँ",
     examples: "उदाहरण दस्तावेज़ जोड़ें", loaded: "चार उदाहरण दस्तावेज़ जोड़े गए। जब चाहें हटा दें।", example: "उदाहरण",
+    owed: "कुल माँगी गई रकम", soon: "30 दिन में आख़िरी तारीखें", flags: "ज़रूरी चेतावनियाँ", scams: "पकड़े गए धोखे",
   },
 };
 
@@ -105,6 +108,8 @@ export function VaultView() {
           </Link>
         </div>
       </div>
+
+      {entries.length > 0 && <VaultStats entries={entries} today={today} labels={L} />}
 
       {entries.length === 0 ? (
         <div className="mt-12 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-16 text-center">
@@ -204,5 +209,35 @@ export function VaultView() {
         </div>
       )}
     </div>
+  );
+}
+
+function VaultStats({ entries, today, labels }: { entries: VaultEntry[]; today: string; labels: { owed: string; soon: string; flags: string; scams: string } }) {
+  // Amount due per document, summed per currency.
+  const owed = new Map<string, number>();
+  for (const e of entries) {
+    const due = e.analysis.money.filter((m) => m.kind === "due" && m.currency !== "%");
+    if (!due.length) continue;
+    const top = due.reduce((a, b) => (b.amount > a.amount ? b : a));
+    owed.set(top.currency, (owed.get(top.currency) ?? 0) + top.amount);
+  }
+  const soon = entries.flatMap((e) => e.analysis.deadlines).filter((d) => d.date >= today && daysBetween(today, d.date) <= 30).length;
+  const flags = entries.reduce((n, e) => n + e.analysis.risks.filter((r) => r.severity === "high").length, 0);
+  const scams = entries.filter((e) => e.analysis.scam.verdict === "likely_scam").length;
+  const tiles = [
+    { label: labels.owed, value: owed.size ? [...owed].map(([c, v]) => formatMoney(v, c)).join(" + ") : "0", tone: "" },
+    { label: labels.soon, value: String(soon), tone: soon ? "text-risk-high" : "" },
+    { label: labels.flags, value: String(flags), tone: flags ? "text-risk-medium" : "" },
+    { label: labels.scams, value: String(scams), tone: scams ? "text-risk-high" : "" },
+  ];
+  return (
+    <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
+      {tiles.map((t) => (
+        <div key={t.label} className="bg-card px-4 py-4">
+          <dd className={cn("font-serif text-3xl tracking-tight tabular-nums", t.tone)}>{t.value}</dd>
+          <dt className="mt-1 text-sm text-muted-foreground">{t.label}</dt>
+        </div>
+      ))}
+    </dl>
   );
 }

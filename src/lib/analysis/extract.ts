@@ -339,6 +339,7 @@ export function guessIssuer(text: string): string | undefined {
     }
     // Masked placeholders ("[PHONE]", "[email]@x.com") and timestamps are not issuers.
     if (/^[\s\[\]A-Za-z@.]*\[[A-Za-z ]+\][\s\[\]A-Za-z@.]*$/.test(l) || /^(today|yesterday)\b/i.test(l)) continue;
+    if (/^(?:https?:\/\/|www\.)\S+$/i.test(l)) continue;
     const endsLikeSentence = /[!?]$/.test(l) || (/\.$/.test(l) && !/\b(?:inc|ltd|llc|co|corp|plc|pvt)\.$/i.test(l));
     if (l.length >= 4 && l.length <= 60 && /[A-Za-z]/.test(l) && !/\d{3,}/.test(l) && !endsLikeSentence) return l;
   }
