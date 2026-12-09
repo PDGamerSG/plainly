@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { UI_LANG_KEY as KEY } from "@/lib/boot-scripts";
 
 /**
@@ -276,8 +276,8 @@ export function useUiLang(): UiLang {
 /** Translator for the current interface language. */
 export function useT() {
   const lang = useUiLang();
-  const dict = DICTS[lang];
-  return (key: MsgKey) => dict[key] ?? en[key];
+  // Stable per language, so components can list it as a hook dependency.
+  return useCallback((key: MsgKey) => DICTS[lang][key] ?? en[key], [lang]);
 }
 
 /** Hindi names for reply letter kinds (ids from lib/letters.ts). */

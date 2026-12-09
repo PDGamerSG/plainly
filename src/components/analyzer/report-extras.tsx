@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, Check, Copy, Download, Loader2, MessageCircleQuestion, PenLine, Quote, Send, Sparkles, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
-import { TabsContent } from "@/components/ui/tabs";
+import { ReportSection } from "./report-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -49,20 +49,32 @@ export function useStatus() {
   return status;
 }
 
-export function ReportExtras({ session }: { session: AnalysisSession }) {
+export function AskSection({ session }: { session: AnalysisSession }) {
   const status = useStatus();
+  const t = useT();
   return (
-    <>
-      <TabsContent value="ask" className="mt-5">
-        <AskPanel session={session} status={status} />
-      </TabsContent>
-      <TabsContent value="letter" className="mt-5">
-        <LetterPanel session={session} />
-      </TabsContent>
-      <TabsContent value="math" className="mt-5">
-        <MathPanel session={session} status={status} />
-      </TabsContent>
-    </>
+    <ReportSection id="ask" title={t("tab.ask")} icon={MessageCircleQuestion}>
+      <AskPanel session={session} status={status} />
+    </ReportSection>
+  );
+}
+
+export function LetterSection({ session }: { session: AnalysisSession }) {
+  const t = useT();
+  return (
+    <ReportSection id="letter" title={t("tab.letter")} icon={PenLine}>
+      <LetterPanel session={session} />
+    </ReportSection>
+  );
+}
+
+export function MathSection({ session }: { session: AnalysisSession }) {
+  const status = useStatus();
+  const t = useT();
+  return (
+    <ReportSection id="math" title={t("tab.math")} icon={Calculator}>
+      <MathPanel session={session} status={status} />
+    </ReportSection>
   );
 }
 

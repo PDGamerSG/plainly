@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArchiveX, CalendarPlus, FileText, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -9,12 +10,9 @@ import { cn } from "@/lib/utils";
 import { loadVault, mergeIntoVault, removeFromVault, type VaultEntry } from "@/lib/client/vault";
 import { analyzeWithRules, redact } from "@/lib/analysis";
 import { getSample } from "@/lib/samples";
-import { daysBetween, todayIso, type Evidence } from "@/lib/analysis";
+import { daysBetween, todayIso } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile } from "@/lib/ics";
-import { Report } from "@/components/analyzer/report";
-import { DocumentView } from "@/components/analyzer/document-view";
-import type { AnalysisSession } from "@/components/analyzer/workspace";
 import { BackupControls } from "./backup-controls";
 import { useUiLang } from "@/lib/i18n";
 
@@ -72,8 +70,7 @@ function snapshot(): VaultEntry[] {
 export function VaultView() {
   const entries = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
   const L = VV[useUiLang()];
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [active, setActive] = useState<Evidence | null>(null);
+  const router = useRouter();
   const today = todayIso();
 
   const timeline = useMemo(
@@ -84,33 +81,6 @@ export function VaultView() {
         .sort((x, y) => x.d.date.localeCompare(y.d.date)),
     [entries, today],
   );
-
-  const open = entries.find((e) => e.id === openId);
-  if (open) {
-    const session: AnalysisSession = {
-      analysis: open.analysis,
-      text: open.text,
-      redactions: [],
-      fileName: open.fileName,
-      options: { language: open.analysis.language, readingLevel: open.analysis.readingLevel, useAi: true },
-    };
-    return (
-      <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Report
-          session={session}
-          onReset={() => {
-            setOpenId(null);
-            setActive(null);
-          }}
-          resetLabel={L.back}
-          fromVault
-          onFocusEvidence={setActive}
-          activeEvidence={active}
-        />
-        <DocumentView session={session} active={active} onClear={() => setActive(null)} />
-      </div>
-    );
-  }
 
   const exportAll = () => {
     if (!timeline.length) return toast.info(L.noDates);
@@ -170,7 +140,7 @@ export function VaultView() {
                   return (
                     <li key={`${e.id}-${d.id}`}>
                       <button
-                        onClick={() => setOpenId(e.id)}
+                        onClick={() => router.push(`/report/${e.id}`)}
                         className="flex w-full items-center gap-4 rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40"
                       >
                         <div className={cn("w-14 shrink-0 text-center", days <= 14 ? "text-risk-high" : "text-foreground")}>
@@ -200,7 +170,7 @@ export function VaultView() {
                 const high = e.analysis.risks.filter((r) => r.severity === "high").length;
                 return (
                   <li key={e.id} className="group relative rounded-xl border border-border bg-card p-4 hover:border-primary/40">
-                    <button onClick={() => setOpenId(e.id)} className="block w-full text-left">
+                    <button onClick={() => router.push(`/report/${e.id}`)} className="block w-full text-left">
                       <FileText className="size-5 text-primary" aria-hidden />
                       <p className="mt-3 line-clamp-2 font-medium">{e.analysis.title}</p>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{e.analysis.bottomLine}</p>
