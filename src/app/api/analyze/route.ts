@@ -1,3 +1,4 @@
+import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { NextResponse } from "next/server";
 import { analyzeWithRules, redact } from "@/lib/analysis";
 import { AnalyzeRequestSchema } from "@/lib/analysis/request";
@@ -7,6 +8,7 @@ import { enhanceWithAi } from "@/lib/llm/enhance";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  if (!rateLimit(req, "analyze", 30, 10 * 60_000)) return tooMany();
   let body: unknown;
   try {
     body = await req.json();

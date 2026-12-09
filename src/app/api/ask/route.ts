@@ -1,3 +1,4 @@
+import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { redact } from "@/lib/analysis";
@@ -26,6 +27,7 @@ Support your answer with up to 3 short quotes copied exactly, character for char
 Keep answers short and plain. Do not give legal, medical or tax advice beyond explaining the document.`;
 
 export async function POST(req: Request) {
+  if (!rateLimit(req, "ask", 40, 10 * 60_000)) return tooMany();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const { question, history, language } = parsed.data;

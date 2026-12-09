@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { z } from "zod";
 import { INDIC_CODES, sarvamEnabled, speak } from "@/lib/sarvam";
 
@@ -9,6 +10,7 @@ const Body = z.object({
 
 export async function POST(req: Request) {
   if (!sarvamEnabled()) return NextResponse.json({ error: "Voice is not configured." }, { status: 503 });
+  if (!rateLimit(req, "sarvam-speak", 20, 10 * 60_000)) return tooMany();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   try {

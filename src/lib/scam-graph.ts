@@ -4,28 +4,46 @@
  * message can be checked against everything people have flagged before,
  * and indicators that show up together reveal the same campaign.
  * Server-only. Turned on by NEO4J_URI and NEO4J_PASSWORD.
+ *
+ * Nothing a client sends is stored as-is:
+ * - the verdict, score, signals and domains are recomputed here from the
+ *   masked text, so a report cannot mark a message the engine calls safe;
+ * - display strings are derived from the key or checked against a strict
+ *   format, so a node cannot show text that differs from what it is;
+ * - phone fingerprints are re-hashed with a server-side secret, so the
+ *   stored keys cannot be matched against a list of numbers offline.
  */
 
+import { createHmac } from "node:crypto";
 import neo4j, { type Driver } from "neo4j-driver";
 import { z } from "zod";
+import { analyzeWithRules } from "@/lib/analysis";
+import { extractDomainIndicators, type IndicatorKind } from "@/lib/indicators";
+import { MAX_CHARS } from "@/lib/analysis/request";
 
-export const IndicatorSchema = z.object({
-  kind: z.enum(["domain", "email_domain", "phone"]),
-  key: z.string().regex(/^(domain|email|phone):[a-z0-9.-]{3,120}$/),
-  display: z.string().max(120),
+const CLIENT_PHONE_KEY = /^phone:[0-9a-f]{32}$/;
+const DOMAIN_KEY = /^(domain|email):([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/[A-Za-z0-9_-]{1,40})?$/;
+const PHONE_DISPLAY = /^••••\d{4}$/;
+
+export const LookupSchema = z.object({
+  keys: z
+    .array(z.string().max(140).refine((k) => DOMAIN_KEY.test(k) || CLIENT_PHONE_KEY.test(k), "Invalid key"))
+    .min(1)
+    .max(12),
 });
 
 export const ReportSchema = z.object({
-  indicators: z.array(IndicatorSchema).min(1).max(12),
-  signals: z.array(z.string().regex(/^[a-z_]{2,40}$/)).max(20),
-  verdict: z.enum(["likely_safe", "be_careful", "likely_scam"]),
-  score: z.number().min(0).max(100),
-  docType: z.string().max(40),
+  /** The masked text the report is about. Verdict and domains come from it. */
+  text: z.string().min(20).max(MAX_CHARS),
+  /** Phone fingerprints computed in the browser (the server never sees numbers). */
+  phones: z
+    .array(z.object({ key: z.string().regex(CLIENT_PHONE_KEY), display: z.string().regex(PHONE_DISPLAY) }))
+    .max(6)
+    .default([]),
 });
 
-export const LookupSchema = z.object({ keys: z.array(IndicatorSchema.shape.key).min(1).max(12) });
-
 export interface GraphMatch {
+  /** The key the client asked about. */
   key: string;
   kind: string;
   display: string;
@@ -34,8 +52,26 @@ export interface GraphMatch {
   related: { kind: string; display: string }[];
 }
 
+interface StoredIndicator {
+  key: string;
+  kind: IndicatorKind;
+  display: string;
+}
+
 const DB = () => process.env.NEO4J_DATABASE || "neo4j";
 export const graphEnabled = () => Boolean(process.env.NEO4J_URI && process.env.NEO4J_PASSWORD);
+
+function pepper(): string {
+  // A dedicated secret is best; otherwise derive one from the database password,
+  // which is already secret and server-only.
+  return process.env.SCAM_GRAPH_SECRET || createHmac("sha256", process.env.NEO4J_PASSWORD ?? "").update("plainly-scam-graph").digest("hex");
+}
+
+/** Client phone key -> stored phone key. Domain keys pass through. */
+export function storedKey(clientKey: string): string {
+  if (!clientKey.startsWith("phone:")) return clientKey;
+  return `phone:${createHmac("sha256", pepper()).update(clientKey).digest("hex").slice(0, 40)}`;
+}
 
 let driver: Driver | null = null;
 let schemaReady: Promise<void> | null = null;
@@ -63,7 +99,22 @@ function ensureSchema(): Promise<void> {
   return schemaReady;
 }
 
-export async function recordReport(input: z.infer<typeof ReportSchema>): Promise<string> {
+export type ReportOutcome = { ok: true; id: string } | { ok: false; reason: string };
+
+/** Verify a report against the text and store it. */
+export async function recordReport(input: z.infer<typeof ReportSchema>): Promise<ReportOutcome> {
+  const analysis = analyzeWithRules(input.text);
+  if (analysis.scam.verdict === "likely_safe") return { ok: false, reason: "This message does not look suspicious, so it was not reported." };
+
+  const masked = (input.text.match(/\[PHONE\]/g) ?? []).length;
+  if (input.phones.length > masked) return { ok: false, reason: "The report does not match the message." };
+
+  const indicators: StoredIndicator[] = [
+    ...extractDomainIndicators(input.text).map((i) => ({ key: i.key, kind: i.kind, display: i.display })),
+    ...input.phones.map((p) => ({ key: storedKey(p.key), kind: "phone" as const, display: p.display })),
+  ];
+  if (!indicators.length) return { ok: false, reason: "There is nothing in this message to report." };
+
   await ensureSchema();
   const { records } = await getDriver().executeQuery(
     `CREATE (r:Report {id: randomUUID(), at: datetime(), verdict: $verdict, score: $score, docType: $docType})
@@ -73,28 +124,45 @@ export async function recordReport(input: z.infer<typeof ReportSchema>): Promise
      UNWIND $indicators AS ind
      MERGE (i:Indicator {key: ind.key})
        ON CREATE SET i.kind = ind.kind, i.display = ind.display, i.firstSeen = datetime()
-     SET i.lastSeen = datetime()
+     SET i.lastSeen = datetime(), i.reports = coalesce(i.reports, 0) + 1
      MERGE (r)-[:MENTIONS]->(i)
      RETURN DISTINCT r.id AS id`,
-    { ...input, score: Math.round(input.score) },
+    {
+      verdict: analysis.scam.verdict,
+      score: Math.round(analysis.scam.score),
+      docType: analysis.docType,
+      signals: analysis.scam.signals.map((s) => s.id),
+      indicators,
+    },
     { database: DB() },
   );
-  return records[0]?.get("id") as string;
+  return { ok: true, id: records[0]?.get("id") as string };
 }
 
-export async function lookup(keys: string[]): Promise<GraphMatch[]> {
+export async function lookup(clientKeys: string[]): Promise<GraphMatch[]> {
   await ensureSchema();
+  const pairs = clientKeys.map((k) => ({ client: k, stored: storedKey(k) }));
+  const storedKeys = pairs.map((p) => p.stored);
+  // Counts and dates live on the indicator node, and related indicators come
+  // from a bounded sample of recent reports, so a popular indicator costs the
+  // same to look up as a rare one.
   const { records } = await getDriver().executeQuery(
-    `UNWIND $keys AS k
-     MATCH (i:Indicator {key: k})<-[:MENTIONS]-(r:Report)
-     WITH i, count(DISTINCT r) AS reports, max(r.at) AS last, collect(DISTINCT r) AS rs
-     OPTIONAL MATCH (r2:Report)-[:MENTIONS]->(other:Indicator)
-       WHERE r2 IN rs AND NOT other.key IN $keys
-     WITH i, reports, last, collect(DISTINCT {kind: other.kind, display: other.display}) AS related
-     RETURN i.key AS key, i.kind AS kind, i.display AS display, reports, toString(last) AS lastSeen,
-            [x IN related WHERE x.display IS NOT NULL][0..5] AS related
+    `UNWIND $pairs AS p
+     MATCH (i:Indicator {key: p.stored})
+     CALL {
+       WITH i
+       MATCH (i)<-[:MENTIONS]-(r:Report)
+       WITH r ORDER BY r.at DESC LIMIT 50
+       MATCH (r)-[:MENTIONS]->(o:Indicator)
+       WHERE NOT o.key IN $storedKeys
+       WITH DISTINCT o LIMIT 5
+       RETURN collect({kind: o.kind, display: o.display}) AS related
+     }
+     RETURN p.client AS key, i.kind AS kind, i.display AS display,
+            coalesce(i.reports, COUNT { (i)<-[:MENTIONS]-(:Report) }) AS reports,
+            toString(i.lastSeen) AS lastSeen, related
      ORDER BY reports DESC`,
-    { keys },
+    { pairs, storedKeys },
     { database: DB(), routing: neo4j.routing.READ },
   );
   return records.map((r) => ({
@@ -107,13 +175,11 @@ export async function lookup(keys: string[]): Promise<GraphMatch[]> {
   }));
 }
 
-export async function totals(): Promise<{ reports: number; indicators: number }> {
+export async function totals(): Promise<{ reports: number }> {
   await ensureSchema();
-  const { records } = await getDriver().executeQuery(
-    `MATCH (r:Report) WITH count(r) AS reports
-     MATCH (i:Indicator) RETURN reports, count(i) AS indicators`,
-    {},
-    { database: DB(), routing: neo4j.routing.READ },
-  );
-  return { reports: records[0]?.get("reports") ?? 0, indicators: records[0]?.get("indicators") ?? 0 };
+  const { records } = await getDriver().executeQuery("MATCH (r:Report) RETURN count(r) AS reports", {}, {
+    database: DB(),
+    routing: neo4j.routing.READ,
+  });
+  return { reports: records[0]?.get("reports") ?? 0 };
 }
