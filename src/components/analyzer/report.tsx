@@ -12,6 +12,7 @@ import {
   Info,
   Printer,
   Quote,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -35,6 +36,7 @@ import {
 import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile, googleCalendarUrl } from "@/lib/ics";
 import { saveToVault } from "@/lib/client/vault";
+import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
 import { ScamMeter } from "./scam-meter";
 import { ReportExtras, EXTRA_TABS } from "./report-extras";
@@ -110,6 +112,20 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
     setSpeaking(true);
   };
 
+  const share = async () => {
+    const text = reportToText(a);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: a.title, text });
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    await navigator.clipboard.writeText(text);
+    toast.success("Summary copied. Personal details stay masked.");
+  };
+
   const save = () => {
     saveToVault({ analysis: a, text: session.text, fileName: session.fileName });
     setSaved(true);
@@ -128,6 +144,9 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           </Button>
           <Button variant="outline" size="sm" onClick={exportCalendar}>
             <CalendarPlus aria-hidden /> Calendar
+          </Button>
+          <Button variant="outline" size="sm" onClick={share}>
+            <Share2 aria-hidden /> Share
           </Button>
           <Button variant="outline" size="sm" onClick={() => window.print()}>
             <Printer aria-hidden /> Print
