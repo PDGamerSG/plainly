@@ -143,7 +143,7 @@ function WordsPanel({ session, onFocusEvidence }: { session: AnalysisSession; on
         {terms.map((t, ti) => (
           <div key={t.term} className="flex flex-col rounded-lg border border-border bg-card p-3.5">
             <dt className="flex items-baseline justify-between gap-2">
-              <span className="font-serif text-lg leading-tight">{t.term}</span>
+              <span className="font-display text-lg leading-tight">{t.term}</span>
               {t.occurrences > 1 && <span className="font-mono text-[10px] text-muted-foreground">×{t.occurrences}</span>}
             </dt>
             <dd className="mt-1 flex flex-1 flex-col text-sm text-pretty">
@@ -212,13 +212,13 @@ function HelpPanel({ session }: { session: AnalysisSession }) {
       )}
       <ul className="space-y-2">
         {items.map((r, i) => (
-          <li key={r.url} className={cn("rounded-lg border border-border bg-card p-3.5", i === 0 && "border-primary/30")}>
+          <li key={r.url} className={cn("rounded-lg border border-border bg-card p-3.5", i === 0 && "border-brand/30")}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <a
                 href={r.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 font-medium text-primary underline-offset-2 hover:underline"
+                className="flex items-center gap-1.5 font-medium text-brand underline-offset-2 hover:underline"
               >
                 <LifeBuoy className="size-4" aria-hidden /> {r.name}
                 <ExternalLink className="size-3" aria-hidden />

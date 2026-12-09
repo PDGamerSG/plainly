@@ -6,22 +6,22 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { GUIDES } from "@/lib/guides";
 import { useUiLang } from "@/lib/i18n";
+import { PageHeading } from "@/components/app-shell/app-sidebar";
 
 const COPY = {
-  en: { title: "Guides", intro: "What to do, step by step, for the documents that cost people the most. General guidance, not legal advice.", us: "United States", in: "India", all: "Anywhere", jump: "Jump to" },
-  hi: { title: "मार्गदर्शिकाएँ", intro: "उन दस्तावेज़ों के लिए क्या करें, कदम-दर-कदम, जिनसे लोगों का सबसे ज़्यादा नुकसान होता है। सामान्य जानकारी, कानूनी सलाह नहीं।", us: "अमेरिका", in: "भारत", all: "कहीं भी", jump: "सीधे जाएँ" },
+  en: { kicker: "Step by step", title: "Guides", intro: "What to do, step by step, for the documents that cost people the most. General guidance, not legal advice.", us: "United States", in: "India", all: "Anywhere", jump: "Jump to" },
+  hi: { kicker: "कदम-दर-कदम", title: "मार्गदर्शिकाएँ", intro: "उन दस्तावेज़ों के लिए क्या करें, कदम-दर-कदम, जिनसे लोगों का सबसे ज़्यादा नुकसान होता है। सामान्य जानकारी, कानूनी सलाह नहीं।", us: "अमेरिका", in: "भारत", all: "कहीं भी", jump: "सीधे जाएँ" },
 };
 
 export function GuidesView() {
   const lang = useUiLang();
   const c = COPY[lang];
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
-      <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{c.title}</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground text-pretty">{c.intro}</p>
-      <nav className="mt-6 flex flex-wrap gap-2 text-sm" aria-label={c.jump}>
+    <div className="max-w-5xl">
+      <PageHeading kicker={c.kicker} icon={BookOpen} title={c.title} subtitle={c.intro} />
+      <nav className="flex flex-wrap gap-2 text-sm" aria-label={c.jump}>
         {GUIDES.map((g) => (
-          <a key={g.id} href={`#${g.id}`} className="rounded-full border border-border bg-card px-3 py-1 hover:border-primary/50">
+          <a key={g.id} href={`#${g.id}`} className="rounded-full border border-border bg-card px-3 py-1 hover:border-brand/50">
             {g.title[lang]}
           </a>
         ))}
@@ -30,8 +30,8 @@ export function GuidesView() {
         {GUIDES.map((g) => (
           <article key={g.id} id={g.id} className="scroll-mt-20 rounded-2xl border border-border bg-card p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="flex items-center gap-2 font-serif text-2xl tracking-tight">
-                <BookOpen className="size-5 text-primary" aria-hidden /> {g.title[lang]}
+              <h2 className="flex items-center gap-2 font-display text-2xl tracking-tight">
+                <BookOpen className="size-5 text-brand" aria-hidden /> {g.title[lang]}
               </h2>
               <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">{c[g.region]}</span>
             </div>

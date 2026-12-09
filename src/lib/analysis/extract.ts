@@ -267,6 +267,24 @@ export function labelForMoney(seg: Segment, raw: string): string {
   return label || "Amount";
 }
 
+/**
+ * For a table row, the header is the nearest line above the block of rows
+ * that holds no amount. When its last column reads "You may owe" (or another
+ * amount-due phrase), the row's last amount is what is owed.
+ */
+export function lastColumnIsDue(text: string, rowStart: number): boolean {
+  const before = text.slice(0, rowStart).split("\n");
+  before.pop(); // the row itself (its start is the beginning of a line)
+  for (let i = before.length - 1; i >= 0 && i >= before.length - 30; i--) {
+    const line = before[i];
+    if (!line.trim()) return false;
+    if (/\d[\d,]*\.\d{2}/.test(line)) continue;
+    const cols = line.trim().split(/\s{2,}|\t/);
+    return cols.length >= 3 && DUE_RE.test(cols[cols.length - 1]);
+  }
+  return false;
+}
+
 export function moneyKind(seg: Segment, f: FoundMoney): MoneyItem["kind"] {
   const t = seg.text;
   if (f.negative) return "credit";

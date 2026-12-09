@@ -22,7 +22,7 @@ export function RecentReports() {
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {items.map((r) => (
           <li key={r.id}>
-            <Link href={`/report/${r.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-sm hover:border-primary/50">
+            <Link href={`/report/${r.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-sm hover:border-brand/50">
               <span className="min-w-0 truncate">{r.title}</span>
               {r.verdict === "likely_scam" ? (
                 <ShieldAlert className="size-4 shrink-0 text-risk-high" aria-label="Likely scam" />

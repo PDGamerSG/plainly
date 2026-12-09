@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, ScanText, FileText, Files } from "lucide-react";
+import { ArrowUpRight, Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, ScanText, FileText, Files, ScanSearch } from "lucide-react";
+import { PageHeading } from "@/components/app-shell/app-sidebar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -89,14 +90,11 @@ export function InputPanel({ onSubmit }: Props) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="space-y-2 text-center">
-        <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{t("in.title")}</h1>
-        <p className="text-muted-foreground">
-          {t("in.sub")}
-        </p>
-      </div>
+    <div>
+      <PageHeading kicker={uiLang === "hi" ? "दस्तावेज़ समझें" : "Analyze a document"} icon={ScanSearch} title={t("in.title")} subtitle={t("in.sub")} />
 
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0">
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -109,13 +107,13 @@ export function InputPanel({ onSubmit }: Props) {
           addFiles(e.dataTransfer.files);
         }}
         className={cn(
-          "mt-8 rounded-2xl border-2 border-dashed border-input bg-card p-6 transition-colors sm:p-8",
-          dragging && "border-primary bg-accent/40",
+          "rounded-2xl border border-dashed border-input bg-card p-6 transition-colors sm:p-8",
+          dragging && "border-brand bg-accent/40",
         )}
       >
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="grid size-12 place-items-center rounded-full bg-secondary">
-            <FileUp className="size-5 text-primary" aria-hidden />
+          <span className="grid size-12 place-items-center rounded-xl border border-border bg-background">
+            <FileUp className="size-5 text-brand" aria-hidden />
           </span>
           <div>
             <p className="font-medium">{t("in.drop")}</p>
@@ -215,7 +213,7 @@ export function InputPanel({ onSubmit }: Props) {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 rounded-xl border border-border bg-card/60 p-4 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div className="mt-4 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-end">
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t("in.explainIt")}</legend>
           <div className="inline-flex rounded-lg border border-border bg-background p-0.5" role="radiogroup">
@@ -229,7 +227,7 @@ export function InputPanel({ onSubmit }: Props) {
                 onClick={() => setOptions((o) => ({ ...o, readingLevel: l.id }))}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm transition-colors",
-                  options.readingLevel === l.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                  options.readingLevel === l.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t(l.label)}
@@ -259,31 +257,43 @@ export function InputPanel({ onSubmit }: Props) {
               onChange={(e) => setOptions((o) => ({ ...o, useAi: e.target.checked }))}
               className="size-4 accent-[var(--primary)]"
             />
-            <Sparkles className="size-3.5 text-primary" aria-hidden /> {t("in.ai")}
+            <Sparkles className="size-3.5 text-brand" aria-hidden /> {t("in.ai")}
           </label>
         </div>
       </div>
 
       <RecentReports />
-
-      <div className="mt-10">
-        <p className="text-sm font-medium">{t("in.samples")}</p>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SAMPLES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => onSubmit({ text: s.text, options, fileName: `${s.title} (sample)` })}
-              className="group rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/50 hover:bg-accent/30"
-            >
-              <p className="font-medium">{uiLang === "hi" ? (SAMPLE_HI[s.id]?.title ?? s.title) : s.title}</p>
-              <p className="text-sm text-muted-foreground">{uiLang === "hi" ? (SAMPLE_HI[s.id]?.blurb ?? s.blurb) : s.blurb}</p>
-            </button>
-          ))}
-        </div>
       </div>
 
-      <p className="mt-10 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+      <aside className="overflow-hidden rounded-2xl border border-border bg-card" aria-labelledby="samples-h">
+        <div className="px-5 pt-5">
+          <h2 id="samples-h" className="text-[15px] font-semibold tracking-tight">{t("in.samples")}</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {uiLang === "hi" ? "काल्पनिक दस्तावेज़, ताकि आप बिना अपना कुछ डाले देख सकें।" : "Fictional documents, so you can see a full report without sharing anything."}
+          </p>
+        </div>
+        <ul className="mt-3 border-t border-border">
+          {SAMPLES.map((s) => (
+            <li key={s.id} className="border-b border-border/70 last:border-b-0">
+              <button
+                type="button"
+                onClick={() => onSubmit({ text: s.text, options, fileName: `${s.title} (sample)` })}
+                className="group flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-accent"
+              >
+                <FileText className="size-4 shrink-0 text-muted-foreground group-hover:text-brand" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{uiLang === "hi" ? (SAMPLE_HI[s.id]?.title ?? s.title) : s.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{uiLang === "hi" ? (SAMPLE_HI[s.id]?.blurb ?? s.blurb) : s.blurb}</span>
+                </span>
+                <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      </div>
+
+      <p className="mt-8 flex items-center gap-2 text-xs text-muted-foreground">
         <Lock className="size-3.5" aria-hidden /> Names, account numbers, cards, phone numbers and emails are masked before analysis.
       </p>
     </div>
@@ -358,7 +368,7 @@ function PageTray({
               <img src={urls[i]!} alt={`${noun} ${i + 1}`} className="h-24 w-[4.5rem] rounded-md border border-border object-cover" />
             ) : (
               <span className="flex h-24 w-[4.5rem] flex-col items-center justify-center gap-1 rounded-md border border-border bg-background px-1 text-center">
-                <FileText className="size-5 text-primary" aria-hidden />
+                <FileText className="size-5 text-brand" aria-hidden />
                 <span className="line-clamp-2 text-[10px] break-all text-muted-foreground">{f.name}</span>
               </span>
             )}
@@ -378,7 +388,7 @@ function PageTray({
             <button
               type="button"
               onClick={onAdd}
-              className="grid h-24 w-[4.5rem] place-items-center rounded-md border border-dashed border-input text-muted-foreground hover:border-primary/60 hover:text-foreground"
+              className="grid h-24 w-[4.5rem] place-items-center rounded-md border border-dashed border-input text-muted-foreground hover:border-brand/60 hover:text-foreground"
               aria-label={L.add}
             >
               <Plus className="size-5" />

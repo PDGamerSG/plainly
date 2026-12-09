@@ -99,7 +99,7 @@ export function DocumentView({
         <div className="flex gap-3 border-b border-border px-4 py-2 text-[11px] text-muted-foreground">
           <Legend className="bg-risk-high/20" label={t("doc.risk")} />
           <Legend className="bg-highlight/70" label={t("doc.date")} />
-          <Legend className="bg-primary/15" label={t("doc.due")} />
+          <Legend className="bg-brand/15" label={t("doc.due")} />
           <Legend className="bg-risk-medium/25" label={t("doc.scam")} />
         </div>
         <div ref={scrollRef} className="paper relative flex-1 overflow-auto px-5 py-4">
@@ -113,7 +113,7 @@ export function DocumentView({
                     "rounded-sm px-0.5 text-foreground transition-shadow",
                     p.range.tone === "risk" && "bg-risk-high/20",
                     p.range.tone === "date" && "bg-highlight/70",
-                    p.range.tone === "money" && "bg-primary/15",
+                    p.range.tone === "money" && "bg-brand/15",
                     p.range.tone === "scam" && "bg-risk-medium/25",
                     isActive(p.range) && "ring-2 ring-foreground/70",
                   )}

@@ -24,8 +24,8 @@ export function ReportSection({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-32 rounded-2xl border border-border bg-card p-5 sm:p-6 print:break-inside-avoid print:border-0 print:p-0", className)}>
-      <h2 id={`${id}-title`} className="mb-4 flex items-center gap-2.5 font-serif text-2xl tracking-tight">
-        <span className={cn("grid size-8 place-items-center rounded-lg", tone === "alert" ? "bg-risk-high/10 text-risk-high" : "bg-primary/10 text-primary")}>
+      <h2 id={`${id}-title`} className="mb-4 flex items-center gap-2.5 font-display text-2xl tracking-tight">
+        <span className={cn("grid size-8 place-items-center rounded-lg", tone === "alert" ? "bg-risk-high/10 text-risk-high" : "bg-brand/10 text-brand")}>
           <Icon className="size-4" aria-hidden />
         </span>
         {title}
@@ -110,7 +110,7 @@ export function SectionNav({ items, className }: { items: NavItem[]; className?:
               aria-current={active === i.id ? "true" : undefined}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm whitespace-nowrap transition-colors",
-                active === i.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
+                active === i.id ? "border-brand bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {i.alert && <span className={cn("size-1.5 rounded-full", active === i.id ? "bg-primary-foreground" : "bg-risk-high")} aria-hidden />}

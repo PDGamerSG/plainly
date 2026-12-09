@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site/site-header";
 import { AppShell } from "@/components/app-shell/app-sidebar";
 import { CompareModes } from "@/components/compare/compare-modes";
 
@@ -11,12 +10,11 @@ export const metadata: Metadata = {
 export default function ComparePage() {
   return (
     <>
-      <SiteHeader />
-      <main className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col">
         <AppShell>
           <CompareModes />
         </AppShell>
-      </main>
+      </div>
     </>
   );
 }

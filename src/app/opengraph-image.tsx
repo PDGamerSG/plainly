@@ -6,9 +6,9 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const chips = [
-  { text: "Due Jan 14 · 36 days left", bg: "#1d4d3f", fg: "#f6f3ec" },
-  { text: "Duplicate charge: $2,310", bg: "#b4412f", fg: "#fff" },
-  { text: "Scam check: likely safe", bg: "#e8e2d4", fg: "#1f1c17" },
+  { text: "Due Jan 14 · 36 days left", bg: "#18181b", fg: "#ffffff" },
+  { text: "Duplicate charge: $2,310", bg: "#b91c1c", fg: "#fff" },
+  { text: "Scam check: likely safe", bg: "#f4f4f5", fg: "#18181b" },
 ];
 
 export default function OpengraphImage() {
@@ -18,12 +18,12 @@ export default function OpengraphImage() {
         style={{
           width: "100%",
           height: "100%",
-          background: "#f6f3ec",
+          background: "#ffffff",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          color: "#1f1c17",
+          color: "#18181b",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -33,9 +33,9 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05, letterSpacing: -1.5, display: "flex", flexWrap: "wrap" }}>
             <span>Understand any document&nbsp;</span>
-            <span style={{ background: "#f7dc6f", padding: "0 10px" }}>before you sign or pay.</span>
+            <span style={{ background: "#fcd779", padding: "0 10px" }}>before you sign or pay.</span>
           </div>
-          <div style={{ fontSize: 30, color: "#5c574d" }}>
+          <div style={{ fontSize: 30, color: "#52525b" }}>
             Bills, leases, contracts, notices and suspicious messages, in plain language.
           </div>
         </div>

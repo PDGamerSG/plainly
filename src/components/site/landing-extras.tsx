@@ -69,7 +69,7 @@ export function CoverageStats() {
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
         {values.map((v, i) => (
           <div key={i} className="bg-card px-4 py-5">
-            <dd className="font-serif text-4xl tracking-tight tabular-nums">{v}</dd>
+            <dd className="font-display text-4xl tracking-tight tabular-nums">{v}</dd>
             <dt className="mt-1 text-sm text-muted-foreground">{c.stats[i]}</dt>
           </div>
         ))}
@@ -99,7 +99,7 @@ export function SampleGallery() {
   );
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <h2 className="font-serif text-4xl tracking-tight">{c.galleryTitle}</h2>
+      <h2 className="font-display text-4xl tracking-tight">{c.galleryTitle}</h2>
       <p className="mt-3 max-w-2xl text-muted-foreground text-pretty">{c.gallerySub}</p>
       <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ s, a, due, next, high }) => {
@@ -109,7 +109,7 @@ export function SampleGallery() {
             <li key={s.id}>
               <Link
                 href={`/app?sample=${s.id}`}
-                className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50"
+                className="group flex h-full flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-brand/50"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium">{t.title}</p>
@@ -130,7 +130,7 @@ export function SampleGallery() {
                     </span>
                   )}
                   {due && !scam && (
-                    <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary">
+                    <span className="rounded bg-brand/10 px-1.5 py-0.5 text-brand">
                       {c.due} {formatMoney(due.amount, due.currency)}
                     </span>
                   )}
@@ -153,7 +153,7 @@ export function Faq() {
   const c = COPY[useUiLang()];
   return (
     <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-      <h2 className="font-serif text-4xl tracking-tight">{c.faqTitle}</h2>
+      <h2 className="font-display text-4xl tracking-tight">{c.faqTitle}</h2>
       <div className="mt-8 divide-y divide-border rounded-xl border border-border bg-card">
         {c.faq.map(([q, a]) => (
           <details key={q} className="group px-5 py-4">

@@ -5,7 +5,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
-      className={cn("inline-flex items-center gap-2 font-serif text-xl tracking-tight", className)}
+      className={cn("inline-flex items-center gap-2 font-display text-xl tracking-tight", className)}
       aria-label="Plainly home"
     >
       <svg viewBox="0 0 24 24" className="size-6" aria-hidden>

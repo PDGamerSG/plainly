@@ -130,14 +130,8 @@ export function CompareView() {
   if (result) return <CompareResult result={result} onBack={() => setResult(null)} />;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="space-y-2 text-center">
-        <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{L.title}</h1>
-        <p className="mx-auto max-w-xl text-muted-foreground text-pretty">
-          {L.intro}
-        </p>
-      </div>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+    <div className="mt-6">
+      <div className="grid gap-4 md:grid-cols-2">
         <SideInput label={L.older} side={before} onChange={setBefore} />
         <SideInput label={L.newer} side={after} onChange={setAfter} />
       </div>
@@ -209,7 +203,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
   const c = result.comparison;
   const numberRows = c.changed.filter((x) => x.numbers.length);
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:px-6">
+    <div className="max-w-4xl space-y-8">
       <div className="flex items-center justify-between gap-2">
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft aria-hidden /> {L.edit}
@@ -223,7 +217,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           {result.before} <ArrowRight className="size-3.5" aria-hidden /> {result.after}
         </p>
-        <h1 className="font-serif text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{L.headline ? L.headline(c) : compareHeadline(c)}</h1>
+        <h1 className="font-display text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{L.headline ? L.headline(c) : compareHeadline(c)}</h1>
         <dl className="flex flex-wrap gap-px overflow-hidden rounded-xl border border-border bg-border">
           <Stat label={L.changed} value={c.changed.length} />
           <Stat label={L.added} value={c.added.length} />
@@ -235,7 +229,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
 
       {numberRows.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">{L.numbers}</h2>
+          <h2 className="font-display text-2xl">{L.numbers}</h2>
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {numberRows.flatMap((x, i) =>
               x.numbers.map((n, k) => (
@@ -258,7 +252,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
 
       {(c.risksAdded.length > 0 || c.risksRemoved.length > 0) && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">{L.risky}</h2>
+          <h2 className="font-display text-2xl">{L.risky}</h2>
           <ul className="space-y-2">
             {c.risksAdded.map((r) => (
               <li key={r.id} className="rounded-lg border border-risk-high/30 bg-risk-high/[0.06] p-3.5">
@@ -281,7 +275,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
 
       {c.dates.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">{L.dates}</h2>
+          <h2 className="font-display text-2xl">{L.dates}</h2>
           <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
             {c.dates.map((d) => (
               <li key={d.label} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
@@ -299,7 +293,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
 
       {c.changed.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">{L.wording}</h2>
+          <h2 className="font-display text-2xl">{L.wording}</h2>
           <ul className="space-y-2">
             {c.changed.map((x, i) => (
               <li key={i} className="rounded-lg border border-border bg-card p-4 text-[15px] leading-relaxed">
@@ -312,11 +306,11 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
 
       {c.added.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">{L.addedTitle}</h2>
+          <h2 className="font-display text-2xl">{L.addedTitle}</h2>
           <ul className="space-y-2">
             {c.added.map((s) => (
-              <li key={s.start} className="flex gap-2.5 rounded-lg border border-primary/25 bg-primary/[0.04] p-3.5 text-sm">
-                <Plus className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {s.text}
+              <li key={s.start} className="flex gap-2.5 rounded-lg border border-brand/25 bg-brand/[0.04] p-3.5 text-sm">
+                <Plus className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {s.text}
               </li>
             ))}
           </ul>
@@ -325,7 +319,7 @@ function CompareResult({ result, onBack }: { result: Result; onBack: () => void 
 
       {c.removed.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">{L.removedTitle}</h2>
+          <h2 className="font-display text-2xl">{L.removedTitle}</h2>
           <ul className="space-y-2">
             {c.removed.map((s) => (
               <li key={s.start} className="flex gap-2.5 rounded-lg border border-border bg-muted/40 p-3.5 text-sm text-muted-foreground">
@@ -387,7 +381,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: "ba
   return (
     <div className="min-w-[7rem] flex-1 bg-card px-4 py-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-0.5 font-serif text-2xl", tone === "bad" && "text-risk-high")}>{value}</dd>
+      <dd className={cn("mt-0.5 font-display text-2xl", tone === "bad" && "text-risk-high")}>{value}</dd>
     </div>
   );
 }

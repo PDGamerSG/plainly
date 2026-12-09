@@ -17,7 +17,7 @@ export function ScamMeter({ score, verdict }: { score: number; verdict: ScamAsse
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className={cn("font-serif text-2xl", c.tone)}>{t(c.label)}</p>
+          <p className={cn("font-display text-2xl", c.tone)}>{t(c.label)}</p>
           <p className="mt-1 max-w-md text-sm text-muted-foreground text-pretty">{t(c.body)}</p>
         </div>
         <p className="font-mono text-3xl tabular-nums">

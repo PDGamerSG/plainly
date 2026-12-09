@@ -14,6 +14,7 @@ const OV = {
     inDays: (d: number) => (d === 0 ? "Today" : d === 1 ? "Tomorrow" : d > 0 ? `In ${d} days` : `${-d} days ago`),
     flags: "Important flags", of: (h: number, t: number) => `${h} of ${t}`, scam: "Scam risk",
     safe: "Looks normal", careful: "Be careful", likely: "Likely scam",
+    amounts: (n: number) => `${n} ${n === 1 ? "amount" : "amounts"} found · see the breakdown`, read: "Read these first",
     done: (d: number, t: number) => `${d} of ${t} done`, all: "All done. Keep this document somewhere safe.",
   },
   hi: {
@@ -21,6 +22,7 @@ const OV = {
     inDays: (d: number) => (d === 0 ? "आज" : d === 1 ? "कल" : d > 0 ? `${d} दिन में` : `${-d} दिन पहले`),
     flags: "ज़रूरी चेतावनियाँ", of: (h: number, t: number) => `${t} में से ${h}`, scam: "धोखाधड़ी का जोखिम",
     safe: "सामान्य", careful: "सावधान रहें", likely: "शायद धोखाधड़ी",
+    amounts: (n: number) => `${n} रकमें मिलीं · पूरा ब्योरा देखें`, read: "पहले इन्हें पढ़ें",
     done: (d: number, t: number) => `${t} में से ${d} पूरे`, all: "सब हो गया। इस दस्तावेज़ को सँभालकर रखें।",
   },
 };
@@ -37,7 +39,15 @@ export function AtAGlance({ a }: { a: Analysis }) {
   const scamTone = a.scam.verdict === "likely_scam" ? "text-risk-high" : a.scam.verdict === "be_careful" ? "text-risk-medium" : "text-safe";
 
   const tiles = [
-    { href: "#money", icon: Banknote, label: L.due, value: due ? formatMoney(due.amount, due.currency) : L.none, sub: null as string | null, tone: due ? "" : "text-muted-foreground" },
+    {
+      href: "#money",
+      icon: Banknote,
+      label: L.due,
+      value: due ? formatMoney(due.amount, due.currency) : L.none,
+      sub: due ? L.amounts(a.money.length) : null,
+      tone: due ? "" : "text-muted-foreground",
+      lead: due ? "primary" : null,
+    },
     {
       href: "#dates",
       icon: CalendarClock,
@@ -45,8 +55,9 @@ export function AtAGlance({ a }: { a: Analysis }) {
       value: next ? formatDate(next.date) : L.noDate,
       sub: days !== null ? L.inDays(days) : null,
       tone: days !== null && days <= 14 ? "text-risk-high" : next ? "" : "text-muted-foreground",
+      lead: null,
     },
-    { href: "#flags", icon: TriangleAlert, label: L.flags, value: L.of(high, a.risks.length), sub: null, tone: high ? "text-risk-high" : "text-safe" },
+    { href: "#flags", icon: TriangleAlert, label: L.flags, value: L.of(high, a.risks.length), sub: high ? L.read : null, tone: high ? "text-risk-high" : "text-safe", lead: null },
     {
       href: "#scam",
       icon: ShieldAlert,
@@ -54,21 +65,51 @@ export function AtAGlance({ a }: { a: Analysis }) {
       value: `${a.scam.score}/100`,
       sub: a.scam.verdict === "likely_scam" ? L.likely : a.scam.verdict === "be_careful" ? L.careful : L.safe,
       tone: scamTone,
+      lead: a.scam.verdict === "likely_scam" ? "risk" : null,
     },
   ];
+  // The lead cell is what matters most: a likely scam, else the amount asked for, else the next date.
+  const leadIndex = tiles.findIndex((t) => t.lead === "risk") >= 0 ? 3 : due ? 0 : 1;
+  const lead = tiles[leadIndex];
+  const rest = tiles.filter((_, i) => i !== leadIndex);
+  const risk = lead.lead === "risk";
 
   return (
-    <dl className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-      {tiles.map((t) => (
-        <a key={t.href} href={t.href} onClick={(e) => jumpTo(e, t.href.slice(1))} className="group rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/50">
-          <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <t.icon className="size-3.5" aria-hidden /> {t.label}
-          </dt>
-          <dd className={cn("mt-1 font-serif text-xl leading-tight tabular-nums", t.tone)}>{t.value}</dd>
-          {t.sub && <dd className={cn("text-xs", t.tone || "text-muted-foreground")}>{t.sub}</dd>}
-        </a>
-      ))}
+    <div className="@container">
+    <dl className="grid overflow-hidden rounded-2xl border border-border bg-card @2xl:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)]">
+      <a
+        href={lead.href}
+        onClick={(e) => jumpTo(e, lead.href.slice(1))}
+        className={cn(
+          "relative flex flex-col items-start overflow-hidden border-b p-5 @2xl:border-r @2xl:border-b-0",
+          risk ? "border-risk-high/25 bg-risk-high/[0.08]" : "border-brand/20 bg-brand/[0.07]",
+        )}
+      >
+        <dt className={cn("flex items-center gap-1.5 text-[13px] font-medium", risk ? "text-risk-high" : "text-brand")}>
+          <lead.icon className="size-4" aria-hidden /> {lead.label}
+        </dt>
+        <dd className={cn("figure relative z-10 mt-3 text-[clamp(1.75rem,2.6vw,2.4rem)] leading-none whitespace-nowrap", lead.tone)}>{lead.value}</dd>
+        {lead.sub && <dd className={cn("relative z-10 mt-3 text-xs", risk ? "text-risk-high" : "text-brand")}>{lead.sub}</dd>}
+        <lead.icon className={cn("pointer-events-none absolute -right-3 -bottom-5 size-28 -rotate-12", risk ? "text-risk-high/10" : "text-brand/10")} aria-hidden />
+      </a>
+      <div className="grid @md:grid-cols-3">
+        {rest.map((t) => (
+          <a
+            key={t.href}
+            href={t.href}
+            onClick={(e) => jumpTo(e, t.href.slice(1))}
+            className="flex flex-col border-b border-border px-5 py-4 transition-colors last:border-b-0 hover:bg-accent @md:border-r @md:border-b-0 @md:py-5 @md:last:border-r-0"
+          >
+            <dt className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <t.icon className="size-3.5" aria-hidden /> {t.label}
+            </dt>
+            <dd className={cn("figure mt-2 text-[clamp(1.2rem,1.6vw,1.5rem)] leading-tight", t.tone)}>{t.value}</dd>
+            {t.sub && <dd className="mt-1.5 text-xs text-muted-foreground">{t.sub}</dd>}
+          </a>
+        ))}
+      </div>
     </dl>
+    </div>
   );
 }
 

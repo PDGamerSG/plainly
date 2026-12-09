@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site/site-header";
 import { AppShell } from "@/components/app-shell/app-sidebar";
-import { SiteFooter } from "@/components/site/site-footer";
 import { ScamsView } from "@/components/content/scams-view";
 
 export const metadata: Metadata = {
@@ -12,13 +10,11 @@ export const metadata: Metadata = {
 export default function ScamsPage() {
   return (
     <>
-      <SiteHeader />
-      <main className="flex-1">
+      <div className="flex flex-1 flex-col">
         <AppShell>
           <ScamsView />
         </AppShell>
-      </main>
-      <SiteFooter />
+      </div>
     </>
   );
 }

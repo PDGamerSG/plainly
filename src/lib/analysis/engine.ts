@@ -11,6 +11,7 @@ import {
   guessIssuer,
   labelForMoney,
   moneyKind,
+  lastColumnIsDue,
   segmentAt,
   segments,
   todayIso,
@@ -176,7 +177,7 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
       label,
       amount,
       currency: f.currency,
-      kind: moneyKind(seg, f),
+      kind: isTableRow && !f.negative && lastColumnIsDue(text, seg.start) ? "due" : moneyKind(seg, f),
       evidence: evidenceFor(seg),
     });
   }
