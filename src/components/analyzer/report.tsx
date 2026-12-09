@@ -43,6 +43,7 @@ import { ReportExtras, EXTRA_TABS } from "./report-extras";
 import { ReportGuide, GUIDE_TABS, useTermCount } from "./report-guide";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
+import { TrustedCheck } from "./trusted-check";
 
 interface Props {
   session: AnalysisSession;
@@ -147,6 +148,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           <Button variant="outline" size="sm" onClick={exportCalendar}>
             <CalendarPlus aria-hidden /> Calendar
           </Button>
+          <TrustedCheck analysis={a} />
           <Button variant="outline" size="sm" onClick={share}>
             <Share2 aria-hidden /> Share
           </Button>
