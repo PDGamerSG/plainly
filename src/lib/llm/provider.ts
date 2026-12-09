@@ -10,11 +10,13 @@ import type { z } from "zod";
  * - "openai-compatible": any endpoint that speaks the Chat Completions API
  *   (Groq, Cerebras, Gemini's OpenAI endpoint, OpenRouter, Llama API, Ollama).
  *   Several of these have free tiers.
+ * - "sarvam": Sarvam AI's own chat model (sarvam-105b), strong in Indian
+ *   languages. Uses the same SARVAM_API_KEY as translation and voice.
  *
  * Returns null when nothing is configured; callers then use the rules engine.
  */
 export interface LlmProvider {
-  name: "anthropic" | "openai-compatible";
+  name: "anthropic" | "openai-compatible" | "sarvam";
   model: string;
   json<T>(args: { system: string; user: string; schema: z.ZodType<T>; maxTokens?: number }): Promise<T>;
 }
@@ -24,8 +26,10 @@ export function getProvider(): LlmProvider | null {
   if (pref === "none" || pref === "rules") return null;
   const hasAnthropic = Boolean(process.env.ANTHROPIC_API_KEY);
   const hasCompat = Boolean(process.env.OPENAI_COMPAT_BASE_URL && process.env.OPENAI_COMPAT_MODEL);
+  const hasSarvam = Boolean(process.env.SARVAM_API_KEY);
   if ((pref === "anthropic" || pref === "auto") && hasAnthropic) return anthropicProvider();
   if ((pref === "openai-compatible" || pref === "auto") && hasCompat) return compatProvider();
+  if ((pref === "sarvam" || pref === "auto") && hasSarvam) return sarvamProvider();
   return null;
 }
 
@@ -65,21 +69,50 @@ function anthropicProvider(): LlmProvider {
 }
 
 function compatProvider(): LlmProvider {
-  const base = process.env.OPENAI_COMPAT_BASE_URL!.replace(/\/$/, "");
-  const model = process.env.OPENAI_COMPAT_MODEL!;
   const key = process.env.OPENAI_COMPAT_API_KEY;
-  return {
+  return chatJsonProvider({
     name: "openai-compatible",
-    model,
+    base: process.env.OPENAI_COMPAT_BASE_URL!,
+    model: process.env.OPENAI_COMPAT_MODEL!,
+    headers: key ? { authorization: `Bearer ${key}` } : {},
+  });
+}
+
+function sarvamProvider(): LlmProvider {
+  return chatJsonProvider({
+    name: "sarvam",
+    base: process.env.SARVAM_CHAT_BASE_URL || `${(process.env.SARVAM_BASE_URL || "https://api.sarvam.ai").replace(/\/$/, "")}/v1`,
+    model: process.env.SARVAM_CHAT_MODEL || "sarvam-105b",
+    headers: { "api-subscription-key": process.env.SARVAM_API_KEY ?? "" },
+    // Reasoning tokens count toward max_tokens, and plan ceilings start at 4096.
+    maxTokensCap: Number(process.env.SARVAM_MAX_TOKENS) || 4000,
+    extra: { reasoning_effort: "low" },
+  });
+}
+
+/** Shared Chat Completions client that asks for a JSON object and validates it. */
+function chatJsonProvider(cfg: {
+  name: LlmProvider["name"];
+  base: string;
+  model: string;
+  headers: Record<string, string>;
+  maxTokensCap?: number;
+  extra?: Record<string, unknown>;
+}): LlmProvider {
+  const base = cfg.base.replace(/\/$/, "");
+  return {
+    name: cfg.name,
+    model: cfg.model,
     async json<T>({ system, user, schema, maxTokens = 8000 }: { system: string; user: string; schema: z.ZodType<T>; maxTokens?: number }): Promise<T> {
       const res = await fetch(`${base}/chat/completions`, {
         method: "POST",
-        headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
+        headers: { "content-type": "application/json", ...cfg.headers },
         body: JSON.stringify({
-          model,
-          max_tokens: maxTokens,
+          model: cfg.model,
+          max_tokens: cfg.maxTokensCap ? Math.min(maxTokens, cfg.maxTokensCap) : maxTokens,
           temperature: 0.2,
           response_format: { type: "json_object" },
+          ...cfg.extra,
           messages: [
             { role: "system", content: `${system}\n\nReply with one JSON object only, matching the requested shape.` },
             { role: "user", content: user },
@@ -88,10 +121,17 @@ function compatProvider(): LlmProvider {
         signal: AbortSignal.timeout(90_000),
       });
       if (!res.ok) throw new Error(`Model provider returned ${res.status}.`);
-      const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-      const raw = data.choices?.[0]?.message?.content ?? "";
-      const jsonText = raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1);
-      return schema.parse(JSON.parse(jsonText));
+      const data = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
+      return schema.parse(extractJson(data.choices?.[0]?.message?.content ?? ""));
     },
   };
+}
+
+/** The first JSON object in a reply, ignoring code fences or a stray <think> block. */
+export function extractJson(raw: string): unknown {
+  const text = raw.replace(/<think>[\s\S]*?<\/think>/g, "");
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("The model did not return JSON.");
+  return JSON.parse(text.slice(start, end + 1));
 }
