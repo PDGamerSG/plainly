@@ -34,6 +34,8 @@ export function providerStatus() {
   return {
     ai: p ? { provider: p.name, model: p.model } : null,
     wolfram: Boolean(process.env.WOLFRAM_APP_ID),
+    sarvam: Boolean(process.env.SARVAM_API_KEY),
+    scamGraph: Boolean(process.env.NEO4J_URI && process.env.NEO4J_PASSWORD),
   };
 }
 

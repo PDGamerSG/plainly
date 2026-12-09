@@ -41,6 +41,7 @@ import type { AnalysisSession } from "./workspace";
 import { ScamMeter } from "./scam-meter";
 import { ReportExtras, EXTRA_TABS } from "./report-extras";
 import { ReportGuide, GUIDE_TABS, useTermCount } from "./report-guide";
+import { IndicBar } from "./indic-bar";
 
 interface Props {
   session: AnalysisSession;
@@ -184,6 +185,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           <p className="mt-1.5 font-serif text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
         <p className="text-[15px] leading-relaxed text-pretty">{a.summary}</p>
+        <IndicBar analysis={a} initial={session.options.language} />
         <dl className="flex flex-wrap gap-px overflow-hidden rounded-xl border border-border bg-border">
           {a.facts
             .filter((f) => f.label !== "Type")

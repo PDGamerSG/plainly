@@ -13,6 +13,7 @@ import { LETTER_KINDS, suggestedLetters, templateLetter, type LetterKind } from 
 import { retrieve } from "@/lib/ask";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
+import { VoiceButton } from "./voice-button";
 
 export const EXTRA_TABS: { value: string; label: string }[] = [
   { value: "ask", label: "Ask" },
@@ -20,18 +21,28 @@ export const EXTRA_TABS: { value: string; label: string }[] = [
   { value: "math", label: "Check the math" },
 ];
 
-interface Status {
+export interface Status {
   ai: { provider: string; model: string } | null;
   wolfram: boolean;
+  sarvam?: boolean;
+  scamGraph?: boolean;
 }
 
-function useStatus() {
+let statusPromise: Promise<Status> | null = null;
+const loadStatus = () =>
+  (statusPromise ??= fetch("/api/status")
+    .then((r) => r.json() as Promise<Status>)
+    .catch(() => ({ ai: null, wolfram: false, sarvam: false, scamGraph: false })));
+
+/** Which optional services the server has keys for. Fetched once per page. */
+export function useStatus() {
   const [status, setStatus] = useState<Status | null>(null);
   useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then(setStatus)
-      .catch(() => setStatus({ ai: null, wolfram: false }));
+    let live = true;
+    loadStatus().then((s) => live && setStatus(s));
+    return () => {
+      live = false;
+    };
   }, []);
   return status;
 }
@@ -166,6 +177,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
           Ask a question about this document
         </label>
         <Input id="ask-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ask anything about this document…" className="h-10 bg-card" />
+        {status?.sarvam && <VoiceButton onText={(t) => void ask(t)} disabled={busy} />}
         <Button type="submit" size="lg" className="h-10" disabled={busy || q.trim().length < 2} aria-label="Ask">
           <Send aria-hidden />
         </Button>
