@@ -56,3 +56,34 @@ describe("ics", () => {
     expect(ics).toContain("TRIGGER:-P5D");
   });
 });
+
+describe("more samples", () => {
+  it("insurance EOB: table rows keep the last column and the appeal window is dated", () => {
+    const { a } = load("insurance-eob");
+    expect(a.docType).toBe("insurance");
+    expect(a.money.filter((m) => m.amount === 0)).toHaveLength(0);
+    expect(a.money.find((m) => m.label.startsWith("MRI"))!.amount).toBe(2850);
+    expect(a.deadlines.find((d) => d.label.startsWith("Appeal"))!.date).toBe("2027-05-27");
+  });
+
+  it("job offer: flags repayment, IP on personal time and at-will", () => {
+    const { a } = load("job-offer");
+    expect(a.docType).toBe("employment");
+    expect(a.title).toContain("BRIGHTWAVE ANALYTICS INC.");
+    const rules = a.risks.map((r) => r.rule);
+    for (const r of ["repayment_clawback", "ip_personal_time", "at_will", "non_compete", "arbitration"]) expect(rules).toContain(r);
+  });
+
+  it("KYC text is a message and a likely scam", () => {
+    const { a } = load("kyc-sms");
+    expect(a.docType).toBe("message");
+    expect(a.scam.verdict).toBe("likely_scam");
+  });
+
+  it("gym contract: trial conversion, hard cancel, price change, no fake notice date", () => {
+    const { a } = load("gym-contract");
+    const rules = a.risks.map((r) => r.rule);
+    for (const r of ["auto_renewal", "hard_to_cancel", "unilateral_change", "early_termination"]) expect(rules).toContain(r);
+    expect(a.deadlines.map((d) => d.date)).toEqual(["2026-12-20"]);
+  });
+});

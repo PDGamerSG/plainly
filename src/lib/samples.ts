@@ -157,6 +157,98 @@ If you do not respond or pay, this proposed assessment will become final, and we
 
 Questions? Visit our website or call the number on our official site. Do not send cash.`,
   },
+  {
+    id: "insurance-eob",
+    title: "Insurance statement",
+    blurb: "Explanation of Benefits with a denied claim",
+    text: `NORTHSTAR HEALTH PLAN
+Explanation of Benefits
+THIS IS NOT A BILL
+
+Statement date: November 28, 2026
+Member: Priya Raman
+Member ID: NSH-77310492
+Claim number: 26-1104-5521
+Provider: Lakeview Imaging Center (out-of-network)
+Date of service: October 30, 2026
+
+Service                         Billed      Allowed     Plan paid   You may owe
+MRI, knee without contrast      $2,850.00   $0.00       $0.00       $2,850.00
+Radiologist reading fee         $340.00     $0.00       $0.00       $340.00
+Total                           $3,190.00   $0.00       $0.00       $3,190.00
+
+Claim status: DENIED
+Reason code N54: Prior authorization was not obtained for this service.
+
+Your plan year deductible: $1,500.00. Amount applied to date: $1,500.00.
+Out-of-pocket maximum: $6,000.00. Amount met to date: $2,120.00.
+
+YOUR RIGHT TO APPEAL
+If you disagree with this decision, you may file an internal appeal within 180 days of receiving this notice. You may also ask for an external review by an independent organization. To request an urgent appeal for ongoing care, call Member Services.
+
+The provider may bill you for the amount shown under "You may owe." Out-of-network providers may balance bill you for charges above the allowed amount.`,
+  },
+  {
+    id: "job-offer",
+    title: "Job offer letter",
+    blurb: "Offer with non-compete and repayment terms",
+    text: `BRIGHTWAVE ANALYTICS INC.
+Offer of Employment
+
+December 4, 2026
+
+Dear Alex Moreno,
+
+We are pleased to offer you the position of Data Analyst, starting on January 11, 2027. This offer expires on December 18, 2026; please sign and return it by that date to accept.
+
+Compensation. Your base salary will be $68,000 per year, paid every two weeks. You will be eligible for a discretionary annual bonus of up to 5% of base salary, paid at the company's sole discretion.
+
+Probation. The first 90 days are a probationary period. Your employment is at-will, which means either you or the company may end it at any time, with or without cause or notice.
+
+Training repayment. If you leave within 24 months of your start date, you agree to repay $6,500 in training costs, deducted from your final paycheck where permitted by law.
+
+Non-compete. For 18 months after your employment ends, you will not work for any competitor or start a competing business anywhere in North America.
+
+Intellectual property. All work, inventions and ideas you create during your employment, including on personal time, belong to the company.
+
+Disputes. Any dispute will be resolved by binding arbitration, and you waive the right to a jury trial or to participate in a class action.
+
+Benefits. You will be eligible for health insurance after a 60-day waiting period. Paid time off accrues at 10 days per year.
+
+Sincerely,
+Dana Whitfield
+Head of People`,
+  },
+  {
+    id: "kyc-sms",
+    title: "Bank KYC text (India)",
+    blurb: "\"Your account will be blocked today\"",
+    text: `Dear customer, your SBl account will be BLOCKED today due to pending KYC update. Update your PAN card immediately to avoid suspension. Click: http://sbi-kyc-update.in-verify.co/upd
+
+Do not ignore. Last warning. For help call our KYC officer on +91 98765 43210 and share the OTP received to complete verification. A processing fee of Rs. 10 will be charged via UPI to reactivate your account.`,
+  },
+  {
+    id: "gym-contract",
+    title: "Gym membership contract",
+    blurb: "Free trial that turns into a 24-month plan",
+    text: `IRONPEAK FITNESS
+Membership Agreement
+
+Member: Chris Dalton
+Agreement date: December 6, 2026
+
+FREE TRIAL. Your membership starts with a 14-day free trial. Unless you cancel before the trial ends on December 20, 2026, your membership will convert automatically to a 24-month Premium plan.
+
+DUES. Monthly dues are $59.99, charged to your card on file by automatic payment on the 1st of each month. An annual maintenance fee of $49.00 will be charged each March 1. A one-time enrollment fee of $99.00 is non-refundable.
+
+PRICE CHANGES. IronPeak may increase monthly dues at any time with 30 days' notice.
+
+CANCELLATION. To cancel after the trial, you must send a written cancellation request by certified mail to our corporate office at least 60 days before your next billing date. Cancellations by phone, email or in person are not accepted. Cancelling before the end of the 24-month term requires an early termination fee of $300.00.
+
+FREEZE. Memberships may be frozen for up to 3 months per year for a fee of $15.00 per month.
+
+LIABILITY. IronPeak is not responsible for injury, theft or loss on the premises, and you agree to hold harmless IronPeak and its staff from all claims.`,
+  },
 ];
 
 export const getSample = (id: string | null | undefined) => SAMPLES.find((s) => s.id === id);

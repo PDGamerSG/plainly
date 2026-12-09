@@ -253,11 +253,11 @@ export function formatMoney(amount: number, currency: string): string {
   }
 }
 
-const DUE_RE = /\b(amount due|balance due|total due|due now|pay this amount|please pay|you owe|minimum (?:payment|amount) due|total amount payable|amount payable|net payable|outstanding balance|new balance|patient responsibility|your responsibility|total balance)\b/i;
+const DUE_RE = /\b(you may owe|amount due|balance due|total due|due now|pay this amount|please pay|you owe|minimum (?:payment|amount) due|total amount payable|amount payable|net payable|outstanding balance|new balance|patient responsibility|your responsibility|total balance)\b/i;
 const FEE_RE = /\b(fee|penalt(?:y|ies)|late charge|surcharge|fine|interest charge)\b/i;
 const CREDIT_RE = /\b(adjustment|payment received|credit|discount|paid by|insurance paid|plan paid|write[- ]off|refund)\b/i;
 const LIMIT_RE = /\b(limit|up to|maximum|cap)\b/i;
-const CHARGE_RE = /\b(charge|visit|service|scan|panel|test|procedure|room|rent|subscription|plan|premium|usage|consultation|supply|supplies|x-ray|mri|ct|lab)\b/i;
+const CHARGE_RE = /\b(dues|charge|visit|service|scan|panel|test|procedure|room|rent|subscription|plan|premium|usage|consultation|supply|supplies|x-ray|mri|ct|lab)\b/i;
 
 export function labelForMoney(seg: Segment, raw: string): string {
   let label = (seg.text.split(raw)[0] ?? "").replace(/^\s*\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}\s+/, "");
@@ -306,7 +306,7 @@ const TYPE_KEYWORDS: Record<Exclude<DocType, "other">, RegExp[]> = {
   employment: [/\bemployee\b/i, /\bemployer\b/i, /\bsalary\b/i, /\bnon-compete\b/i, /\bprobation\b/i, /\bnotice period\b/i, /\boffer letter\b/i, /\bseverance\b/i],
   subscription_contract: [/\bsubscription\b/i, /\bmembership\b/i, /\bauto[- ]?renew/i, /\bterms of service\b/i, /\bcancel(?:lation)?\b/i, /\bbilling cycle\b/i, /\bagreement\b/i],
   legal_notice: [/\bcollections?\b/i, /\bdebt collector\b/i, /\bcourt\b/i, /\bsummons\b/i, /\bjudgment\b/i, /\bcease and desist\b/i, /\bdispute\b/i, /\bvalidation notice\b/i],
-  message: [/\bclick (?:here|the link|below)\b/i, /https?:\/\//i, /\bverify your\b/i, /\breply\b/i, /\bsubject:/i, /\bfrom:/i, /\btext\b/i, /\bunsubscribe\b/i],
+  message: [/\bclick\b/i, /\bOTP\b/, /\bKYC\b/, /\bdear customer\b/i, /https?:\/\//i, /\bverify your\b/i, /\breply\b/i, /\bsubject:/i, /\bfrom:/i, /\btext\b/i, /\bunsubscribe\b/i],
 };
 
 export function classify(text: string): DocType {
@@ -337,7 +337,8 @@ export function guessIssuer(text: string): string | undefined {
       if (from) return from[1].replace(/<.*?>/g, "").replace(/\[email\]@/, "").trim().slice(0, 60);
       continue;
     }
-    if (l.length >= 4 && l.length <= 60 && /[A-Za-z]/.test(l) && !/\d{3,}/.test(l) && !/[.!?]$/.test(l)) return l;
+    const endsLikeSentence = /[!?]$/.test(l) || (/\.$/.test(l) && !/\b(?:inc|ltd|llc|co|corp|plc|pvt)\.$/i.test(l));
+    if (l.length >= 4 && l.length <= 60 && /[A-Za-z]/.test(l) && !/\d{3,}/.test(l) && !endsLikeSentence) return l;
   }
   return undefined;
 }

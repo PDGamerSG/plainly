@@ -134,7 +134,9 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
       continue;
     }
     // Anchored to something other than the document date ("of account opening"): no fixed date.
-    const anchoredElsewhere = /^\s*(?:of|after|from|following)\s+(?!(?:the |this )?(?:date of )?(?:this )?(?:notice|letter|statement|bill|document)\b)/i.test(after);
+    const anchoredElsewhere =
+      /^\s*(?:before|prior to|ahead of)\b/i.test(after) ||
+      /^\s*(?:of|after|from|following)\s+(?!(?:the |this |your )?(?:(?:date of|receiv\w*|receipt of) )?(?:the |this )?(?:notice|letter|statement|bill|document)\b)/i.test(after);
     if (anchoredElsewhere) continue;
     const { label, severity } = deadlineLabel(seg.text);
     const date = addDays(base, r.days);
@@ -151,13 +153,26 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
 
   /* Money */
   const money: MoneyItem[] = [];
-  for (const f of findMoney(text).slice(0, 40)) {
+  const found = findMoney(text).slice(0, 40);
+  for (const f of found) {
     const seg = segmentAt(segs, f.index);
     if (!seg) continue;
+    // Table rows ("MRI  $2,850.00  $0.00  $0.00  $2,850.00") carry several columns;
+    // the last column is the one that matters (balance, "you may owe").
+    const rowAmounts = found.filter((g) => g.index >= seg.start && g.index < seg.end);
+    const isTableRow = rowAmounts.length >= 3;
+    if (isTableRow && f !== rowAmounts[rowAmounts.length - 1]) continue;
+    const label = isTableRow
+      ? labelForMoney(seg, rowAmounts[0].raw)
+      : labelForMoney(seg, f.raw);
+    const amount = f.negative ? -Math.abs(f.amount) : f.amount;
+    // Same sentence, same amount twice ("deductible $1,500. Applied to date $1,500"): keep one.
+    // Separate rows with equal amounts stay, because they may be duplicate charges.
+    if (money.some((m) => m.evidence.start === seg.start && m.amount === amount && m.currency === f.currency)) continue;
     money.push({
       id: `m-${money.length}`,
-      label: labelForMoney(seg, f.raw),
-      amount: f.negative ? -Math.abs(f.amount) : f.amount,
+      label,
+      amount,
       currency: f.currency,
       kind: moneyKind(seg, f),
       evidence: evidenceFor(seg),
