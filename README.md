@@ -92,6 +92,16 @@ Each feature appears only when its key is set.
 
 Other scripts: `npm test` (unit tests), `npm run lint`, `npm run build`.
 
+## Deploy
+
+Plainly runs on [Render](https://render.com) from this GitHub repo. `render.yaml` is a Render Blueprint: one Node web service on the Starter plan that builds `main` on every push (`npm ci && npm run build`, then `npm start`) and serves `plainly.pallabdas.me`.
+
+1. In Render, choose **New > Blueprint** and connect this repo.
+2. Fill in the secret values Render asks for (`ANTHROPIC_API_KEY`, `SARVAM_API_KEY`, `NEO4J_*`, `WOLFRAM_APP_ID`), or leave them empty to run on the rules engine alone.
+3. Point a CNAME for your domain at the service's `onrender.com` address.
+
+Any Node 20+ host works the same way: `npm ci && npm run build && npm start`, with `PORT` set by the host.
+
 ## API
 
 The same engine is available as JSON for banks, insurers, hospitals and legal aid teams. See `/developers` in the app.
