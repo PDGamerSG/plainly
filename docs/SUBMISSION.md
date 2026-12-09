@@ -38,7 +38,10 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plai
 - explains the jargon it finds and points you to free official help for your country;
 - reads the result in 10 Indian languages, reads it aloud, and takes spoken questions (Sarvam AI);
 - checks links, sender domains and phone numbers against scams other people reported, in a Neo4j graph, and lets you report one to warn others;
-- keeps a vault with one timeline of every upcoming date across your documents.
+- plans payments for what you owe and drafts the payment-plan request;
+- flags the notices with the worst outcomes if ignored: shut-offs, evictions, repossessions and court summons;
+- reads multi-page letters from several photos, including Hindi and other Indian scripts;
+- keeps a vault with one timeline of every upcoming date across your documents, with an encrypted backup you can restore on another device.
 
 Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
 
@@ -47,7 +50,7 @@ Every finding links to the exact sentence it came from, highlighted in the docum
 - **Next.js 16, React 19, TypeScript, Tailwind CSS 4**, with shadcn/ui components on Base UI and a custom paper-and-ink design.
 - **On-device reading:** unpdf (pdf.js) for PDFs and tesseract.js for photos, both in the browser.
 - **On-device redaction:** pattern rules with checksum validation (Luhn for cards, Verhoeff for Aadhaar) so ordinary numbers are not masked by mistake. The server masks again as a second layer.
-- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 19 clause rules, duplicate-charge detection and a weighted scam model. Every finding carries character offsets into the masked text.
+- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 27 clause rules, duplicate-charge detection and a weighted scam model. Every finding carries character offsets into the masked text.
 - **AI layer (optional):** Claude through the Anthropic SDK with structured outputs, or any OpenAI-compatible provider (Groq, Cerebras, Gemini, OpenRouter, Ollama). The model rewrites the explanation for the reader and may add risks, but only if it quotes the document exactly; it cannot remove rules findings.
 - **Wolfram|Alpha LLM API** verifies arithmetic. Only numbers are sent, never document text.
 - **Sarvam AI** (sarvam-translate, Bulbul, Saaras) for Indian-language translation, speech and voice questions. Only masked text is sent.

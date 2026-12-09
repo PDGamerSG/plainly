@@ -16,23 +16,24 @@ Paperwork is where people lose money quietly. US consumers reported **$12.5 bill
 
 | | |
 | --- | --- |
-| **Reads anything** | PDFs (pdf.js), phone photos and screenshots (Tesseract OCR), pasted text. All in the browser. |
+| **Reads anything** | PDFs (pdf.js), phone photos and screenshots (Tesseract OCR), pasted text. Multi-page letters from several photos, and OCR for Hindi, Bengali, Tamil, Telugu and five more scripts. All in the browser. |
 | **Masks personal data first** | Names, emails, phones, card numbers (Luhn), SSN, Aadhaar (Verhoeff), PAN, IBAN, account IDs and addresses are masked before text leaves the device, and again on the server. |
 | **Plain-language summary** | A one-line bottom line and a short summary, in 12 languages and three reading levels. |
 | **Deadlines** | Every date with its purpose, including computed ones ("respond within 30 days", "60 days' notice before the term ends"). Export to any calendar with reminders. |
 | **Money** | Every amount classified as due, charge, credit, fee or rate. |
-| **Risk flags** | 19 clause patterns (auto-renewal, arbitration, collections, rate jumps, early termination fees, out-of-network charges...) and duplicate-charge detection. |
+| **Risk flags** | 27 clause patterns (auto-renewal, arbitration, collections, rate jumps, early termination fees, out-of-network charges, shut-off, eviction, repossession, court summons, hard-to-cancel terms...) and duplicate-charge detection. |
 | **Scam check** | A 0-100 score from pressure tactics, threats, gift card and crypto requests, OTP requests, shortened and lookalike links. |
 | **Evidence for everything** | Each finding links to the exact sentence it came from, highlighted in the document panel. |
 | **Ask** | Questions answered only from the document, with verified quotes. |
 | **Reply letters** | Dispute a charge, request an itemized bill, ask for a payment plan, appeal, cancel, demand debt validation, report a scam. |
 | **Check the math** | Recomputes totals, duplicate savings, interest and increases; verifies with Wolfram\|Alpha when connected. |
+| **Payment plans** | Monthly payment, payoff date and total interest for the amount due, with a ready-to-send payment-plan proposal. |
 | **Compare versions** | Old lease vs. renewal, last year's policy vs. this year's: every changed amount, rate and period marked worse or better, new risky terms, moved dates and a word-level diff. |
 | **Words explained** | About 60 terms (deductible, APR, escrow, arbitration, garnishment...) found in the document and explained, each linked to where it appears. |
 | **Where to get help** | Free official services for the document type in the US, UK, India and EU, with fraud reporting first for scams. |
-| **Indian languages** | With Sarvam AI: read the result in 10 Indian languages, hear it read aloud, and ask questions by voice. |
+| **Indian languages** | With Sarvam AI: read the result in 10 Indian languages, hear it read aloud, ask questions by voice, and use Sarvam's own model for the AI layer. |
 | **Community scam graph** | With Neo4j: links, sender domains and hashed phone numbers from reported scams form a graph, so a new message shows "reported 14 times" and which numbers travel with that link. |
-| **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser. |
+| **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser, with backup and restore (optionally locked with a passphrase, AES-256-GCM). |
 | **Share and install** | Share a masked plain-text summary with family or a caseworker. Installable as an app on phones and desktops. |
 | **Accessible** | Read aloud, print view, keyboard friendly, reduced-motion support. |
 
@@ -65,6 +66,7 @@ The **AI layer** (`src/lib/llm`) is optional. It rewrites the explanation for th
 
 - Claude through the official Anthropic SDK, with structured outputs and server-side refusal fallback (default model `claude-opus-5-5`)
 - Any OpenAI-compatible endpoint: Groq, Cerebras, Gemini, OpenRouter, Llama API or a local Ollama. Several have free tiers.
+- Sarvam AI's `sarvam-105b`, strong in Indian languages, using the same key as translation and voice
 
 ## Run it
 
