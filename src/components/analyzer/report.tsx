@@ -42,6 +42,7 @@ import { ScamMeter } from "./scam-meter";
 import { ReportExtras, EXTRA_TABS } from "./report-extras";
 import { ReportGuide, GUIDE_TABS, useTermCount } from "./report-guide";
 import { IndicBar } from "./indic-bar";
+import { CommunityPanel } from "./community-panel";
 
 interface Props {
   session: AnalysisSession;
@@ -340,6 +341,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         {/* Scam */}
         <TabsContent value="scam" className="mt-5 space-y-4">
           <ScamMeter score={a.scam.score} verdict={a.scam.verdict} />
+          <CommunityPanel session={session} />
           {a.scam.signals.length === 0 ? (
             <Empty icon={ShieldCheck} text="No common scam signs found. Still, never share passwords or codes." />
           ) : (
