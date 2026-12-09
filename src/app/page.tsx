@@ -16,6 +16,8 @@ import {
   HandHeart,
   Calculator,
   PenLine,
+  GitCompareArrows,
+  Languages,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -161,6 +163,9 @@ export default function LandingPage() {
                 <li className="flex gap-2"><Calculator className="mt-0.5 size-4 text-primary" aria-hidden /> Money math checked, with Wolfram|Alpha when connected</li>
                 <li className="flex gap-2"><CalendarClock className="mt-0.5 size-4 text-primary" aria-hidden /> Deadlines exported straight to your calendar</li>
                 <li className="flex gap-2"><PenLine className="mt-0.5 size-4 text-primary" aria-hidden /> Dispute, appeal and cancellation letters drafted for you</li>
+                <li className="flex gap-2"><GitCompareArrows className="mt-0.5 size-4 text-primary" aria-hidden /> <span><Link href="/compare" className="underline-offset-2 hover:underline">Compare an old and new version</Link> and see what got worse</span></li>
+                <li className="flex gap-2"><Languages className="mt-0.5 size-4 text-primary" aria-hidden /> Explained in 12 languages, read aloud and voice questions in 10 Indian languages</li>
+                <li className="flex gap-2"><Users className="mt-0.5 size-4 text-primary" aria-hidden /> Scam links and numbers checked against reports from other people</li>
               </ul>
             </div>
             <ul className="grid gap-3 sm:grid-cols-2">

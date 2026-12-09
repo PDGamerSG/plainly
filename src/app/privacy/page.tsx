@@ -23,6 +23,12 @@ export default function PrivacyPage() {
           <li>Plainly stores nothing. There are no accounts and no database.</li>
           <li>If an AI model is connected, the masked text is sent to that provider to write the explanation. Rules findings, dates and amounts are computed by Plainly itself.</li>
           <li>Wolfram|Alpha, when connected, receives only arithmetic such as <code>3768 - 2310</code>, never document text.</li>
+          <li>Sarvam AI, when connected, receives the masked summary you choose to translate or hear, and any voice question you record.</li>
+          <li>
+            Community scam reports are sent only when you press &ldquo;Report to warn others&rdquo;. They contain the link and sender domains, the
+            warning signs found, and phone numbers as one-way fingerprints with the last four digits. Looking up a message sends the same
+            fingerprints and domains. Comparing two versions runs entirely in your browser.
+          </li>
         </ul>
       </section>
       <section>

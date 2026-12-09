@@ -9,7 +9,10 @@ Copy each section into the matching Devpost field.
 **Primary domain:** Artificial Intelligence & Machine Learning
 **Also relevant to:** Financial Technology, Healthcare, Cybersecurity & Digital Privacy, Social Impact
 
-**Links:** source code at https://github.com/PDGamerSG/plainly (add the live demo URL and video link here)
+**Links:**
+- Live demo: https://plainly.pallabdas.me
+- Source code: https://github.com/PDGamerSG/plainly
+- Video: (add link)
 
 ---
 
@@ -31,6 +34,10 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plai
 - scores scam risk from pressure tactics, threats, gift card or crypto requests, OTP requests and lookalike links;
 - answers your questions using only the document, with quotes;
 - drafts the reply: dispute, itemized bill request, payment plan, appeal, cancellation, debt validation, or a scam report;
+- compares two versions of a document (a lease and its renewal, last year's policy and this year's) and shows every changed number, marked worse or better;
+- explains the jargon it finds and points you to free official help for your country;
+- reads the result in 10 Indian languages, reads it aloud, and takes spoken questions (Sarvam AI);
+- checks links, sender domains and phone numbers against scams other people reported, in a Neo4j graph, and lets you report one to warn others;
 - keeps a vault with one timeline of every upcoming date across your documents.
 
 Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
@@ -43,6 +50,9 @@ Every finding links to the exact sentence it came from, highlighted in the docum
 - **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 19 clause rules, duplicate-charge detection and a weighted scam model. Every finding carries character offsets into the masked text.
 - **AI layer (optional):** Claude through the Anthropic SDK with structured outputs, or any OpenAI-compatible provider (Groq, Cerebras, Gemini, OpenRouter, Ollama). The model rewrites the explanation for the reader and may add risks, but only if it quotes the document exactly; it cannot remove rules findings.
 - **Wolfram|Alpha LLM API** verifies arithmetic. Only numbers are sent, never document text.
+- **Sarvam AI** (sarvam-translate, Bulbul, Saaras) for Indian-language translation, speech and voice questions. Only masked text is sent.
+- **Neo4j** stores a community scam graph: reports link to the domains and hashed phone numbers they mention, so repeat offenders and related numbers surface. Phone numbers are hashed in the browser.
+- **Compare** pairs clauses between two versions with a similarity match and an LCS word diff, entirely in the browser.
 - **Vitest** unit tests cover redaction, extraction, every sample document, math checks, letters and calendar output.
 
 ## Challenges we ran into
@@ -66,21 +76,21 @@ Most of the value is in structure, not prose: a date with its purpose and source
 
 - Email-in and WhatsApp intake, and a mobile app with camera capture
 - Accounts with end-to-end encrypted sync and family sharing
-- Region packs for the US, India, UK and EU with local consumer and tenant rights references
+- Deeper region packs with state and city tenant rules
 - A team workspace for legal aid caseworkers
 - A public API and embeddable widget for banks, insurers, utilities and hospitals
 
 ## Built with
 
-nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, vitest, sonner
+nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, sarvam-ai, neo4j, vercel, vitest, sonner
 
 ## Third-party APIs and libraries
 
-Anthropic API (Claude) and OpenAI-compatible model providers are optional and used only for the explanation layer. Wolfram|Alpha LLM API is used for calculation checks. pdf.js (via unpdf) and Tesseract (via tesseract.js) are open-source libraries. All sample documents are fictional.
+Anthropic API (Claude) and OpenAI-compatible model providers are optional and used only for the explanation layer. Wolfram|Alpha LLM API is used for calculation checks. Sarvam AI is used for Indian-language translation and speech. Neo4j stores the community scam graph. pdf.js (via unpdf) and Tesseract (via tesseract.js) are open-source libraries. All sample documents are fictional.
 
 ---
 
-## Demo video script (about 2 minutes)
+## Demo video script (about 2.5 minutes)
 
 1. **0:00** Landing page. "This is a hospital bill. Do you know what's wrong with it?"
 2. **0:10** Click *Try a sample medical bill*. Show the processing steps, point out masking on the device.
@@ -90,4 +100,6 @@ Anthropic API (Claude) and OpenAI-compatible model providers are optional and us
 6. **1:10** Dates tab: export to calendar.
 7. **1:20** New document: the suspicious email sample. Scam score, signals, "Do not reply, click, call or pay."
 8. **1:35** Lease sample: auto-renewal, arbitration, last day to give notice computed from the term end.
-9. **1:50** Vault timeline. Close on the privacy promise and the API for teams.
+9. **1:50** Compare: lease vs. renewal, "8 clauses changed, all worse for you".
+10. **2:05** Bank KYC text: scam score 100, "reported by other people", report it. Switch to Hindi and press Listen.
+11. **2:20** Vault timeline. Close on the privacy promise and the API for teams.

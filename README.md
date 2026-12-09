@@ -4,6 +4,8 @@
 
 Plainly turns bills, leases, loan offers, medical statements, government notices and suspicious messages into plain language. It shows what you owe, what is due when, what looks wrong, whether it is a scam, and drafts the reply. Personal details are masked on your device before any text is analyzed.
 
+**Live:** https://plainly.pallabdas.me
+
 ![Landing page](docs/screenshots/landing.jpg)
 
 ## Why
@@ -25,7 +27,13 @@ Paperwork is where people lose money quietly. US consumers reported **$12.5 bill
 | **Ask** | Questions answered only from the document, with verified quotes. |
 | **Reply letters** | Dispute a charge, request an itemized bill, ask for a payment plan, appeal, cancel, demand debt validation, report a scam. |
 | **Check the math** | Recomputes totals, duplicate savings, interest and increases; verifies with Wolfram\|Alpha when connected. |
+| **Compare versions** | Old lease vs. renewal, last year's policy vs. this year's: every changed amount, rate and period marked worse or better, new risky terms, moved dates and a word-level diff. |
+| **Words explained** | About 60 terms (deductible, APR, escrow, arbitration, garnishment...) found in the document and explained, each linked to where it appears. |
+| **Where to get help** | Free official services for the document type in the US, UK, India and EU, with fraud reporting first for scams. |
+| **Indian languages** | With Sarvam AI: read the result in 10 Indian languages, hear it read aloud, and ask questions by voice. |
+| **Community scam graph** | With Neo4j: links, sender domains and hashed phone numbers from reported scams form a graph, so a new message shows "reported 14 times" and which numbers travel with that link. |
 | **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser. |
+| **Share and install** | Share a masked plain-text summary with family or a caseworker. Installable as an app on phones and desktops. |
 | **Accessible** | Read aloud, print view, keyboard friendly, reduced-motion support. |
 
 ![Findings linked to the source text](docs/screenshots/flags.jpg)
@@ -46,7 +54,9 @@ Paste / samples ──┘                                     ├─> rules engi
                                               POST /api/ask      grounded Q&A
                                               POST /api/letter   reply drafts
                                               POST /api/compute  Wolfram|Alpha
-Vault (localStorage), .ics export, print, read aloud
+                                              POST /api/translate, /api/speak, /api/listen   Sarvam AI
+                                              POST /api/scam-graph/lookup, /report           Neo4j
+Compare (in browser), vault (localStorage), .ics export, share, print
 ```
 
 The **rules engine** (`src/lib/analysis`) is deterministic and tested. It runs with no API keys and gives the reliable backbone: dates, amounts, clause risks, scam signals and the exact offsets of each quote.
@@ -65,7 +75,7 @@ npm run dev
 
 Open http://localhost:3000 and try a sample. It works with no keys.
 
-To enable AI and Wolfram|Alpha, copy `.env.example` to `.env.local` and fill in any of:
+To turn on more features, copy `.env.example` to `.env.local` and fill in any of:
 
 ```bash
 ANTHROPIC_API_KEY=...          # Claude
@@ -73,7 +83,12 @@ OPENAI_COMPAT_BASE_URL=...     # or any OpenAI-compatible provider
 OPENAI_COMPAT_API_KEY=...
 OPENAI_COMPAT_MODEL=...
 WOLFRAM_APP_ID=...             # free developer AppID
+SARVAM_API_KEY=...             # Indian-language translation, voice and read-aloud
+NEO4J_URI=...                  # community scam graph (Aura Free works)
+NEO4J_PASSWORD=...
 ```
+
+Each feature appears only when its key is set.
 
 Other scripts: `npm test` (unit tests), `npm run lint`, `npm run build`.
 
@@ -95,14 +110,18 @@ src/lib/llm/          provider interface and AI enhancement
 src/lib/client/       in-browser file reading and the vault
 src/lib/letters.ts    reply letter templates
 src/lib/mathchecks.ts arithmetic checks
-src/app/api/          analyze, ask, letter, compute, status
+src/lib/compare.ts    version comparison and word diff
+src/lib/glossary.ts   jargon glossary; src/lib/help.ts official help by region
+src/lib/sarvam.ts     Sarvam translate, text-to-speech, speech-to-text
+src/lib/scam-graph.ts Neo4j scam graph; src/lib/indicators.ts in-browser indicator hashing
+src/app/api/          analyze, ask, letter, compute, translate, speak, listen, scam-graph, status
 src/components/       landing, analyzer workspace, vault
 docs/PLAN.md          research, market fit, architecture, roadmap
 ```
 
 ## Built with
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui on Base UI, zod, unpdf (pdf.js), tesseract.js, the Anthropic TypeScript SDK, the Wolfram|Alpha LLM API, Sonner, Lucide icons, Vitest.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui on Base UI, zod, unpdf (pdf.js), tesseract.js, the Anthropic TypeScript SDK, the Wolfram|Alpha LLM API, Sarvam AI, Neo4j, Sonner, Lucide icons, Vitest.
 
 ## Limits
 
