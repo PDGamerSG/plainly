@@ -22,6 +22,7 @@ import {
   Users,
 } from "lucide-react";
 import { HeroDocument } from "./hero-document";
+import { CoverageStats, Faq, SampleGallery } from "./landing-extras";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useUiLang } from "@/lib/i18n";
@@ -155,6 +156,8 @@ export function Landing() {
         <HeroDocument />
       </section>
 
+      <CoverageStats />
+
       <section className="border-y border-border/70 bg-card/60">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
           <div className="md:col-span-1">
@@ -228,6 +231,8 @@ export function Landing() {
         </div>
       </section>
 
+      <SampleGallery />
+
       <section id="who" className="scroll-mt-20 border-t border-border/70 bg-secondary/50">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
           <h2 className="font-serif text-4xl tracking-tight">{c.whoTitle}</h2>
@@ -254,6 +259,7 @@ export function Landing() {
           </div>
         </div>
       </section>
+      <Faq />
     </main>
   );
 }

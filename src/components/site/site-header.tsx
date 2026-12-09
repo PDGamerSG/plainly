@@ -10,9 +10,9 @@ import { setUiLang, useT, useUiLang, type MsgKey } from "@/lib/i18n";
 const links: { href: string; key: MsgKey }[] = [
   { href: "/app", key: "nav.analyze" },
   { href: "/compare", key: "nav.compare" },
+  { href: "/scams", key: "nav.scams" },
+  { href: "/guides", key: "nav.guides" },
   { href: "/vault", key: "nav.vault" },
-  { href: "/#how", key: "nav.how" },
-  { href: "/#who", key: "nav.who" },
 ];
 
 function LangSwitch() {

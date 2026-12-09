@@ -12,12 +12,12 @@ interface SignalRule {
  * Signals drawn from common scam playbooks: pressure, threats, unusual
  * payment rails, credential requests, and lookalike links.
  */
-const SIGNALS: SignalRule[] = [
+export const SIGNALS: SignalRule[] = [
   {
     id: "urgency",
     title: "Pressure to act fast",
     weight: 16,
-    pattern: /\b(immediately|urgent(?:ly)?|act now|right away|within (?:24|48) hours|today only|final (?:notice|warning)|last (?:chance|warning)|expires? today|time[- ]sensitive|as soon as possible)\b/i,
+    pattern: /\b(immediately|urgent(?:ly)?|act now|right away|within \d{1,2} hours|in the next \d{1,2} hours|today only|final (?:notice|warning)|last (?:chance|warning)|expires? today|time[- ]sensitive|as soon as possible)\b/i,
   },
   {
     id: "account_threat",
@@ -106,8 +106,8 @@ const SIGNALS: SignalRule[] = [
   {
     id: "investment_promise",
     title: "Guaranteed or very high investment returns",
-    weight: 24,
-    pattern: /\b(guaranteed (?:returns?|profit|income)|double your (?:money|investment)|risk[- ]free (?:returns?|investment|profit)|\d{2,3}% (?:daily|weekly|monthly) (?:returns?|profit)|trading (?:signals|group|mentor)|vip (?:trading|investment) group)\b/i,
+    weight: 28,
+    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d+)?% )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|double your (?:money|investment)|risk[- ]free (?:returns?|investment|profit)|\d{1,3}(?:\.\d+)?% (?:daily|weekly|monthly) (?:returns?|profits?)|trading (?:signals|group|mentor)|vip (?:trading|investment) group)\b/i,
   },
   {
     id: "digital_arrest",
@@ -140,6 +140,26 @@ const RISKY_TLD = /\.(xyz|top|click|zip|mov|ru|tk|icu|live|buzz|gq|cf|ml|cam|res
 const LOOKALIKE = /(paypa1|amaz0n|app1e|micros0ft|g00gle|netf1ix|faceb00k|[a-z]+-(?:secure|verify|verification|login|update|support|alert|billing)\.|(?:secure|verify|login|update|account)-[a-z]+\.)/i;
 const IP_URL = /https?:\/\/\d{1,3}(?:\.\d{1,3}){3}/i;
 
+/** Brands scammers put inside their own domains, with the official domains they really use. */
+const BRANDS: Record<string, string[]> = {
+  usps: ["usps.com"], fedex: ["fedex.com"], ups: ["ups.com"], dhl: ["dhl.com"], indiapost: ["indiapost.gov.in"],
+  ezpass: ["e-zpassny.com", "ezpassnj.com", "ezpassva.com", "ezpassmd.com", "ezpassde.com", "ezpass.csc.paturnpike.com"],
+  sunpass: ["sunpass.com"], fastrak: ["bayareafastrak.org", "thetollroads.com"],
+  paypal: ["paypal.com"], amazon: ["amazon.com", "amazon.in"], netflix: ["netflix.com"], apple: ["apple.com"],
+  irs: ["irs.gov"], chase: ["chase.com"], wellsfargo: ["wellsfargo.com"],
+  sbi: ["sbi.co.in", "onlinesbi.sbi", "sbi.bank.in"], hdfc: ["hdfcbank.com", "hdfc.bank.in"], icici: ["icicibank.com", "icici.bank.in"],
+  axis: ["axisbank.com"], paytm: ["paytm.com"], phonepe: ["phonepe.com"], fastag: ["npci.org.in", "ihmcl.co.in"],
+};
+
+/** A link whose domain names a brand but is not one of that brand's real domains. */
+function brandImpersonation(url: string): boolean {
+  const host = url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split(/[/?#]/)[0].toLowerCase();
+  const flat = host.replace(/[-.]/g, "");
+  return Object.entries(BRANDS).some(
+    ([brand, official]) => flat.includes(brand) && !official.some((d) => host === d || host.endsWith(`.${d}`)),
+  );
+}
+
 export function assessScam(text: string, segs: Segment[], opts: { isMessage: boolean }): ScamAssessment {
   const signals: ScamSignal[] = [];
   const push = (id: string, title: string, weight: number, index: number) => {
@@ -159,7 +179,7 @@ export function assessScam(text: string, segs: Segment[], opts: { isMessage: boo
     const url = m[0];
     if (IP_URL.test(url)) push("ip_link", "Link points to a raw IP address", 24, m.index);
     if (SHORTENERS.test(url)) push("short_link", "Shortened link hides the real destination", 14, m.index);
-    if (LOOKALIKE.test(url)) push("lookalike_link", "Link imitates a known brand or uses words like 'secure' or 'verify'", 26, m.index);
+    if (LOOKALIKE.test(url) || brandImpersonation(url)) push("lookalike_link", "Link imitates a known brand or uses words like 'secure' or 'verify'", 26, m.index);
     if (RISKY_TLD.test(url)) push("risky_tld", "Link uses a domain ending often used in scams", 12, m.index);
   }
   const emailDomain = /\[email\]@([a-z0-9.-]+)/gi;

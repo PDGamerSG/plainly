@@ -10,6 +10,7 @@ import { DocumentView } from "./document-view";
 import { analyzeWithRules, redact, type Analysis, type Evidence, type Redaction } from "@/lib/analysis";
 import { todayIso } from "@/lib/analysis/extract";
 import { getSample } from "@/lib/samples";
+import { getScam } from "@/lib/scam-library";
 import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
 import { saveToVault } from "@/lib/client/vault";
 import { readUiLang } from "@/lib/i18n";
@@ -168,11 +169,12 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
     return () => window.removeEventListener("message", onMessage);
   }, [embedded, run]);
 
-  // ?sample=medical-bill opens a sample straight away.
+  // ?sample=medical-bill (or ?scam=toll from the scam library) opens it straight away.
   useEffect(() => {
-    const id = params.get("sample");
+    const scam = getScam(params.get("scam"));
+    const id = params.get("sample") ?? (scam ? `scam:${scam.id}` : null);
     if (!id || ran.current === id) return;
-    const sample = getSample(id);
+    const sample = scam ? { text: scam.example, title: scam.title.en } : getSample(id);
     if (!sample) return;
     const t = setTimeout(() => {
       ran.current = id;
@@ -189,13 +191,14 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
   const reset = () => {
     setState({ kind: "idle" });
     setActive(null);
-    if (params.get("sample")) router.replace("/app");
+    if (params.get("sample") || params.get("scam")) router.replace("/app");
     ran.current = null;
     setStartedSample(null);
   };
 
-  const sampleId = params.get("sample");
-  const samplePending = state.kind === "idle" && sampleId && getSample(sampleId) && startedSample !== sampleId;
+  const scamParam = getScam(params.get("scam"));
+  const sampleId = params.get("sample") ?? (scamParam ? `scam:${scamParam.id}` : null);
+  const samplePending = state.kind === "idle" && sampleId && (scamParam || getSample(sampleId)) && startedSample !== sampleId;
   if (samplePending) return <ProcessingView steps={initialSteps(false)} />;
   if (state.kind === "idle") return <InputPanel onSubmit={run} />;
   if (state.kind === "processing") return <ProcessingView steps={state.steps} ingest={state.ingest} />;
