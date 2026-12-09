@@ -23,6 +23,8 @@ Paperwork is where people lose money quietly. US consumers reported a record **$
 | **Money** | Every amount classified as due, charge, credit, fee or rate. |
 | **Risk flags** | 27 clause patterns (auto-renewal, arbitration, collections, rate jumps, early termination fees, out-of-network charges, shut-off, eviction, repossession, court summons, hard-to-cancel terms...) and duplicate-charge detection. |
 | **Scam check** | A 0-100 score from pressure tactics, threats, gift card and crypto requests, OTP requests, shortened and lookalike links. |
+| **Report page** | Every analysis opens at `/report/<id>` with all sections on one page, a sticky section bar, at-a-glance tiles (amount, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money bar and a to-do checklist that remembers ticks. |
+| **Call script and log** | What to say when you phone the billing office, built from the findings, plus a log of who you spoke to and the reference number. |
 | **Evidence for everything** | Each finding links to the exact sentence it came from, highlighted in the document panel. |
 | **Ask** | Questions answered only from the document, with verified quotes. |
 | **Reply letters** | Dispute a charge, request an itemized bill, ask for a payment plan, appeal, cancel, demand debt validation, report a scam. |

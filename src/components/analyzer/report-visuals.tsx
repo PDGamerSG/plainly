@@ -34,8 +34,10 @@ export function ReadabilityNote({ text, summary }: { text: string; summary: stri
   const lang = useUiLang();
   const L = V[lang];
   const orig = useMemo(() => readability(text), [text]);
-  const sum = useMemo(() => readability(summary), [summary]);
+  const sumRaw = useMemo(() => readability(summary), [summary]);
   if (!orig) return null;
+  // Only compare when the summary is actually easier; otherwise just describe the original.
+  const sum = sumRaw && sumRaw.grade < orig.grade ? sumRaw : null;
   const max = 20;
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 text-sm">

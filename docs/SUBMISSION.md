@@ -53,7 +53,7 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plai
 - includes a library of 12 common scams in the US and India and six step-by-step guides, each linked to the right tool;
 - keeps a vault with one timeline of every upcoming date across your documents, with an encrypted backup you can restore on another device.
 
-Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
+Every analysis opens as its own report page with every section visible: at-a-glance tiles (amount due, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money breakdown, a to-do checklist, a phone call script and a call log. Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
 
 ## How we built it
 
