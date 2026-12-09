@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { daysBetween, formatMoney, todayIso, type Analysis, type ActionItem, type Severity } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { useUiLang } from "@/lib/i18n";
+import { jumpTo } from "./report-section";
 
 const OV = {
   en: {
@@ -59,7 +60,7 @@ export function AtAGlance({ a }: { a: Analysis }) {
   return (
     <dl className="grid grid-cols-2 gap-2 xl:grid-cols-4">
       {tiles.map((t) => (
-        <a key={t.href} href={t.href} className="group rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/50">
+        <a key={t.href} href={t.href} onClick={(e) => jumpTo(e, t.href.slice(1))} className="group rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-primary/50">
           <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <t.icon className="size-3.5" aria-hidden /> {t.label}
           </dt>

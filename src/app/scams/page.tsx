@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/site-header";
+import { AppShell } from "@/components/app-shell/app-sidebar";
 import { SiteFooter } from "@/components/site/site-footer";
 import { ScamsView } from "@/components/content/scams-view";
 
@@ -13,7 +14,9 @@ export default function ScamsPage() {
     <>
       <SiteHeader />
       <main className="flex-1">
-        <ScamsView />
+        <AppShell>
+          <ScamsView />
+        </AppShell>
       </main>
       <SiteFooter />
     </>

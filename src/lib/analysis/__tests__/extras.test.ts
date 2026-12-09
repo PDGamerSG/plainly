@@ -189,3 +189,10 @@ describe("issuer guess skips links", () => {
     expect(a.title).not.toMatch(/https?:/);
   });
 });
+
+describe("telecom bills", () => {
+  it("classes an internet bill as a utility bill", () => {
+    const a = analyzeWithRules("Your internet bill from Skyline Broadband. Monthly plan: $79.99. Equipment rental fee: $15.00. Total amount due: $119.99. Please pay by December 28, 2026. Your service may be suspended if payment is not received.", { now: NOW });
+    expect(a.docType).toBe("utility_bill");
+  });
+});

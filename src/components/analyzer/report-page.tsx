@@ -8,7 +8,8 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Evidence } from "@/lib/analysis";
 import { readReportRaw } from "@/lib/client/report-store";
 import { useUiLang } from "@/lib/i18n";
-import { Report } from "./report";
+import { Report, useReportNav } from "./report";
+import { AppShell } from "@/components/app-shell/app-sidebar";
 import { DocumentView } from "./document-view";
 import type { AnalysisSession } from "./workspace";
 
@@ -25,6 +26,7 @@ export function ReportPage() {
   if (raw === undefined) return <div className="flex-1" />;
   if (!session) {
     return (
+      <AppShell>
       <div className="mx-auto flex max-w-md flex-1 flex-col items-center justify-center gap-3 px-4 py-24 text-center">
         <FileQuestion className="size-8 text-muted-foreground" aria-hidden />
         <p className="font-serif text-2xl">{lang === "hi" ? "यह रिपोर्ट इस डिवाइस पर नहीं है" : "This report isn't on this device"}</p>
@@ -37,21 +39,52 @@ export function ReportPage() {
           {lang === "hi" ? "दस्तावेज़ समझें" : "Analyze a document"}
         </Link>
       </div>
+      </AppShell>
     );
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.9fr)]">
-      <Report
-        session={session}
-        onReset={() => router.push(session.fromVault ? "/vault" : "/app")}
-        resetLabel={session.fromVault ? (lang === "hi" ? "मेरे दस्तावेज़ों पर लौटें" : "Back to vault") : undefined}
-        fromVault={session.fromVault}
-        onFocusEvidence={setActive}
-        activeEvidence={active}
-        reportId={id}
-      />
-      <DocumentView session={session} active={active} onClear={() => setActive(null)} />
-    </div>
+    <ReportLayout
+      session={session}
+      id={id}
+      active={active}
+      setActive={setActive}
+      onReset={() => router.push(session.fromVault ? "/vault" : "/app")}
+      resetLabel={session.fromVault ? (lang === "hi" ? "मेरे दस्तावेज़ों पर लौटें" : "Back to vault") : undefined}
+    />
+  );
+}
+
+function ReportLayout({
+  session,
+  id,
+  active,
+  setActive,
+  onReset,
+  resetLabel,
+}: {
+  session: AnalysisSession & { fromVault?: boolean };
+  id: string;
+  active: Evidence | null;
+  setActive: (e: Evidence | null) => void;
+  onReset: () => void;
+  resetLabel?: string;
+}) {
+  const nav = useReportNav(session);
+  return (
+    <AppShell sections={nav}>
+      <div className="grid gap-6 py-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)]">
+        <Report
+          session={session}
+          onReset={onReset}
+          resetLabel={resetLabel}
+          fromVault={session.fromVault}
+          onFocusEvidence={setActive}
+          activeEvidence={active}
+          reportId={id}
+        />
+        <DocumentView session={session} active={active} onClear={() => setActive(null)} />
+      </div>
+    </AppShell>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import Script from "next/script";
 import { BOOT_SCRIPT } from "@/lib/boot-scripts";
 import "./globals.css";
 
@@ -42,10 +43,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
-      </head>
       <body className="min-h-full flex flex-col">
+        <Script id="plainly-boot" strategy="beforeInteractive">
+          {BOOT_SCRIPT}
+        </Script>
         {children}
         <Toaster theme="light" position="bottom-right" />
       </body>
