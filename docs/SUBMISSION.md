@@ -45,6 +45,11 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plai
 - lets you ask someone you trust before paying, by WhatsApp, text or email;
 - checks whether a US hospital bill may qualify for financial assistance, and drafts the application;
 - catches the most reported text scams: fake tolls, task jobs, bank fraud alerts, wrong-number openers and India's digital arrest calls;
+- works fully in Hindi, from the menus to the explanation, glossary and help text (with Sarvam AI);
+- explains any sentence you select, using only the document;
+- checks a medical bill against the insurance statement and shows how much more it asks for;
+- explains insurance claim codes such as CO-45 and flags charges the provider should absorb;
+- detects illegal loan-app recovery threats in India and points to RBI Sachet;
 - keeps a vault with one timeline of every upcoming date across your documents, with an encrypted backup you can restore on another device.
 
 Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.

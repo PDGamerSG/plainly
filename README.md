@@ -34,6 +34,11 @@ Paperwork is where people lose money quietly. US consumers reported a record **$
 | **Indian languages** | With Sarvam AI: read the result in 10 Indian languages, hear it read aloud, ask questions by voice, and use Sarvam's own model for the AI layer. |
 | **Community scam graph** | With Neo4j: links, sender domains and hashed phone numbers from reported scams form a graph, so a new message shows "reported 14 times" and which numbers travel with that link. |
 | **Vault** | Saved documents and one timeline of every upcoming date. Stored only in the browser, with backup and restore (optionally locked with a passphrase, AES-256-GCM). |
+| **Hindi interface** | EN/हि switch for the whole app. With Sarvam connected, explanations, glossary and help text are in Hindi too. |
+| **Explain a sentence** | Select any part of the document to get it explained in plain words, from the document only. |
+| **Bill vs insurance** | Checks a provider's bill against the insurer's Explanation of Benefits and shows how much more it asks for, line by line. |
+| **Insurance codes** | Explains 25 claim adjustment reason codes (CO-45, PR-2...) and flags amounts the provider should absorb. |
+| **Loan-app threats** | Detects illegal recovery threats from Indian loan apps and points to RBI Sachet and the cyber crime portal. |
 | **Ask someone** | Send a masked summary to family, a friend or a caseworker by WhatsApp, text or email before paying. |
 | **Financial assistance** | For US hospital bills, checks income against the 2026 poverty guidelines and drafts the charity-care application. |
 | **Embed widget** | One script tag adds an "Explain this" button to a bank, hospital or legal-aid site (see `/developers`). |
