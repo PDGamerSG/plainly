@@ -38,6 +38,7 @@ import { saveToVault } from "@/lib/client/vault";
 import type { AnalysisSession } from "./workspace";
 import { ScamMeter } from "./scam-meter";
 import { ReportExtras, EXTRA_TABS } from "./report-extras";
+import { ReportGuide, GUIDE_TABS, useTermCount } from "./report-guide";
 
 interface Props {
   session: AnalysisSession;
@@ -68,6 +69,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
   const [speaking, setSpeaking] = useState(false);
   const scamFirst = a.scam.verdict === "likely_scam";
   const today = todayIso();
+  const termCount = useTermCount(session.text);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
@@ -188,6 +190,11 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
             {EXTRA_TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value}>
                 {t.label}
+              </TabsTrigger>
+            ))}
+            {GUIDE_TABS.map((t) => (
+              <TabsTrigger key={t.value} value={t.value}>
+                {t.label} {t.value === "words" && <Count n={termCount} />}
               </TabsTrigger>
             ))}
             <TabsTrigger value="privacy">Privacy</TabsTrigger>
@@ -329,6 +336,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         </TabsContent>
 
         <ReportExtras session={session} />
+        <ReportGuide session={session} onFocusEvidence={onFocusEvidence} />
 
         {/* Privacy */}
         <TabsContent value="privacy" className="mt-5 space-y-3">
