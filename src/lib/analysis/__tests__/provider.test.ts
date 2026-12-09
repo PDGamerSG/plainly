@@ -49,3 +49,24 @@ describe("model providers", () => {
     expect(() => extractJson("no json here")).toThrow();
   });
 });
+
+describe("sarvam retry", () => {
+  it("retries without reasoning when the reply is cut off", async () => {
+    process.env.SARVAM_API_KEY = "sk-test";
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const body = JSON.parse(String(init.body));
+        bodies.push(body);
+        return bodies.length === 1
+          ? Response.json({ choices: [{ finish_reason: "length", message: { content: '{"answer":"अधू' } }] })
+          : Response.json({ choices: [{ finish_reason: "stop", message: { content: '{"answer":"पूरा"}' } }] });
+      }),
+    );
+    const out = await getProvider()!.json({ system: "s", user: "u", schema: z.object({ answer: z.string() }) });
+    expect(out.answer).toBe("पूरा");
+    expect(bodies[0].reasoning_effort).toBe("low");
+    expect(bodies[1].reasoning_effort).toBeNull();
+  });
+});
