@@ -32,7 +32,15 @@ const initialSteps = (withFile: boolean): Step[] => [
   { id: "analyze", label: "Finding dates, money, risks and scam signs", status: "pending" },
 ];
 
-export function Workspace() {
+/** Messages a host page can send to an embedded Plainly frame. */
+interface EmbedMessage {
+  type: "plainly:analyze";
+  text: string;
+  language?: string;
+  readingLevel?: InputOptions["readingLevel"];
+}
+
+export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [active, setActive] = useState<Evidence | null>(null);
   const params = useSearchParams();
@@ -101,6 +109,28 @@ export function Workspace() {
       setState({ kind: "idle" });
     }
   }, []);
+
+  // Embedded on a partner site: tell the host we are ready, then analyze what it sends.
+  useEffect(() => {
+    if (!embedded || window.parent === window) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent) return;
+      const m = e.data as Partial<EmbedMessage> | null;
+      if (m?.type !== "plainly:analyze" || typeof m.text !== "string" || m.text.trim().length < 20) return;
+      void run({
+        text: m.text.slice(0, 60_000),
+        fileName: "Shared from the page",
+        options: {
+          language: typeof m.language === "string" ? m.language : "en",
+          readingLevel: m.readingLevel === "simple" || m.readingLevel === "expert" ? m.readingLevel : "standard",
+          useAi: true,
+        },
+      });
+    };
+    window.addEventListener("message", onMessage);
+    window.parent.postMessage({ type: "plainly:ready" }, "*");
+    return () => window.removeEventListener("message", onMessage);
+  }, [embedded, run]);
 
   // ?sample=medical-bill opens a sample straight away.
   useEffect(() => {
