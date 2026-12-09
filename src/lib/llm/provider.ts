@@ -87,6 +87,9 @@ function sarvamProvider(): LlmProvider {
     // Reasoning tokens count toward max_tokens, and plan ceilings start at 4096.
     maxTokensCap: Number(process.env.SARVAM_MAX_TOKENS) || 4000,
     extra: { reasoning_effort: "low" },
+    // Long answers in Indian languages can run out of tokens while the model is
+    // still thinking; the retry turns thinking off so the whole budget is the answer.
+    retryExtra: { reasoning_effort: null },
   });
 }
 
@@ -98,31 +101,45 @@ function chatJsonProvider(cfg: {
   headers: Record<string, string>;
   maxTokensCap?: number;
   extra?: Record<string, unknown>;
+  /** Overrides for one retry when the reply is cut off or is not valid JSON. */
+  retryExtra?: Record<string, unknown>;
 }): LlmProvider {
   const base = cfg.base.replace(/\/$/, "");
   return {
     name: cfg.name,
     model: cfg.model,
     async json<T>({ system, user, schema, maxTokens = 8000 }: { system: string; user: string; schema: z.ZodType<T>; maxTokens?: number }): Promise<T> {
-      const res = await fetch(`${base}/chat/completions`, {
-        method: "POST",
-        headers: { "content-type": "application/json", ...cfg.headers },
-        body: JSON.stringify({
-          model: cfg.model,
-          max_tokens: cfg.maxTokensCap ? Math.min(maxTokens, cfg.maxTokensCap) : maxTokens,
-          temperature: 0.2,
-          response_format: { type: "json_object" },
-          ...cfg.extra,
-          messages: [
-            { role: "system", content: `${system}\n\nReply with one JSON object only, matching the requested shape.` },
-            { role: "user", content: user },
-          ],
-        }),
-        signal: AbortSignal.timeout(90_000),
-      });
-      if (!res.ok) throw new Error(`Model provider returned ${res.status}.`);
-      const data = (await res.json()) as { choices?: { message?: { content?: string | null } }[] };
-      return schema.parse(extractJson(data.choices?.[0]?.message?.content ?? ""));
+      const call = async (extra: Record<string, unknown> | undefined) => {
+        const res = await fetch(`${base}/chat/completions`, {
+          method: "POST",
+          headers: { "content-type": "application/json", ...cfg.headers },
+          body: JSON.stringify({
+            model: cfg.model,
+            max_tokens: cfg.maxTokensCap ? Math.min(maxTokens, cfg.maxTokensCap) : maxTokens,
+            temperature: 0.2,
+            response_format: { type: "json_object" },
+            ...extra,
+            messages: [
+              { role: "system", content: `${system}\n\nReply with one JSON object only, matching the requested shape.` },
+              { role: "user", content: user },
+            ],
+          }),
+          signal: AbortSignal.timeout(90_000),
+        });
+        if (!res.ok) throw new Error(`Model provider returned ${res.status}: ${(await res.text().catch(() => "")).slice(0, 200)}`);
+        const data = (await res.json()) as { choices?: { finish_reason?: string; message?: { content?: string | null } }[] };
+        const choice = data.choices?.[0];
+        const content = choice?.message?.content ?? "";
+        if (choice?.finish_reason === "length") throw new Error(`Reply cut off at the token limit (${content.length} characters of answer).`);
+        return schema.parse(extractJson(content));
+      };
+      try {
+        return await call(cfg.extra);
+      } catch (err) {
+        if (!cfg.retryExtra) throw err;
+        console.warn(`${cfg.name}: retrying without reasoning after: ${err instanceof Error ? err.message : err}`);
+        return call({ ...cfg.extra, ...cfg.retryExtra });
+      }
     },
   };
 }
