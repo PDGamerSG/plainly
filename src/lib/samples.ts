@@ -9,6 +9,23 @@ export interface SampleDoc {
   text: string;
 }
 
+/** Hindi titles and blurbs for the sample gallery. The documents themselves stay in their original language. */
+export const SAMPLE_HI: Record<string, { title: string; blurb: string }> = {
+  "medical-bill": { title: "अस्पताल का बिल", blurb: "इमरजेंसी इलाज, बीमा समायोजन के साथ" },
+  lease: { title: "किराए का अनुबंध", blurb: "12 महीने, अपने-आप रिन्यू और फ़ीस की शर्तें" },
+  "credit-offer": { title: "क्रेडिट कार्ड ऑफ़र", blurb: "0% शुरुआती ब्याज, बारीक शर्तों के साथ" },
+  "scam-email": { title: "संदिग्ध ईमेल", blurb: "“आपका खाता बंद हो जाएगा”" },
+  "tax-notice": { title: "टैक्स नोटिस", blurb: "प्रस्तावित आकलन, अपील के अधिकार के साथ" },
+  "insurance-eob": { title: "बीमा विवरण", blurb: "नामंज़ूर दावे वाला Explanation of Benefits" },
+  "job-offer": { title: "नौकरी का ऑफ़र लेटर", blurb: "नॉन-कम्पीट और पैसे लौटाने की शर्तें" },
+  "kyc-sms": { title: "बैंक KYC मैसेज", blurb: "“आज आपका खाता ब्लॉक हो जाएगा”" },
+  "gym-contract": { title: "जिम सदस्यता अनुबंध", blurb: "मुफ़्त ट्रायल जो 24 महीने के प्लान में बदल जाता है" },
+  "power-disconnection": { title: "बिजली कटने का नोटिस", blurb: "15 दिन में भरें वरना कनेक्शन कटेगा" },
+  "pay-or-quit": { title: "किराया भरो या घर छोड़ो नोटिस", blurb: "भरने या छोड़ने के लिए तीन दिन" },
+  "toll-text": { title: "बकाया टोल का मैसेज", blurb: "अमेरिका में सबसे ज़्यादा शिकायत वाला धोखा" },
+  "loan-app-threat": { title: "लोन ऐप की धमकी", blurb: "“आपके सभी कॉन्टैक्ट्स को मैसेज भेजेंगे”" },
+};
+
 export const SAMPLES: SampleDoc[] = [
   {
     id: "medical-bill",

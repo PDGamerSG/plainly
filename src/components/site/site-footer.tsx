@@ -10,6 +10,8 @@ const COPY = {
     product: "Product",
     analyze: "Analyze a document",
     compare: "Compare or check a bill",
+    scams: "Scams to know about",
+    guides: "Step-by-step guides",
     vault: "Deadline vault",
     api: "API and widget for teams",
     trust: "Trust",
@@ -21,6 +23,8 @@ const COPY = {
     product: "सेवाएँ",
     analyze: "दस्तावेज़ समझें",
     compare: "तुलना या बिल जाँच",
+    scams: "इन धोखों को पहचानें",
+    guides: "कदम-दर-कदम मार्गदर्शन",
     vault: "मेरे दस्तावेज़ और तारीखें",
     api: "संस्थाओं के लिए API और बटन",
     trust: "भरोसा",
@@ -43,6 +47,8 @@ export function SiteFooter() {
           <ul className="space-y-1.5 text-muted-foreground">
             <li><Link className="hover:text-foreground" href="/app">{c.analyze}</Link></li>
             <li><Link className="hover:text-foreground" href="/compare">{c.compare}</Link></li>
+            <li><Link className="hover:text-foreground" href="/scams">{c.scams}</Link></li>
+            <li><Link className="hover:text-foreground" href="/guides">{c.guides}</Link></li>
             <li><Link className="hover:text-foreground" href="/vault">{c.vault}</Link></li>
             <li><Link className="hover:text-foreground" href="/developers">{c.api}</Link></li>
           </ul>

@@ -6,7 +6,9 @@ import { ArchiveX, CalendarPlus, FileText, ShieldAlert, Trash2 } from "lucide-re
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { loadVault, removeFromVault, type VaultEntry } from "@/lib/client/vault";
+import { loadVault, mergeIntoVault, removeFromVault, type VaultEntry } from "@/lib/client/vault";
+import { analyzeWithRules, redact } from "@/lib/analysis";
+import { getSample } from "@/lib/samples";
 import { daysBetween, todayIso, type Evidence } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile } from "@/lib/ics";
@@ -24,6 +26,7 @@ const VV = {
     emptySub: "Analyze a document and press Save. Its deadlines will show up here as a single timeline.", sample: "Try a sample",
     coming: "Coming up", noUpcoming: "No upcoming dates.", day: "day", days: "days", docs: "Documents",
     scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", remove: "Remove",
+    examples: "Load example documents", loaded: "Four example documents added. Remove them any time.", example: "example",
   },
   hi: {
     back: "मेरे दस्तावेज़ों पर लौटें", noDates: "आगे की कोई तारीख नहीं है।", exported: "सभी आने वाली तारीखों वाली कैलेंडर फ़ाइल डाउनलोड हो गई।",
@@ -32,10 +35,24 @@ const VV = {
     emptySub: "कोई दस्तावेज़ समझें और “सेव करें” दबाएँ। उसकी सारी तारीखें यहाँ एक साथ दिखेंगी।", sample: "नमूना देखें",
     coming: "आने वाली तारीखें", noUpcoming: "आगे कोई तारीख नहीं।", day: "दिन", days: "दिन", docs: "दस्तावेज़",
     scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", remove: "हटाएँ",
+    examples: "उदाहरण दस्तावेज़ जोड़ें", loaded: "चार उदाहरण दस्तावेज़ जोड़े गए। जब चाहें हटा दें।", example: "उदाहरण",
   },
 };
 
 const EMPTY: VaultEntry[] = [];
+
+/** Fictional documents that show what a filled vault looks like. Analyzed locally with the rules engine. */
+const EXAMPLE_IDS = ["medical-bill", "lease", "tax-notice", "gym-contract"];
+function loadExamples(label: string) {
+  const now = Date.now();
+  const entries: VaultEntry[] = EXAMPLE_IDS.flatMap((id, i) => {
+    const sample = getSample(id);
+    if (!sample) return [];
+    const r = redact(sample.text);
+    return [{ id: `example-${id}`, savedAt: new Date(now - i * 60_000).toISOString(), fileName: `${sample.title} (${label})`, text: r.text, analysis: analyzeWithRules(r.text, { redactionCount: r.redactions.length }) }];
+  });
+  mergeIntoVault(entries);
+}
 let cache: { raw: string | null; entries: VaultEntry[] } = { raw: null, entries: EMPTY };
 
 function subscribe(cb: () => void) {
@@ -124,9 +141,19 @@ export function VaultView() {
           <ArchiveX className="size-8 text-muted-foreground" aria-hidden />
           <p className="font-medium">{L.empty}</p>
           <p className="max-w-sm text-sm text-muted-foreground">{L.emptySub}</p>
-          <Link href="/app?sample=tax-notice" className={cn(buttonVariants({ variant: "outline" }), "mt-2")}>
-            {L.sample}
-          </Link>
+          <div className="mt-2 flex flex-wrap justify-center gap-2">
+            <Button
+              onClick={() => {
+                loadExamples(L.example);
+                toast.success(L.loaded);
+              }}
+            >
+              {L.examples}
+            </Button>
+            <Link href="/app?sample=tax-notice" className={cn(buttonVariants({ variant: "outline" }))}>
+              {L.sample}
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
