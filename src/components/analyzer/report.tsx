@@ -78,9 +78,33 @@ const SEV_TEXT: Record<Severity, string> = {
 };
 const SEV_LABEL: Record<Severity, MsgKey> = { high: "sev.high", medium: "sev.medium", low: "sev.low" };
 
-export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
+/** Section list for a report, shared by the in-page section bar and the sidebar. */
+export function useReportNav(session: AnalysisSession): NavItem[] {
   const t = useT();
   const lang = useUiLang();
+  const a = session.analysis;
+  const termCount = useTermCount(session.text);
+  return useMemo(
+    () => [
+      { id: "actions", label: t("tab.actions"), count: a.actions.length },
+      { id: "flags", label: t("tab.flags"), count: a.risks.length, alert: a.risks.some((r) => r.severity === "high") },
+      { id: "dates", label: t("tab.dates"), count: a.deadlines.length },
+      { id: "money", label: t("tab.money"), count: a.money.length },
+      { id: "scam", label: t("tab.scam"), alert: a.scam.verdict !== "likely_safe" },
+      { id: "math", label: t("tab.math") },
+      { id: "words", label: t("tab.words"), count: termCount },
+      { id: "help", label: t("tab.help") },
+      { id: "letter", label: t("tab.letter") },
+      { id: "call", label: lang === "hi" ? "फ़ोन स्क्रिप्ट" : "Call script" },
+      { id: "ask", label: t("tab.ask") },
+      { id: "privacy", label: t("tab.privacy") },
+    ],
+    [t, a, termCount, lang],
+  );
+}
+
+export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
+  const t = useT();
   const { analysis: a } = session;
   const [saved, setSaved] = useState(Boolean(fromVault));
   const [speaking, setSpeaking] = useState(false);
@@ -101,23 +125,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
     [a],
   );
 
-  const navItems: NavItem[] = useMemo(
-    () => [
-      { id: "actions", label: t("tab.actions"), count: counts.actions },
-      { id: "flags", label: t("tab.flags"), count: counts.flags, alert: a.risks.some((r) => r.severity === "high") },
-      { id: "dates", label: t("tab.dates"), count: counts.dates },
-      { id: "money", label: t("tab.money"), count: counts.money },
-      { id: "scam", label: t("tab.scam"), alert: a.scam.verdict !== "likely_safe" },
-      { id: "math", label: t("tab.math") },
-      { id: "words", label: t("tab.words"), count: termCount },
-      { id: "help", label: t("tab.help") },
-      { id: "letter", label: t("tab.letter") },
-      { id: "call", label: lang === "hi" ? "फ़ोन स्क्रिप्ट" : "Call script" },
-      { id: "ask", label: t("tab.ask") },
-      { id: "privacy", label: t("tab.privacy") },
-    ],
-    [t, counts, a, termCount, lang],
-  );
+  const navItems = useReportNav(session);
 
   const exportCalendar = () => {
     if (!a.deadlines.length) return toast.info(t("toast.noDates"));
@@ -235,7 +243,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         </dl>
       </header>
 
-      <SectionNav items={navItems} />
+      <SectionNav items={navItems} className="lg:hidden" />
 
       <div className="space-y-6">
         {/* To do */}
