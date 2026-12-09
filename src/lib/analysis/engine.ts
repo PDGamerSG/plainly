@@ -274,6 +274,7 @@ function buildActions(a: {
   if (has("disconnection")) add("Call the provider before the cut-off date to ask for a payment arrangement or hardship protection.", "high");
   if (has("repossession")) add("Talk to the lender before a payment is missed to ask about a deferment or a new plan.", "medium");
   if (has("out_of_network")) add("Call your insurer and ask why this was not covered. Request an appeal if it should be.", "high");
+  if (a.docType === "medical_bill" && a.due) add("Ask the hospital for its financial assistance policy. Many give free or reduced care based on income.", "medium");
   if (has("response_required")) add("Send your response in a way you can prove (portal, tracked mail) and keep a copy.", "high");
   if (has("auto_renewal") || has("cancellation_notice")) add("Add the cancellation window to your calendar now.", "medium");
   if (has("arbitration")) add("Check for an arbitration opt-out window and decide whether to use it.", "medium");

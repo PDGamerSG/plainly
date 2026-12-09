@@ -36,3 +36,16 @@ describe("payment plans", () => {
     expect(addMonths("2027-01-31", 1)).toBe("2027-02-28");
   });
 });
+
+describe("poverty guidelines", () => {
+  it("matches the 2026 HHS figures", async () => {
+    const { povertyGuideline, percentOfPoverty, assistanceTier } = await import("@/lib/fpl");
+    expect(povertyGuideline(1)).toBe(15_960);
+    expect(povertyGuideline(4)).toBe(33_000);
+    expect(povertyGuideline(8)).toBe(55_720);
+    expect(percentOfPoverty(43_280, 2)).toBe(200);
+    expect(assistanceTier(200)).toBe("free_likely");
+    expect(assistanceTier(350)).toBe("discount_likely");
+    expect(assistanceTier(401)).toBe("ask_anyway");
+  });
+});
