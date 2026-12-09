@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, ScanText } from "lucide-react";
+import { Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, ScanText, FileText, Files } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ export interface InputOptions {
 }
 
 interface Props {
-  onSubmit: (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang }) => void;
+  onSubmit: (input: { text?: string; files?: File[]; options: InputOptions; fileName?: string; ocrLang?: OcrLang; separate?: boolean }) => void;
 }
 
 const LEVELS: { id: ReadingLevel; label: string; hint: string }[] = [
@@ -37,16 +37,23 @@ export function InputPanel({ onSubmit }: Props) {
   const [ocrLang, setOcrLang] = useState<OcrLang | null>(null);
   const lang = ocrLang ?? ocrLangFor(options.language);
 
-  /** Photos collect into a page tray so a multi-page letter reads as one document; other files go straight in. */
+  const [separate, setSeparate] = useState<boolean | null>(null);
+  /** With several PDFs or text files the default is separate documents; photos default to pages of one letter. */
+  const isSeparate = separate ?? pages.some((f) => !isImage(f));
+
+  /**
+   * A single PDF or text file goes straight in. Photos, and any group of
+   * files, collect in a tray: read as pages of one letter, or as separate
+   * documents that are each analyzed and saved to the vault.
+   */
   const addFiles = (list?: FileList | File[] | null) => {
     const files = [...(list ?? [])];
     if (!files.length) return;
-    const images = files.filter(isImage);
-    if (images.length === files.length) {
-      setPages((p) => [...p, ...images].slice(0, 10));
+    if (files.length === 1 && !isImage(files[0]) && pages.length === 0) {
+      onSubmit({ files, options, ocrLang: lang });
       return;
     }
-    onSubmit({ files, options, ocrLang: lang });
+    setPages((p) => [...p, ...files].slice(0, 10));
   };
 
   return (
@@ -124,10 +131,13 @@ export function InputPanel({ onSubmit }: Props) {
                 setPages((p) => p.filter((_, k) => k !== i));
               }}
               onAdd={() => camRef.current?.click()}
+              separate={isSeparate}
+              onSeparate={setSeparate}
               onRead={() => {
-                onSubmit({ files: pages, options, ocrLang: lang });
+                onSubmit({ files: pages, options, ocrLang: lang, separate: pages.length > 1 && isSeparate });
                 pages.forEach(releasePreview);
                 setPages([]);
+                setSeparate(null);
               }}
             />
           )}
@@ -269,6 +279,8 @@ function PageTray({
   onRemove,
   onAdd,
   onRead,
+  separate,
+  onSeparate,
 }: {
   pages: File[];
   ocrLang: OcrLang;
@@ -276,14 +288,17 @@ function PageTray({
   onRemove: (i: number) => void;
   onAdd: () => void;
   onRead: () => void;
+  separate: boolean;
+  onSeparate: (v: boolean) => void;
 }) {
-  const urls = pages.map(previewUrl);
+  const urls = pages.map((f) => (isImage(f) ? previewUrl(f) : null));
+  const noun = separate ? "document" : "page";
 
   return (
     <div className="mt-6 space-y-3 border-t border-border pt-5 text-left">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
-          {pages.length} {pages.length === 1 ? "page" : "pages"} ready
+          {pages.length} {pages.length === 1 ? noun : `${noun}s`} ready
         </p>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Text in photo
@@ -303,15 +318,20 @@ function PageTray({
       <ol className="flex gap-2 overflow-x-auto pb-1">
         {pages.map((f, i) => (
           <li key={`${f.name}-${i}`} className="relative shrink-0">
-            {urls[i] && (
+            {urls[i] ? (
               // eslint-disable-next-line @next/next/no-img-element -- local blob preview
-              <img src={urls[i]} alt={`Page ${i + 1}`} className="h-24 w-[4.5rem] rounded-md border border-border object-cover" />
+              <img src={urls[i]!} alt={`${noun} ${i + 1}`} className="h-24 w-[4.5rem] rounded-md border border-border object-cover" />
+            ) : (
+              <span className="flex h-24 w-[4.5rem] flex-col items-center justify-center gap-1 rounded-md border border-border bg-background px-1 text-center">
+                <FileText className="size-5 text-primary" aria-hidden />
+                <span className="line-clamp-2 text-[10px] break-all text-muted-foreground">{f.name}</span>
+              </span>
             )}
             <span className="absolute bottom-1 left-1 rounded bg-foreground/80 px-1 font-mono text-[10px] text-background">{i + 1}</span>
             <button
               type="button"
               onClick={() => onRemove(i)}
-              aria-label={`Remove page ${i + 1}`}
+              aria-label={`Remove ${noun} ${i + 1}`}
               className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-foreground text-background"
             >
               <X className="size-3" />
@@ -331,9 +351,38 @@ function PageTray({
           </li>
         )}
       </ol>
-      <Button onClick={onRead} className="w-full sm:w-auto">
-        <ScanText aria-hidden /> Read {pages.length === 1 ? "this page" : `all ${pages.length} pages`}
-      </Button>
+      {pages.length > 1 && (
+        <div className="inline-flex rounded-lg border border-border bg-background p-0.5 text-sm" role="radiogroup" aria-label="How to read these files">
+          {[
+            { v: false, label: "Pages of one letter" },
+            { v: true, label: "Separate documents" },
+          ].map((o) => (
+            <button
+              key={o.label}
+              type="button"
+              role="radio"
+              aria-checked={separate === o.v}
+              onClick={() => onSeparate(o.v)}
+              className={cn(
+                "rounded-md px-3 py-1.5 transition-colors",
+                separate === o.v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div>
+        <Button onClick={onRead} className="w-full sm:w-auto">
+          {separate && pages.length > 1 ? <Files aria-hidden /> : <ScanText aria-hidden />}
+          {separate && pages.length > 1
+            ? `Analyze ${pages.length} documents and save them`
+            : pages.length === 1
+              ? "Read this page"
+              : `Read all ${pages.length} pages`}
+        </Button>
+      </div>
     </div>
   );
 }

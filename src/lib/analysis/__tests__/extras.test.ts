@@ -165,3 +165,10 @@ describe("issuer guess", () => {
     expect(load("toll-text").a.title).not.toContain("[PHONE]");
   });
 });
+
+describe("short utility bills", () => {
+  it("classes a one-line water bill as a utility bill", () => {
+    const a = analyzeWithRules("City Water Utility. Statement date: December 1, 2026. Total amount due: $117.30. Please pay by January 10, 2027. Service may be disconnected if unpaid.", { now: NOW });
+    expect(a.docType).toBe("utility_bill");
+  });
+});
