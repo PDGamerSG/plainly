@@ -129,3 +129,33 @@ describe("assistance and credit letters", () => {
     expect(templateLetter("credit_dispute", a).body).toMatch(/investigate/);
   });
 });
+
+describe("text scam patterns", () => {
+  const scan = (t: string) => analyzeWithRules(redact(t).text, { now: NOW }).scam;
+  it("catches the most reported text scams", () => {
+    const toll = scan("E-ZPass: You have an unpaid toll balance of $4.15. Pay now at https://ezpass-tolls.top/pay to avoid a $50 late fee.");
+    expect(toll.signals.map((s) => s.id)).toContain("toll_bait");
+    expect(toll.verdict).not.toBe("likely_safe");
+    const job = scan("Hi! Part-time job opportunity, earn $300 per day. Just like videos and complete tasks. Contact us on WhatsApp.");
+    expect(job.signals.map((s) => s.id)).toContain("task_job");
+    const bank = scan("Chase Fraud Alert: Did you attempt a purchase of $1,249.00 at Best Buy? Reply YES or NO. If not, call 8005551234 now.");
+    expect(bank.signals.map((s) => s.id)).toContain("bank_impersonation");
+  });
+  it("recognises digital arrest scripts", () => {
+    const s = scan("This is CBI officer Sharma. A parcel containing drugs was booked with your Aadhaar. This is a money laundering case. Stay on the video call and do not tell anyone or you will be arrested.");
+    expect(s.signals.map((x) => x.id)).toContain("digital_arrest");
+    expect(s.verdict).toBe("likely_scam");
+  });
+  it("does not flag an ordinary toll statement as a scam", () => {
+    const s = analyzeWithRules(redact(getSample("lease")!.text).text, { now: NOW }).scam;
+    expect(s.verdict).toBe("likely_safe");
+  });
+});
+
+describe("toll text sample", () => {
+  it("is a likely scam", () => {
+    const a = load("toll-text").a;
+    expect(a.scam.verdict).toBe("likely_scam");
+    expect(a.scam.signals.map((s) => s.id)).toEqual(expect.arrayContaining(["toll_bait", "urgency", "reply_to_activate"]));
+  });
+});

@@ -293,6 +293,19 @@ Payment must be made by cashier's check or money order to Maple Court Property M
 
 Landlord / Agent: Maple Court Property Management LLC`,
   },
+  {
+    id: "toll-text",
+    title: "Unpaid toll text",
+    blurb: "The most reported scam text in the US",
+    text: `+1 (802) 555-0143
+Today 9:41 AM
+
+E-ZPass Notice: You have an outstanding toll balance of $6.99. To avoid a late fee of $50.00 and suspension of your driving privileges, pay within 24 hours:
+
+https://ezpass-tollpay.top/us
+
+(Reply Y and reopen this message to activate the link, or copy it into your browser.)`,
+  },
 ];
 
 export const getSample = (id: string | null | undefined) => SAMPLES.find((s) => s.id === id);

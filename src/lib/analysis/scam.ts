@@ -85,6 +85,48 @@ const SIGNALS: SignalRule[] = [
     weight: 12,
     pattern: /\b(package|parcel|shipment|delivery) (?:could not be delivered|is on hold|is pending|failed|redelivery|address (?:incomplete|invalid))\b/i,
   },
+  {
+    id: "toll_bait",
+    title: "Unpaid toll or fine with a payment link",
+    weight: 18,
+    pattern: /\b(unpaid (?:toll|tolls|road toll|fine|parking (?:fine|ticket))|toll (?:balance|violation|invoice) (?:is |remains )?(?:outstanding|overdue|due)|e-?z ?pass|sunpass|fastrak|txtag|peach pass|outstanding toll|fastag (?:blocked|recharge|kyc)|e-?challan)\b/i,
+  },
+  {
+    id: "task_job",
+    title: "Easy online job or tasks that pay too well",
+    weight: 20,
+    pattern: /\b(earn (?:up to )?[$₹£€]?\s?\d[\d,]*\s*(?:per|a|\/)\s*(?:day|hour)|work from home (?:and )?earn|(?:like|rate|review) (?:videos|products|hotels|apps) (?:and|to) earn|daily (?:salary|commission)|part[- ]time job (?:offer|opportunity).{0,40}(?:whatsapp|telegram)|complete (?:simple )?tasks)\b/i,
+  },
+  {
+    id: "wrong_number",
+    title: "Friendly 'wrong number' opener from a stranger",
+    weight: 10,
+    pattern: /\b(is this [A-Z][a-z]+\?|sorry,? (?:wrong number|i (?:think i )?(?:have|got) the wrong number)|did we meet at|long time no see,? (?:how are you|remember me))/i,
+  },
+  {
+    id: "investment_promise",
+    title: "Guaranteed or very high investment returns",
+    weight: 24,
+    pattern: /\b(guaranteed (?:returns?|profit|income)|double your (?:money|investment)|risk[- ]free (?:returns?|investment|profit)|\d{2,3}% (?:daily|weekly|monthly) (?:returns?|profit)|trading (?:signals|group|mentor)|vip (?:trading|investment) group)\b/i,
+  },
+  {
+    id: "digital_arrest",
+    title: "Officials threatening you over a video call or parcel",
+    weight: 30,
+    pattern: /\b(digital arrest|(?:cbi|ed|ncb|narcotics|customs|cyber cell|trai|crime branch) (?:officer|official|department|case)|parcel (?:contains|containing|with) (?:drugs|illegal|contraband|passports)|money laundering case|(?:stay|remain) on (?:the )?video call|your (?:aadhaar|sim|number) (?:is |has been )?(?:linked|used) (?:in|for|to) (?:a )?(?:crime|illegal))\b/i,
+  },
+  {
+    id: "reply_to_activate",
+    title: "Asks you to reply so a blocked link starts working",
+    weight: 18,
+    pattern: /\breply (?:with )?["'(]?(?:y|yes|1)\b["')]?.{0,60}\b(?:activate|enable|open|click) (?:the |this )?link|copy (?:the |this )?link into your browser\b/i,
+  },
+  {
+    id: "bank_impersonation",
+    title: "Claims to be your bank's fraud team",
+    weight: 14,
+    pattern: /\b((?:bank|card) fraud (?:alert|department|team)|did you (?:attempt|authori[sz]e|make) (?:a |this )?(?:purchase|transaction|payment)|reply (?:yes|y) or (?:no|n)|suspicious (?:transaction|activity) (?:on|in) your (?:account|card))\b/i,
+  },
 ];
 
 const SHORTENERS = /\b(bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|cutt\.ly|ow\.ly|shorturl\.at|tiny\.cc|goo\.su)\b/i;
