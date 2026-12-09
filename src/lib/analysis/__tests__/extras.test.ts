@@ -159,3 +159,9 @@ describe("toll text sample", () => {
     expect(a.scam.signals.map((s) => s.id)).toEqual(expect.arrayContaining(["toll_bait", "urgency", "reply_to_activate"]));
   });
 });
+
+describe("issuer guess", () => {
+  it("does not treat a masked phone or timestamp line as the sender", () => {
+    expect(load("toll-text").a.title).not.toContain("[PHONE]");
+  });
+});
