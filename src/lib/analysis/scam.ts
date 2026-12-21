@@ -1,5 +1,6 @@
 import type { ScamAssessment, ScamSignal } from "./types";
 import { evidenceFor, segmentAt, type Segment } from "./extract";
+import { readsLikeScam } from "./wording";
 
 /**
  * How a signal works in a scam. The hook is the story (a prize, a threat, a
@@ -875,6 +876,12 @@ export function assessScam(text: string, segs: Segment[], opts: { isMessage: boo
   // A long contract that mentions "password" once is not a scam, but one with a hook and an ask might be.
   if (!opts.isMessage) score *= paired ? 0.75 : 0.55;
   score = Math.max(0, Math.min(100, Math.round(score)));
+  // Wording alone is weak evidence: it can ask for care, never call something a scam.
+  const wording = opts.isMessage && score < SCAM_THRESHOLDS.be_careful ? readsLikeScam(text, segs) : undefined;
+  if (wording) {
+    score = SCAM_THRESHOLDS.be_careful + 5;
+    kept.push({ id: "wording", title: "Reads like known scam messages", weight: 20, role: "tone", evidence: evidenceFor(wording) });
+  }
   const verdict = score >= SCAM_THRESHOLDS.likely_scam ? "likely_scam" : score >= SCAM_THRESHOLDS.be_careful ? "be_careful" : "likely_safe";
   const signals: ScamSignal[] = kept.map(({ id, title, weight, evidence }) => ({ id, title, weight, evidence }));
   signals.sort((a, b) => b.weight - a.weight);

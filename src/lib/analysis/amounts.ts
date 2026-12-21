@@ -59,7 +59,7 @@ const PAY_ORDER =
 /** "of which we pay £640": somebody else is paying. */
 const OTHERS_PAY = /\b(?:we|they|he|she|it|insurer|insurance|plan|scheme|company|employer|landlord|council)\b(?:['’](?:ll|ve))?(?: \w+){0,2} (?:pay|paid|cover|send|transfer|settle)\w{0,3}\b[^.$₹£€]{0,20}$/i;
 /** "making £84 in all", "comes to £96.00" */
-const ADDS_UP_BEFORE = /\b(?:making|totall?ing|(?:comes?|adds?|works out|amount(?:s|ing)?)(?: up)? (?:to|at)|bringing (?:\w+ ){1,4}to)(?: a total of)?\s*$/i;
+const ADDS_UP_BEFORE = /\b(?:mak(?:es|ing)|totall?ing|(?:comes?|adds?|works out|amount(?:s|ing)?)(?: up)? (?:to|at)|bringing (?:\w+ ){1,4}to)(?: a total of)?\s*$/i;
 const ADDS_UP_AFTER = /^\W{0,3}(?:in (?:all|total)|altogether|all in)\b/i;
 /** "12 monthly payments of", "three equal parts of", "your next payment will be". */
 const ONE_OF_SEVERAL =
@@ -79,10 +79,10 @@ const THRESHOLD = /\b(?:reach\w{0,3}|exceed\w{0,3}|over|above|below|under|(?:mor
 const SHARE_AFTER = /^\W{0,3}(?:each\b(?! (?:month|week|year|day))|per (?:person|child|head|pupil|student|family|household|flat|unit)\b|from you\b|(?:is )?your (?:half|share|part)\b)/i;
 /** Figures that describe the reader, the cover or the account. Nobody asks for these. */
 const NOT_A_PRICE =
-  /\b(?:cover(?:age)?|insured|liability|property|dwelling|contents|deductible|excess|limit|line|principal|loan|assessed|assessment|market|valu\w{1,6}|income|salary|wages?|earn\w{0,4}|bonus|gross|net pay|sanctioned|saved?|savings|discount|rebate|allowance|held|refund\w{0,3}|billed|gift|donat\w{1,4}|purchase|spent|spend|worth|points|credit|available|approved|settled|paid|compensation|scholarship|adjustment|allowed|rate|cap|pay you)\b[^.$₹£€]{0,25}$/i;
+  /\b(?:cover(?:age)?|insured|liability|property|dwelling|contents|deductible|excess|limit|line|principal|loan|assessed (?:value|at)|market|valu\w{1,6}|income|salary|wages?|earn\w{0,4}|bonus|gross|net pay|sanctioned|saved?|savings|discount|rebate|allowance|held|refund\w{0,3}|billed|gift|donat\w{1,4}|purchase|spent|spend|worth|points|credit|available|approved|settled|paid|compensation|scholarship|adjustment|allowed|rate|cap|pay you)\b[^.$₹£€]{0,25}$/i;
 const CREDIT_LINE = /\b(?:credit|discount|rebate|paid|payments?|received|adjustments?|scholarship|waiver|refund|subsidy|deposit|advance|concession|less|TDS|with(?:holding|held))\b/i;
 const MINIMUM = /\bmin(?:imum|\.)?\b/i;
-const CONDITIONAL = /\b(?:if|unless|up to|would|could|estimated|for example|e\.g\.|avoid|save|instead of|limit|credit (?:line|limit)|deductible|maximum)\b/i;
+const CONDITIONAL = /\b(?:if|unless|further|future|up to|would|could|estimated|for example|e\.g\.|avoid|save|instead of|limit|credit (?:line|limit)|deductible|maximum)\b/i;
 const PENALTY = /\b(?:late|returned|re-?connection|bounce|cancell?ation|termination|joining|overdue|dishonou?r)\b[^.$₹£€]{0,30}\b(?:fee|charge|fine|penalty|surcharge)s?\b/i;
 const RECURRING = /^\W{0,4}(?:a|an|per|each|every)\s?(?:month|mo|week|fortnight|quarter|year|yr|day|annum|hour|unit)\b/i;
 const SETTLED_BEFORE = /\b(?:paid|received|credited|debited|refund(?:ed)?|reimbursed|deposited|sent you|we(?:'ve| have) sent|waive)\b[^.$₹£€]{0,28}$/i;
@@ -91,7 +91,9 @@ const SETTLED_AFTER = /^\W{0,3}(?:(?:was|has been|have been|is|were)\s)?(?:alrea
 const CLAIMED = /\b(?:plaintiff|claimant|petitioner)\b[^.]{0,60}\b(?:says?|claims?|alleges?|states?|seeks?|demands?)\b[^.]{0,60}$/i;
 
 const DUE_AFTER =
-  /^[^.$₹£€]{0,60}\b(?:is|are|falls|now|remains?|must be|should be|needs? to be|has to be|to be) (?:now |still )?(?:due|payable|owed|needed|required|outstanding|overdue|unpaid|paid|in arrears)\b|^\W{0,4}(?:now |still )?(?:due|payable|in arrears|outstanding|overdue|unpaid|left to pay|to pay)\b/i;
+  /^[^.$₹£€]{0,60}\b(?:is|are|falls|now|remains?|must be|should be|needs? to be|has to be|to be) (?:now |still )?(?:due|payable|owed|needed|required|outstanding|overdue|unpaid|paid|in arrears)\b|^\W{0,4}(?:now |still )?(?:due|payable(?! in (?:\w+ ){1,4}(?:parts|instal?lments|payments)\b)|in arrears|outstanding|overdue|unpaid|left to pay|to pay)\b/i;
+/** "£180 (by 7 January 2027)" */
+const DATED_AFTER = /^\W{0,4}(?:by|before|on or before|due(?: on| by)?)\s{1,2}(?:the )?(?:\d|\p{Lu})/u;
 const WILL_TAKE_AFTER = /^[^.$₹£€]{0,60}\bwill be (?:presented|debited|charged|collected|deducted|taken|billed|withdrawn)\b/i;
 const WILL_TAKE_BEFORE = /\b(?:will|we'll|we’ll|going to|shall) (?:automatically )?(?:be )?(?:charged?|collect(?:ed)?|debit(?:ed)?|take|taken|bill(?:ed)?|renew(?: at| for)?|deduct(?:ed)?)\b[^.$₹£€]{0,20}$/i;
 const FAILED_TO_TAKE = /\b(?:tried|trying|attempt\w{0,3}|unable|couldn['’]?t|could not|failed) (?:to )?(?:collect|charge|process|take|debit)\b[^.$₹£€]{0,30}$/i;
@@ -108,10 +110,10 @@ const ASKS_FOR_PAYMENT = /\b(?:(?:please|kindly|must|need to|should) (?:\w+ )?(?
 
 /** Looser signs that the reader has something to pay. Only used once no amount is named. */
 const READER_PAYS =
-  /\b(?:pay|payable|paying|repayments?|payments? (?:by|on|before|is|was|are|must|should|will|due|plan|slip|has|did)|(?:your|our|first|next|monthly|of|full|this|make|arrange) (?:\w+ )?payments?|instal?lments?|(?:charge|fee|fine|cost|bill) (?:is|for)|(?:we|i) (?:ask for|require|need)|(?:to be|not been|not yet|needs? to be|must be) (?:paid|settled|cleared)|paid by|due|owe[ds]?|owing|overdue|arrears|remit|deposit the|renew(?:al|ed|s)?|settle|direct debit|bank transfer|(?:receive|reach(?:ed)?|with) (?:it|this|us|the balance|(?:your |the )?payment)|needed|from you|send (?:it|me|us|your (?:share|half)))\b/i;
+  /\b(?:pay|payable|paying|repayments?|payments? (?:by|on|before|is|was|are|must|should|will|due|plan|slip|has|did)|(?:your|our|first|next|monthly|of|full|this|make|arrange) (?:\w+ )?payments?|instal?lments?|(?:charge|fee|fine|cost|bill) (?:is|for)|(?:we|i) (?:ask for|require|need)|(?:to be|not been|not yet|needs? to be|must be) (?:paid|settled|cleared)|paid by|due|owe[ds]?|owing|overdue|arrears|remit|deposit the|renew(?:al|ed|s)?|settle|direct debit|bank transfer|venmo|zelle|paypal|(?:receive|reach(?:ed)?|with) (?:it|this|us|the balance|(?:your |the )?payment)|needed|from you|be with (?:me|us)|send (?:it|me|us|your (?:share|half)))\b/i;
 /** Texts that name prices without asking for them: quotes, payslips, loan offers, order updates, alerts about money already spent. */
 const NOT_A_DEMAND =
-  /\b(?:no action (?:is )?(?:needed|required)|estimate|quotation|quote|loan offer|borrow|fixed deposit|matur(?:es|ity)|payslip|pay ?stub|salary|wages?|offer of employment|jur(?:y|ors?)|donat(?:e|ion)|if you are able to give|(?:order|booking) (?:\S+ )?(?:has |is |was |been ){0,2}(?:confirmed|shipped|dispatched|placed|delivered)|loan (?:has been |is )?(?:sanctioned|approved)|(?:purchase|transaction|withdrawal) of|(?:debited|withdrawn|spent|credited) (?:from|at|on|to)|a\/c)\b/i;
+  /\b(?:no action (?:is )?(?:needed|required)|estimate|quotation|quote|loan offer|borrow|fixed deposit|matur(?:es|ity)|pay (?:award|rise)|payslip|pay ?stub|salary|wages?|offer of employment|jur(?:y|ors?)|donat(?:e|ion)|if you are able to give|(?:order|booking) (?:\S+ )?(?:has |is |was |been ){0,2}(?:confirmed|shipped|dispatched|placed|delivered)|loan (?:has been |is )?(?:sanctioned|approved)|(?:purchase|transaction|withdrawal) of|(?:debited|withdrawn|spent|credited) (?:from|at|on|to)|a\/c)\b/i;
 /** A bank statement ends in the reader's own money. */
 const BANK_STATEMENT = /\bmoney (?:in|out)\b|\bwithdrawals?\b|\binterest (?:earned|added|paid to you)\b/i;
 /** Money coming the other way. */
@@ -227,6 +229,7 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
     const dates = findDates(`${after}`, new Date(`${ctx.today}T12:00:00Z`)).map((d) => d.iso);
     const scheduled =
       DUE_AFTER.test(after) ||
+      (price && dates.length > 0 && DATED_AFTER.test(after)) ||
       WILL_TAKE_AFTER.test(after) ||
       WILL_TAKE_BEFORE.test(near) ||
       FAILED_TO_TAKE.test(near) ||
