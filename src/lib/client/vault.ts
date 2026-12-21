@@ -49,6 +49,11 @@ export function updateVaultEntry(id: string, patch: Partial<Pick<VaultEntry, "st
   persist(loadVault().map((e) => (e.id === id ? { ...e, ...patch, updatedAt: new Date().toISOString() } : e)));
 }
 
+/** Swaps in a better analysis of the same document, keeping its status and notes. */
+export function replaceVaultAnalysis(id: string, analysis: Analysis, text: string) {
+  persist(loadVault().map((e) => (e.id === id ? { ...e, analysis, text } : e)));
+}
+
 export function removeFromVault(id: string) {
   persist(loadVault().filter((e) => e.id !== id));
 }

@@ -5,6 +5,7 @@ import { Banknote, CalendarClock, Check, ShieldAlert, TriangleAlert } from "luci
 import { cn } from "@/lib/utils";
 import { daysBetween, formatMoney, todayIso, type Analysis, type ActionItem, type Severity } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
+import { DONE_PREFIX } from "@/lib/doc-progress";
 import { useUiLang } from "@/lib/i18n";
 import { jumpTo } from "./report-section";
 
@@ -113,7 +114,6 @@ export function AtAGlance({ a }: { a: Analysis }) {
   );
 }
 
-const DONE_PREFIX = "plainly.done.";
 const subscribe = (cb: () => void) => {
   window.addEventListener("plainly:done", cb);
   window.addEventListener("storage", cb);

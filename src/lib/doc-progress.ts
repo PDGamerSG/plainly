@@ -47,3 +47,6 @@ export function summarizeDoc(a: Analysis, status: DocStatus | undefined, today: 
     finished: progress === "paid" || progress === "done" || progress === "scam",
   };
 }
+
+/** localStorage key prefix for the ticked to-do items of one report. */
+export const DONE_PREFIX = "plainly.done.";

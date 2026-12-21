@@ -44,6 +44,7 @@ import { DocTracking } from "./doc-tracking";
 import { saveToVault, useVault } from "@/lib/client/vault";
 import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
+import { AiStatus } from "./ai-status";
 import { ScamMeter } from "./scam-meter";
 import { AskSection, LetterSection, MathSection } from "./report-extras";
 import { HelpSection, WordsSection, useTermCount } from "./report-guide";
@@ -228,14 +229,15 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{a.facts.find((f) => f.label === "Type")?.value}</Badge>
           {a.sources.includes("ai") ? (
-            <Badge variant="outline" className="gap-1">
-              <Sparkles className="size-3" aria-hidden /> AI + rules{a.model ? ` · ${a.model}` : ""}
+            <Badge variant="outline" className="gap-1" title={a.model}>
+              <Sparkles className="size-3" aria-hidden /> {t("r.aiAndRules")}
             </Badge>
           ) : (
             <Badge variant="outline">{t("r.rulesEngine")}</Badge>
           )}
           <span className="text-xs text-muted-foreground">{a.stats.readingMinutes} {t("r.minSaved")}</span>
         </div>
+        <AiStatus session={session} reportId={fromVault ? undefined : reportId} />
         <h1 className="font-display text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{a.title}</h1>
         <div
           className={cn(

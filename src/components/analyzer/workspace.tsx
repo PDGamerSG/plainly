@@ -7,42 +7,18 @@ import { InputPanel, type InputOptions } from "./input-panel";
 import { ProcessingView, type Step } from "./processing-view";
 import { Report } from "./report";
 import { DocumentView } from "./document-view";
-import { analyzeWithRules, redact, type Analysis, type Evidence, type Redaction } from "@/lib/analysis";
-import { todayIso } from "@/lib/analysis/extract";
+import type { Analysis, Evidence, Redaction } from "@/lib/analysis";
 import { getSample } from "@/lib/samples";
 import { getScam } from "@/lib/scam-library";
 import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
 import { saveToVault } from "@/lib/client/vault";
 import { readUiLang } from "@/lib/i18n";
+import { MAX_CHARS } from "@/lib/analysis/request";
 import { saveReport } from "@/lib/client/report-store";
+import { analyzeOnDevice, explainWithAi, finishReport } from "@/lib/client/analyze";
 
 /** Toasts fire outside render, so they read the saved interface language directly. */
 const hi = () => readUiLang() === "hi";
-
-/** Mask locally, then analyze on the server, falling back to the in-browser rules engine. */
-async function analyzeText(raw: string, options: InputOptions) {
-  const { text, redactions } = redact(raw);
-  try {
-    const res = await fetch("/api/analyze", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        text,
-        redactionCount: redactions.length,
-        language: options.language,
-        readingLevel: options.readingLevel,
-        useAi: options.useAi,
-        today: todayIso(),
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "Analysis failed.");
-    return { analysis: data.analysis as Analysis, text: (data.text as string) ?? text, redactions, warning: data.warning as string | undefined, local: false };
-  } catch (err) {
-    if (err instanceof Error && /too long|more text/i.test(err.message)) throw err;
-    return { analysis: analyzeWithRules(text, { redactionCount: redactions.length }), text, redactions, warning: undefined, local: true };
-  }
-}
 
 export interface AnalysisSession {
   analysis: Analysis;
@@ -51,6 +27,10 @@ export interface AnalysisSession {
   redactions: Redaction[];
   fileName?: string;
   options: InputOptions;
+  /** The rules report is showing and the AI version has not arrived yet. */
+  pendingAi?: boolean;
+  /** The AI version was asked for and could not be had. */
+  aiFailed?: boolean;
 }
 
 type State =
@@ -96,7 +76,8 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
         setStep(`doc-${i}`, "active");
         try {
           const read = await ingestFile(files[i], (p) => setState((s) => (s.kind === "processing" ? { ...s, ingest: { ...p, message: `${files[i].name}: ${p.message}` } } : s)), { ocrLang });
-          const r = await analyzeText(read.text, options);
+          const local = analyzeOnDevice(read.text, options);
+          const r = options.useAi ? await explainWithAi(local) : local;
           saveToVault({ analysis: r.analysis, text: r.text, fileName: files[i].name });
           saved++;
           setStep(`doc-${i}`, "done");
@@ -132,22 +113,19 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
         setStep("read", "done");
         setStep("mask", "active");
       }
-      await new Promise((r) => setTimeout(r, 250));
-      setStep("mask", "done");
-      setStep("analyze", "active");
-      const r = await analyzeText(raw, input.options);
-      if (r.warning) toast.warning(r.warning);
-      if (r.local) toast.info(hi() ? "इसी डिवाइस पर अपने नियम-इंजन से समझाया गया।" : "Analyzed on this device with the built-in rules engine.");
-      const { analysis, redactions } = r;
-      const finalText = r.text;
-      setStep("analyze", "done");
-      const session: AnalysisSession = { analysis, text: finalText, redactions, fileName, options: input.options };
+      if (raw.trim().length > MAX_CHARS) throw new Error(hi() ? "यह दस्तावेज़ बहुत लंबा है। कृपया एक हिस्सा चुनें।" : "That document is too long. Try one section of it.");
+      const session = analyzeOnDevice(raw, input.options, fileName);
       if (embedded) {
         setState({ kind: "result", session });
+        if (session.pendingAi) {
+          const next = await explainWithAi(session);
+          setState((s) => (s.kind === "result" && s.session === session ? { kind: "result", session: next } : s));
+        }
         return;
       }
-      // Each analysis gets its own page with every section on it.
+      // Each analysis gets its own page with every section on it. It opens now; the AI wording follows.
       const id = saveReport(session);
+      void finishReport(id);
       if (input.fromLink) router.replace(`/report/${id}`);
       else router.push(`/report/${id}`);
     } catch (err) {
