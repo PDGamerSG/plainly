@@ -9,7 +9,7 @@ Plainly is a quiet workbench: zinc neutrals, one warm amber accent that works li
 | `--background` | white | zinc 950 | Page |
 | `--card` | zinc 50 | zinc 900 | Panels, tables, inputs on cards |
 | `--primary` | zinc 900 | amber `#f5b85a` | Solid buttons |
-| `--brand` | amber `#b45309` | amber `#f5b85a` | Active navigation, the lead figure, links and small icons |
+| `--brand` | amber `#9f4807` | amber `#f5b85a` | Active navigation, the lead figure, links and small icons |
 | `--highlight` | `#fcd779` | `#f5b85a` | `.mark`: quoted evidence and the word "Plainly." in the headline |
 | `--risk-high` / `--risk-medium` / `--risk-low` | red / orange / blue | lighter tints | Flags, overdue dates, status pills |
 | `--safe` | green | mint | Low scam scores, "on track" |

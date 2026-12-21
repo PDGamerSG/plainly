@@ -4,7 +4,7 @@ What each page of Plainly does, in the order a new visitor meets them. Everythin
 
 ## Why Plainly exists
 
-Paperwork is where people lose money quietly. US consumers reported a record $15.9 billion in fraud losses in 2025 (FTC), and 43% of US adults say they have received a medical or dental bill they believed was wrong (KFF). On top of that come billing errors nobody checked, auto-renewals nobody noticed, late fees from deadlines buried on page three, and appeals never filed because the letter was unreadable. The people hit hardest have the least time, the least legal help, and often a different first language.
+Paperwork is where people lose money quietly. US consumers reported a record $15.9 billion in fraud losses in 2025 (FTC), and 43% of US adults said in a 2022 KFF survey that they had received a medical or dental bill they thought contained an error. On top of that come billing errors nobody checked, auto-renewals nobody noticed, late fees from deadlines buried on page three, and appeals never filed because the letter was unreadable. The people hit hardest have the least time, the least legal help, and often a different first language.
 
 ## Home (`/`)
 
@@ -55,9 +55,21 @@ Saved documents and one timeline of every upcoming date. Export all dates to a c
 - **Old vs new version:** paste or upload two versions of a contract. Every changed amount, rate and period is marked worse or better, with new risky terms, moved dates and a word-level diff.
 - **Bill vs insurance statement:** checks each line of a hospital bill against the insurer's Explanation of Benefits and shows how much more the bill asks for.
 
+## Practice (`/practice`)
+
+**Real or scam?** shows eight messages, half of them genuine. Choose for each one, and Plainly marks the words that gave it away and explains why. The result counts scams caught and genuine messages trusted separately. **Remind me in 3 months** downloads a calendar entry, because the benefit of practice fades.
+
+**Rehearse a call** plays the other side of a phone call about a sample document. To practice with your own, open it in Plainly and go to **Call script** in its report. Speak or type. The checklist fills in as you raise each point, **Give me a line** suggests what to say next, and the speaker button turns the spoken replies on or off. End the call to see what you missed. Nothing reaches a real company. With an AI model connected, your words are masked and sent to it so the reply fits what you said.
+
 ## Scams (`/scams`) and Guides (`/guides`)
 
 Twelve scams common in the US and India with warning signs, what to do and an example to analyze. Six step-by-step guides: medical bills, debt collectors, cancelling, after paying a scammer, tax notices and leases.
+
+## On your phone, and offline
+
+Install Plainly from the browser menu ("Install app" or "Add to Home screen"). On Android, and in Chrome or Edge on a computer, it then appears in the share menu of other apps, so a text message, photo or PDF can be sent straight to it. The file is handled on the device. iPhones do not offer this to web apps.
+
+After one visit the pages also open without a connection. Reports come from the built-in rules, and **Try AI again** adds the AI explanation once you are back online.
 
 ## Everywhere
 

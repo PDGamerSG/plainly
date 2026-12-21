@@ -8,7 +8,7 @@ const PAGES = "plainly-pages-1";
 const ASSETS = "plainly-assets-1";
 const SHARED = "plainly-shared";
 /** /report is the report page without an id; it reads the real one from the address. */
-const SHELL = ["/app", "/practice", "/vault", "/compare", "/scams", "/guides", "/report"];
+const SHELL = ["/app", "/report", "/practice", "/vault", "/compare", "/scams", "/guides"];
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -26,29 +26,29 @@ self.addEventListener("message", (event) => {
   if (event.data === "plainly:precache") event.waitUntil(precache());
 });
 
-/** Fetches the main pages and the scripts and styles they name, so a later visit works offline. */
+/**
+ * Fetches the main pages and the scripts and styles they name, so a later visit works offline.
+ * A page is stored only after its files are, so every stored page can run.
+ */
 async function precache() {
   const pages = await caches.open(PAGES);
-  const wanted = new Set();
+  const assets = await caches.open(ASSETS);
   for (const path of SHELL) {
     try {
       const res = await fetch(path, { credentials: "same-origin" });
       if (!res.ok || res.redirected) continue;
       const html = await res.clone().text();
+      const files = new Set(Array.from(html.matchAll(/\/_next\/static\/[^"'\\\s)>]+/g), (m) => m[0]));
+      await Promise.all(
+        Array.from(files, async (url) => {
+          if (await assets.match(url)) return;
+          const file = await fetch(url);
+          if (file.ok) await assets.put(url, file);
+        }),
+      );
       await pages.put(path, res);
-      for (const m of html.matchAll(/\/_next\/static\/[^"'\\\s)>]+/g)) wanted.add(m[0]);
     } catch {
       return; // Offline already: keep what is stored.
-    }
-  }
-  const assets = await caches.open(ASSETS);
-  for (const url of wanted) {
-    if (await assets.match(url)) continue;
-    try {
-      const res = await fetch(url);
-      if (res.ok) await assets.put(url, res);
-    } catch {
-      return;
     }
   }
   // Old builds leave files behind. The oldest entries come first.

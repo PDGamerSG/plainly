@@ -8,8 +8,7 @@ async function ready(page: Page) {
       () =>
         page.evaluate(async () => {
           const page = await (await caches.open("plainly-pages-1")).match("/report");
-          const assets = await (await caches.open("plainly-assets-1")).keys();
-          return Boolean(navigator.serviceWorker.controller && page && assets.length > 10);
+          return Boolean(navigator.serviceWorker.controller && page);
         }),
       { timeout: 45_000 },
     )

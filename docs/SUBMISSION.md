@@ -13,89 +13,117 @@ Copy each section into the matching Devpost field.
 - Live demo: https://plainly.pallabdas.me
 - Source code: https://github.com/PDGamerSG/plainly
 - Video: (add link)
+- Try it in 30 seconds: open https://plainly.pallabdas.me/app?sample=medical-bill, read the bottom line, then press "Start the call" in the Call script section.
 
 ---
 
 ## Inspiration
 
-Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported a record $15.9 billion in fraud losses in 2025, according to the FTC; Indians lost around ₹20,000 crore to cyber fraud the same year; and 43% of US adults say they have received a medical or dental bill they believed was wrong (KFF).
+Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported a record $15.9 billion in fraud losses in 2025, according to the FTC; about ₹22,495 crore in cyber fraud losses was reported in India the same year; and in a 2022 KFF survey, 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
 
 People with lawyers, accountants or a relative who "reads this stuff" are protected. Everyone else guesses. We wanted to give everyone that friend.
 
+One finding shaped the practice call. In a US study, 73.7% of people who contacted a billing office about a suspected mistake got it corrected, and 86.1% of those who contacted no one did not think it would make a difference (JAMA Health Forum, 2024). So explaining the document is only half the job. Plainly also helps you make the call.
+
+## Who it is for
+
+Older adults, people reading in a second language, and the family members and caseworkers who help them. Anyone who has looked at a bill or a contract and signed anyway.
+
 ## What it does
 
-You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. Plainly:
+You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A full report opens in about a second, and says what to do first.
 
-- masks personal details on your device before anything is analyzed;
-- writes a one-line bottom line and a plain summary, in 12 languages and three reading levels;
-- lists every deadline, including computed ones like "within 30 days of the notice date" or "60 days' notice before the lease ends", and exports them to your calendar with reminders;
-- lists every amount and recalculates the math (line items vs. amount due, savings if a duplicate charge is removed, interest, rent increases), with Wolfram|Alpha verification;
-- flags risky terms such as auto-renewal, binding arbitration, collections threats, rate jumps, early termination fees and out-of-network charges, and catches duplicate charges;
-- scores scam risk from pressure tactics, threats, gift card or crypto requests, OTP requests and lookalike links;
-- answers your questions using only the document, with quotes;
-- drafts the reply: dispute, itemized bill request, payment plan, appeal, cancellation, debt validation, or a scam report;
-- compares two versions of a document (a lease and its renewal, last year's policy and this year's) and shows every changed number, marked worse or better;
-- explains the jargon it finds and points you to free official help for your country;
-- reads the result in 10 Indian languages, reads it aloud, and takes spoken questions (Sarvam AI);
-- checks links, sender domains and phone numbers against scams other people reported, in a Neo4j graph, and lets you report one to warn others;
-- plans payments for what you owe and drafts the payment-plan request;
-- flags the notices with the worst outcomes if ignored: shut-offs, evictions, repossessions and court summons;
-- reads multi-page letters from several photos, including Hindi and other Indian scripts;
-- adds an "Explain this" button to any partner website with one script tag;
-- lets you ask someone you trust before paying, by WhatsApp, text or email;
-- checks whether a US hospital bill may qualify for financial assistance, and drafts the application;
-- catches the most reported text scams: fake tolls, task jobs, bank fraud alerts, wrong-number openers and India's digital arrest calls;
-- works fully in Hindi, from the menus to the explanation, glossary and help text (with Sarvam AI);
-- explains any sentence you select, using only the document;
-- checks a medical bill against the insurance statement and shows how much more it asks for;
-- explains insurance claim codes such as CO-45 and flags charges the provider should absorb;
-- detects illegal loan-app recovery threats in India and points to RBI Sachet;
-- includes a library of 12 common scams in the US and India and six step-by-step guides, each linked to the right tool;
-- keeps a vault with one timeline of every upcoming date across your documents, with an encrypted backup you can restore on another device.
+**Then you rehearse.** Plainly plays the billing office, insurer, landlord or gym, using your own document. It pushes back once ("Shall I take your card details?"), and a checklist fills in as you raise each point. At the end you see what you missed and how to say it. For a scam message it plays the scammer, and tells you if you gave in.
+
+**And you train your eye.** "Real or scam?" mixes scams with genuine messages and marks the exact words that gave each one away. It scores both catching scams and trusting real messages, because doubting everything means missing real bills. In a study of 712 adults, interactive practice helped people tell scam emails from real ones and written tips did not (Robb and Wendel, 2021).
+
+**It reads and explains**
+
+- Takes PDFs, multi-page photos and pasted text, including Hindi and other Indian scripts. Personal details are masked on your device first.
+- Gives a one-line answer and a plain summary, in 12 languages and three reading levels, and reads it aloud.
+- Finds every amount and deadline, including computed ones like "60 days' notice before the lease ends", and exports dates to your calendar.
+- Checks the math and catches duplicate charges, with Wolfram|Alpha as a second check.
+- Flags auto-renewal, arbitration, rate jumps, shut-offs, evictions and court dates, and explains jargon and insurance denial codes.
+
+**It helps you act**
+
+- Drafts ten kinds of reply: dispute, itemized bill, payment plan, appeal, cancellation, debt validation and more.
+- Checks whether a US hospital bill may qualify for financial assistance, and points to free official help where you live.
+- Compares a lease with its renewal, or a medical bill with the insurance statement, line by line.
+- Lets you ask someone you trust before you pay.
+
+**It watches for scams**
+
+- Shows why a message looks like a scam, including fake tolls, task jobs and India's "digital arrest" calls.
+- Checks links and phone numbers against scams other people reported, in a Neo4j graph.
+- Takes a message shared straight from another app on Android, and works with no connection.
+
+The whole interface also works in Hindi. A vault keeps every document and date in your browser, with an encrypted backup.
 
 Every analysis opens as its own report page with every section visible: at-a-glance tiles (amount due, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money breakdown, a to-do checklist, a phone call script and a call log. Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
+
+## How it differs from what exists
+
+- **Chatbots** explain whatever you paste, and you have to trust their numbers. In Plainly a rules engine finds every date, amount and clause and links it to its sentence. The AI explains them, and any number it writes that is not in the document is replaced.
+- **Scam checkers** judge one message. Plainly shows its reasons and trains you to see them yourself.
+- **Bill negotiation services** act for you. Plainly gives you the letter, the script and a practice run.
+- **Most tools** need your document uploaded first. Plainly masks personal details in the browser, and its rules work offline.
+
+## Does it work?
+
+We scored the rules on 120 labelled texts and held half of them back, unread while we wrote the rules. On the held-back half the rules never called a genuine message or document a scam (0 of 40), found the next deadline in 20 of 25 texts, up from 15, and warned about 9 of 20 scams, up from 7. They got the exact amount in 5 of 17. The rules miss scams worded in new ways, so the AI now gives a second opinion: it can raise the scam verdict when it quotes the message, and never lower it. The set is synthetic and small, and the AI layer has not been scored on it yet. The method, the full table and the limits are in the repository.
 
 ## How we built it
 
 - **Next.js 16, React 19, TypeScript, Tailwind CSS 4**, with shadcn/ui components on Base UI and a custom paper-and-ink design.
 - **On-device reading:** unpdf (pdf.js) for PDFs and tesseract.js for photos, both in the browser.
 - **On-device redaction:** pattern rules with checksum validation (Luhn for cards, Verhoeff for Aadhaar) so ordinary numbers are not masked by mistake. The server masks again as a second layer.
-- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 27 clause rules, duplicate-charge detection and a weighted scam model. Every finding carries character offsets into the masked text.
+- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 29 clause rules, duplicate-charge detection and a weighted model of 51 scam warning signs. Every finding carries character offsets into the masked text.
+- **Instant reports:** the same engine runs in the browser, so the report opens first and the AI wording replaces it in place. A failed AI call costs nothing but the nicer wording.
+- **Practice calls:** a script built from the findings decides what the other side says and which points were raised. The AI may only reword that line, and the script is used if it is slow or adds a number.
+- **Offline and share sheet:** a service worker keeps the pages on the device and receives shared files there, so a shared document is read and masked before any of its text is sent.
 - **AI layer (optional):** Claude through the Anthropic SDK with structured outputs, or any OpenAI-compatible provider (Groq, Cerebras, Gemini, OpenRouter, Ollama). The model rewrites the explanation for the reader and may add risks, but only if it quotes the document exactly; it cannot remove rules findings.
 - **Wolfram|Alpha LLM API** verifies arithmetic. Only numbers are sent, never document text.
 - **Sarvam AI** (sarvam-translate, Bulbul, Saaras) for Indian-language translation, speech and voice questions. Only masked text is sent.
 - **Neo4j** stores a community scam graph: reports link to the domains and hashed phone numbers they mention, so repeat offenders and related numbers surface. Phone numbers are hashed in the browser.
 - **Compare** pairs clauses between two versions with a similarity match and an LCS word diff, entirely in the browser.
-- **Vitest** unit tests cover redaction, extraction, every sample document, math checks, letters and calendar output.
+- **Tests:** 318 unit tests and 30 browser tests, including accessibility checks on ten pages at desktop and phone sizes. GitHub Actions runs them on every change.
 
 ## Challenges we ran into
 
 - **Dates are messy.** "March 14", "14/03/2027", "within thirty (30) days of the notice date" and "sixty (60) days' written notice before the end of the term" all need different handling. Ledger rows like "11/18/2026 Insurance payment" look like deadlines but are history.
 - **Redaction without breaking meaning.** Masking too little leaks data; masking too much hides the amounts and dates people need. Checksums and context labels solved most false positives.
+- **Our own results.** The rules looked almost perfect on the texts we wrote them for, and much weaker on the half we had held back. We kept both numbers in the repository and changed the design: a second opinion from the AI, and "No scam signs found" where the app used to say "Looks normal".
+- **Waiting.** The AI took about 15 seconds on a hospital bill. Moving the rules into the browser cut the wait for a full report to about one second.
 - **Trusting AI output.** We made the rules engine the source of truth and required exact quotes for anything the model adds.
 
 ## Accomplishments that we're proud of
 
-- It works fully without any API key, and gets better when one is added.
-- Every claim is traceable to a sentence in the document.
-- Personal data never leaves the device unmasked.
+- The practice call. It turns a finding into something you can say out loud.
+- It works without any API key or connection, and gets better when an AI is added.
+- Every flag, date and amount links back to its sentence in the document.
+- The file you open is read on your device, and its text is masked there before anything is sent.
 - The same engine is a JSON API that a bank, insurer, hospital or legal aid group can embed.
 
 ## What we learned
 
 Most of the value is in structure, not prose: a date with its purpose and source, an amount with its type, a risk with the clause that causes it. AI is most useful for the last step, explaining that structure to a specific person in their language.
 
+And understanding is not the end. Many people stay quiet because they think asking will not help. Saying it once out loud, where it costs nothing, makes the real call easier to start.
+
 ## What's next for Plainly
 
-- Email-in and WhatsApp intake, and a mobile app with camera capture
+- Score the AI layer on a fresh set of real messages, with permission from the people who received them
+- Test the practice call with older adults and legal aid caseworkers
+- Email-in and WhatsApp intake
 - Accounts with end-to-end encrypted sync and family sharing
 - Deeper region packs with state and city tenant rules
 - A team workspace for legal aid caseworkers
-- A public API and embeddable widget for banks, insurers, utilities and hospitals
+- Pilots with a bank, insurer, utility or hospital, using the JSON API and the "Explain this" button that already work
 
 ## Built with
 
-nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, sarvam-ai, neo4j, render, vitest, sonner
+nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, sarvam-ai, neo4j, render, vitest, playwright, github-actions, sonner
 
 ## Third-party APIs and libraries
 
@@ -103,7 +131,25 @@ Anthropic API (Claude) and OpenAI-compatible model providers are optional and us
 
 ---
 
-## Demo video script (about 2.5 minutes)
+## Current status
+
+Live and free to use at https://plainly.pallabdas.me, with no account. Everything described above is in the deployed version.
+
+## Gallery images, in this order
+
+| File | Caption |
+| --- | --- |
+| `docs/images/practice-call.gif` | Rehearse the call before you make it. The billing office pushes back, and the checklist fills in. |
+| `docs/images/report.png` | One page says what you owe, by when, and what looks wrong, with the sentence it came from. |
+| `docs/images/hero.png` | Paste a message on the home page. The verdict appears as you type, and nothing is sent. |
+| `docs/images/drill.png` | Real or scam? The words that gave it away are marked. |
+| `docs/images/overview.png` | Every document, deadline and total in one place, stored only in your browser. |
+| `docs/images/compare.png` | A lease and its renewal: eight clauses changed, and the numbers got worse. |
+| `docs/images/scam-mobile.png` | A bank KYC text checked on a phone. |
+
+---
+
+## Demo video script (about 2 minutes 50 seconds)
 
 1. **0:00** Landing page. "This is a hospital bill. Do you know what's wrong with it?"
 2. **0:10** Click *Try a sample medical bill*. Show the processing steps, point out masking on the device.
@@ -115,4 +161,5 @@ Anthropic API (Claude) and OpenAI-compatible model providers are optional and us
 8. **1:35** Lease sample: auto-renewal, arbitration, last day to give notice computed from the term end.
 9. **1:50** Compare: lease vs. renewal, "8 clauses changed, all worse for you".
 10. **2:05** Bank KYC text: scam score 100, "reported by other people", report it. Switch to Hindi and press Listen.
-11. **2:20** Vault timeline. Close on the privacy promise and the API for teams.
+11. **2:20** Practice call from the hospital bill: say the CT scan is listed twice, hold firm when asked for a card, show the checklist.
+12. **2:40** Vault timeline. Close on the privacy promise.

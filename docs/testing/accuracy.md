@@ -6,7 +6,7 @@ This page reports how often the rules engine gives the right scam verdict, amoun
 
 ## Results
 
-"Before" is commit `6b9ac6c`. "After" is the engine on the `engine-accuracy` branch. Today is fixed at 22 December 2026.
+"Before" is commit `6b9ac6c`. "After" is the engine at commit `dd5a183`, and the current version gives the same totals. Today is fixed at 22 December 2026.
 
 | Measure | Dev before | Dev after | Test before | Test after |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ The full numbers are in `eval/baseline.json` and `eval/final.json`.
 ### How to read them
 
 - **Dev** is the half used while writing the rules. Its misses were read one by one and fixed, so its "after" column shows fit, not accuracy.
-- **Test** is the half that was held back. Its texts were not read. Its totals were computed twice, once before any change and once after the last one, and no rule was changed after the second.
+- **Test** is the half that was held back. Its texts were not read. Its totals were computed twice, once before any change and once after the last one, and no rule was changed between the second look and this table. Later, the parcel rule was widened to recognise "your parcel is held" and customs fees, because a browser test showed a common message slipping through. The test totals were computed a third time after that and did not change.
 - The gap between the two says that many rules match the wording of the dev texts more than the kind of text they stand for. Amounts show it most: every dev amount is right and the test score did not move.
 - The samples are small. With 20 scams, 7 caught is consistent with a true rate anywhere from about 18% to 57%. For amounts, 5 of 17 is consistent with about 13% to 53%.
 - A low scam score is therefore weak evidence that a message is safe. On the test half, 11 of 20 scams got no warning.
