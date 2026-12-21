@@ -85,7 +85,7 @@ export const CLAUSE_RULES: ClauseRule[] = [
     id: "eviction",
     title: "Risk of losing your home",
     severity: "high",
-    pattern: /\b(evict(?:ion|ed)?|notice to (?:quit|vacate)|pay (?:rent )?or quit|unlawful detainer|writ of possession|vacate the (?:premises|property|unit)|foreclos(?:e|ure|ing))\b/i,
+    pattern: /\b(evict(?:ion|ed)?|notice to (?:quit|vacate)|pay (?:rent )?or quit|unlawful detainer|writ of possession|vacate the (?:premises|property|unit)|foreclos(?:e|ed|ure|ing)(?!\s+(?:charges?|fees?|penalt(?:y|ies)|amount|statement|of (?:the |your |this )?loan))(?! (?:the|your|this) loan))\b/i,
     explanation: "This is a step toward making you leave your home. It usually has strict deadlines, and ignoring it makes things worse.",
     suggestion: "Contact free legal aid or a housing counselor straight away, and answer by the date given. You usually have rights to a hearing.",
   },
@@ -141,7 +141,7 @@ export const CLAUSE_RULES: ClauseRule[] = [
     id: "prepayment_penalty",
     title: "Penalty for paying off early",
     severity: "medium",
-    pattern: /\b(prepayment (?:penalty|charge|fee)|foreclosure charges?|early (?:re)?payment (?:fee|charge|penalty))\b/i,
+    pattern: /\b((?:pre-?payment|pre-?closure|part[- ]payment|foreclosure) (?:penalt(?:y|ies)|charges?|fees?)|early (?:re)?payment (?:fee|charge|penalty))\b/i,
     explanation: "Paying the loan off early costs you a fee, which reduces the benefit of clearing debt.",
     suggestion: "Ask whether the penalty ends after a period, and compare against other lenders.",
     only: ["loan_credit", "other"],
@@ -259,15 +259,34 @@ export const CLAUSE_RULES: ClauseRule[] = [
   },
 ];
 
+const NEGATION_BEFORE = /(?:\b(?:no|not|never|without|nor|neither|zero|cannot|free of|waived?)|n['’]t)(?:\s+[\w'’/-]+){0,4}\s*$/i;
+const NEGATION_AFTER = /^\s{0,20}(?:[:\-–.]{0,30}\s{0,20}(?:no\b(?!\.|\s+later|\s+more)|none\b|nil\b|n\/a\b|not applicable\b|[$₹£€]\s?0(?:\.00)?(?!\d|\.))|(?:is|are|was|were|will be|has been|have been|does|do|shall)\s+(?:not\b|waived\b|nil\b|free\b))/i;
+
+/** "There is no cancellation fee" and "Prepayment penalty: No" say the clause does not apply. */
+function isNegated(text: string, seg: Segment, start: number, end: number): boolean {
+  // Look only as far back as the clause goes, so "not received by the 5th, a late fee applies" still counts.
+  const clause = text.slice(Math.max(seg.start, start - 80), start).split(/[.,;:!?()]/).at(-1)!;
+  if (NEGATION_BEFORE.test(clause) && !/\b(?:if|unless|failure|when|not only)\b/i.test(clause)) return true;
+  return NEGATION_AFTER.test(text.slice(end, Math.min(seg.end, end + 60)));
+}
+
+function firstRealMatch(text: string, segs: Segment[], pattern: RegExp): Segment | undefined {
+  let tries = 0;
+  for (const m of text.matchAll(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`))) {
+    if (++tries > 200) return undefined;
+    const seg = segmentAt(segs, m.index);
+    if (seg && !isNegated(text, seg, m.index, m.index + m[0].length)) return seg;
+  }
+  return undefined;
+}
+
 export function detectClauses(text: string, segs: Segment[], docType: DocType): Risk[] {
   const risks: Risk[] = [];
   for (const rule of CLAUSE_RULES) {
     if (rule.only && !rule.only.includes(docType)) continue;
-    const re = new RegExp(rule.pattern.source, rule.pattern.flags.replace("g", ""));
-    const m = re.exec(text);
-    if (!m) continue;
-    const seg = segmentAt(segs, m.index);
-    if (!seg) continue;
+    const hit = firstRealMatch(text, segs, rule.pattern);
+    if (!hit) continue;
+    const seg = hit;
     risks.push({
       id: `rule-${rule.id}`,
       rule: rule.id,

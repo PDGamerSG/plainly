@@ -244,11 +244,18 @@ function buildSummary(a: {
   }
   if (a.deadlines.length > 1) parts.push(`There are ${a.deadlines.length} dates to keep track of.`);
 
+  const payBy = a.deadlines.find((d) => d === a.upcoming && /^(?:Pay|Respond)/.test(d.label));
+  const official = a.docType === "tax_government" || a.docType === "legal_notice";
   let bottomLine: string;
-  if (a.risks.some((r) => r.rule === "duplicate_charge")) bottomLine = "Don't pay yet. Ask for an itemized bill and question the duplicate charge first.";
+  // Warning signs come first: advice to pay by a date would be the wrong advice here.
+  if (a.scam.score >= 40) bottomLine = "This has several warning signs of a scam. Do not pay, click or share anything until you have checked with the sender, using contact details you already trust.";
+  else if (a.risks.some((r) => r.rule === "duplicate_charge")) bottomLine = "Don't pay yet. Ask for an itemized bill and question the duplicate charge first.";
   else if (high.length && a.upcoming) bottomLine = `Act before ${formatDate(a.upcoming.date)}. Read the ${high.length} important flag${high.length === 1 ? "" : "s"} first.`;
   else if (high.length) bottomLine = `Read the ${high.length} important flag${high.length === 1 ? "" : "s"} before you sign or pay.`;
-  else if (a.scam.verdict === "be_careful") bottomLine = "Probably real, but verify the sender before you act.";
+  else if (a.scam.verdict === "be_careful") bottomLine = "Check that the sender is real before you act. Something here also appears in scams.";
+  else if (a.due && a.upcoming && payBy) bottomLine = `It asks you to pay ${formatMoney(a.due.amount, a.due.currency)}. Check the amount is right, then pay or reply by ${formatDate(a.upcoming.date)}.`;
+  else if (a.due) bottomLine = `It asks you to pay ${formatMoney(a.due.amount, a.due.currency)}. Check the amount is right before you pay.`;
+  else if (official) bottomLine = a.upcoming ? `This is an official notice. Read what it asks for and act by ${formatDate(a.upcoming.date)}.` : "This is an official notice. Read what it asks for, and contact the office if you disagree or are not sure.";
   else if (a.upcoming) bottomLine = `Nothing alarming. Note ${formatDate(a.upcoming.date)} in your calendar.`;
   else bottomLine = "Nothing alarming found. Keep it for your records.";
   return { summary: parts.join(" "), bottomLine };
