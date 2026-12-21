@@ -215,12 +215,12 @@ export function InputPanel({ onSubmit }: Props) {
       </div>
 
       <div className="mt-4 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-end">
-        <fieldset className="space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <legend className="text-sm font-medium">{t("in.explainIt")}</legend>
           <RadioToggle
             value={options.readingLevel}
             onValueChange={(readingLevel) => setOptions((o) => ({ ...o, readingLevel }))}
-            className="inline-flex rounded-lg border border-border bg-background p-0.5"
+            className="inline-flex max-w-full flex-wrap rounded-lg border border-border bg-background p-0.5"
             aria-label={t("in.explainIt")}
           >
             {LEVELS.map((l) => (
@@ -403,7 +403,7 @@ function PageTray({
         <RadioToggle
           value={separate ? "separate" : "pages"}
           onValueChange={(v) => onSeparate(v === "separate")}
-          className="inline-flex rounded-lg border border-border bg-background p-0.5 text-sm"
+          className="inline-flex max-w-full flex-wrap rounded-lg border border-border bg-background p-0.5 text-sm"
           aria-label={L.how}
         >
           {[

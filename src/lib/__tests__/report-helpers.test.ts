@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzeWithRules, redact } from "@/lib/analysis";
 import { AnalyzeRequestSchema } from "@/lib/analysis/request";
-import { MAX_PASSAGE, MAX_QUESTION, explainQuestion } from "@/lib/ask";
+import { answerFromReport, MAX_PASSAGE, MAX_QUESTION, explainQuestion } from "@/lib/ask";
 import { highlightRanges, overlaps } from "@/lib/highlight";
 import { buildIcs } from "@/lib/ics";
 import { SAMPLES, getSample } from "@/lib/samples";
@@ -76,5 +76,14 @@ describe("calendar files", () => {
     const ics = buildIcs([{ docTitle: "Rent; water, power", deadline: { id: "d1", date: "2027-01-14", label: "Pay", severity: "high", evidence: { quote: "a\\b; c" } } }], NOW);
     expect(ics).toContain("SUMMARY:Pay: Rent\\; water\\, power");
     expect(ics).toContain('a\\\\b\\; c');
+  });
+});
+
+describe("answers without an AI", () => {
+  const a = analyzeWithRules(getSample("medical-bill")!.text, { now: new Date("2026-12-22T12:00:00") });
+  it("says how much and by when, with the line it came from", () => {
+    expect(answerFromReport(a, "How much do I owe?", "2026-12-22")).toMatchObject({ answer: "It asks you to pay $3,768.00." });
+    expect(answerFromReport(a, "When do I have to pay?", "2026-12-22")?.answer).toBe("The next date is January 14, 2027: payment due.");
+    expect(answerFromReport(a, "Who did the CT scan?", "2026-12-22")).toBeNull();
   });
 });

@@ -1,4 +1,6 @@
-import { segments } from "@/lib/analysis/extract";
+import { formatDate, formatMoney, segments } from "@/lib/analysis/extract";
+import { amountDue, nextDeadline } from "@/lib/analysis/headline";
+import type { Analysis } from "@/lib/analysis/types";
 
 /** Longest question the ask API accepts. */
 export const MAX_QUESTION = 1000;
@@ -35,4 +37,16 @@ export function retrieve(text: string, question: string, k = 3): string[] {
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
   return scored.slice(0, k).map((x) => x.s);
+}
+
+/** The two questions people ask most, answered from the report itself when no AI is connected. */
+export function answerFromReport(a: Analysis, question: string, today: string): { answer: string; quote: string } | null {
+  if (/\b(?:when|by what date|deadline|due date|last (?:date|day)|how long)\b|कब/i.test(question)) {
+    const next = nextDeadline(a, today);
+    if (next) return { answer: `The next date is ${formatDate(next.date)}: ${next.label.replace(/ \(.*\)$/, "").toLowerCase()}.`, quote: next.evidence.quote };
+  } else if (/\b(?:how much|owe|amount|total|cost)\b|कितन/i.test(question)) {
+    const due = amountDue(a);
+    if (due) return { answer: `It asks you to pay ${formatMoney(due.amount, due.currency)}.`, quote: due.evidence.quote };
+  }
+  return null;
 }

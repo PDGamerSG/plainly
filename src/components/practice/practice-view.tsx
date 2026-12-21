@@ -48,11 +48,11 @@ export function PracticeView() {
     <div>
       <PageHeading kicker={c.kicker} icon={Target} title={c.title} subtitle={c.intro} />
       <Tabs key={tab} defaultValue={tab}>
-        <TabsList className="h-10! p-1">
-          <TabsTrigger value="drill" className="px-4">
+        <TabsList className="h-auto! max-w-full flex-wrap p-1">
+          <TabsTrigger value="drill" className="min-h-8 px-3 sm:px-4">
             <Target aria-hidden /> {c.drill}
           </TabsTrigger>
-          <TabsTrigger value="call" className="px-4">
+          <TabsTrigger value="call" className="min-h-8 px-3 sm:px-4">
             <Phone aria-hidden /> {c.call}
           </TabsTrigger>
         </TabsList>

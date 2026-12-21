@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, Check, Copy, Download, Loader2, MessageCircleQuestion, PenLine, Quote, Send, Sparkles, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
-import { redact } from "@/lib/analysis";
+import { redact, todayIso } from "@/lib/analysis";
 import { ReportSection } from "./report-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { buildMathChecks } from "@/lib/mathchecks";
 import { LETTER_KINDS, suggestedLetters, templateLetter, type LetterKind } from "@/lib/letters";
-import { MAX_QUESTION, retrieve } from "@/lib/ask";
+import { answerFromReport, MAX_QUESTION, retrieve } from "@/lib/ask";
 import { starterQuestions } from "@/lib/starters";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
@@ -118,12 +118,13 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
       const data = await res.json();
       setTurns([...next, { role: "assistant", content: data.answer, quotes: data.quotes }]);
     } catch {
-      const quotes = retrieve(session.text, question);
+      const known = answerFromReport(session.analysis, question, todayIso());
+      const quotes = known ? [known.quote] : retrieve(session.text, question);
       setTurns([
         ...next,
         {
           role: "assistant",
-          content: quotes.length ? t("ask.related") : t("ask.notFound"),
+          content: known ? known.answer : quotes.length ? t("ask.related") : t("ask.notFound"),
           quotes,
         },
       ]);
