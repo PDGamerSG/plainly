@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Archive, ArchiveX, CalendarPlus, FileText, ShieldAlert, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { loadVault, mergeIntoVault, removeFromVault, type VaultEntry } from "@/lib/client/vault";
+import { removeFromVault, useVault, type VaultEntry } from "@/lib/client/vault";
+import { withVaultToast } from "@/lib/client/vault-toast";
+import { summarizeDoc, totalAsked } from "@/lib/doc-progress";
 import { loadExamples } from "@/lib/client/examples";
 import { daysBetween, todayIso } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
@@ -42,26 +44,8 @@ const VV = {
   },
 };
 
-const EMPTY: VaultEntry[] = [];
-
-let cache: { raw: string | null; entries: VaultEntry[] } = { raw: null, entries: EMPTY };
-
-function subscribe(cb: () => void) {
-  window.addEventListener("plainly:vault", cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    window.removeEventListener("plainly:vault", cb);
-    window.removeEventListener("storage", cb);
-  };
-}
-function snapshot(): VaultEntry[] {
-  const raw = window.localStorage.getItem("plainly.vault.v1");
-  if (raw !== cache.raw) cache = { raw, entries: loadVault() };
-  return cache.entries;
-}
-
 export function VaultView() {
-  const entries = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  const entries = useVault();
   const L = VV[useUiLang()];
   const router = useRouter();
   const today = todayIso();
@@ -69,6 +53,7 @@ export function VaultView() {
   const timeline = useMemo(
     () =>
       entries
+        .filter((e) => !summarizeDoc(e.analysis, e.status, today).finished)
         .flatMap((e) => e.analysis.deadlines.map((d) => ({ d, e })))
         .filter(({ d }) => d.date >= today)
         .sort((x, y) => x.d.date.localeCompare(y.d.date)),
@@ -111,8 +96,7 @@ export function VaultView() {
           <div className="mt-2 flex flex-wrap justify-center gap-2">
             <Button
               onClick={() => {
-                loadExamples(L.example);
-                toast.success(L.loaded);
+                if (withVaultToast(() => loadExamples(L.example))) toast.success(L.loaded);
               }}
             >
               {L.examples}
@@ -123,7 +107,7 @@ export function VaultView() {
           </div>
         </div>
       ) : (
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.3fr]">
           <section aria-labelledby="upcoming">
             <h2 id="upcoming" className="text-[15px] font-semibold tracking-tight">
               {L.coming}
@@ -188,10 +172,9 @@ export function VaultView() {
                     </button>
                     <button
                       onClick={() => {
-                        removeFromVault(e.id);
-                        toast.success(L.removed);
+                        if (withVaultToast(() => removeFromVault(e.id))) toast.success(L.removed);
                       }}
-                      className="absolute top-3 right-3 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground focus:opacity-100"
+                      className="absolute top-3 right-3 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground focus:opacity-100 [@media(hover:none)]:opacity-100"
                       aria-label={`${L.remove} ${e.analysis.title}`}
                     >
                       <Trash2 className="size-4" />
@@ -208,19 +191,17 @@ export function VaultView() {
 }
 
 function VaultStats({ entries, today, labels }: { entries: VaultEntry[]; today: string; labels: { owed: string; soon: string; flags: string; scams: string } }) {
-  // Amount due per document, summed per currency.
-  const owed = new Map<string, number>();
-  for (const e of entries) {
-    const due = e.analysis.money.filter((m) => m.kind === "due" && m.currency !== "%");
-    if (!due.length) continue;
-    const top = due.reduce((a, b) => (b.amount > a.amount ? b : a));
-    owed.set(top.currency, (owed.get(top.currency) ?? 0) + top.amount);
-  }
-  const soon = entries.flatMap((e) => e.analysis.deadlines).filter((d) => d.date >= today && daysBetween(today, d.date) <= 30).length;
+  // The same totals as the overview: paid, done and scam documents ask for nothing.
+  const docs = entries.map((e) => ({ e, d: summarizeDoc(e.analysis, e.status, today) }));
+  const owed = totalAsked(docs.map((x) => x.d)).totals;
+  const soon = docs
+    .filter((x) => !x.d.finished)
+    .flatMap((x) => x.e.analysis.deadlines)
+    .filter((d) => d.date >= today && daysBetween(today, d.date) <= 30).length;
   const flags = entries.reduce((n, e) => n + e.analysis.risks.filter((r) => r.severity === "high").length, 0);
   const scams = entries.filter((e) => e.analysis.scam.verdict === "likely_scam").length;
   const tiles = [
-    { label: labels.owed, value: owed.size ? [...owed].map(([c, v]) => formatMoney(v, c)).join(" + ") : "0", tone: "" },
+    { label: labels.owed, value: owed.length ? owed.map(([c, v]) => formatMoney(v, c)).join(" + ") : "0", tone: "" },
     { label: labels.soon, value: String(soon), tone: soon ? "text-risk-high" : "" },
     { label: labels.flags, value: String(flags), tone: flags ? "text-risk-medium" : "" },
     { label: labels.scams, value: String(scams), tone: scams ? "text-risk-high" : "" },

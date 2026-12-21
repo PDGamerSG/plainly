@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, CircleDashed, Flag, NotebookPen } from "lucide-react";
+import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
 import { cn } from "@/lib/utils";
 import { updateVaultEntry, useVault, type DocStatus } from "@/lib/client/vault";
+import { withVaultToast } from "@/lib/client/vault-toast";
 import { useUiLang } from "@/lib/i18n";
 
 const T = {
@@ -39,8 +41,7 @@ export function DocTracking({ id }: { id: string }) {
   useEffect(() => {
     if (!dirty) return;
     timer.current = setTimeout(() => {
-      updateVaultEntry(id, { notes });
-      setDirty(false);
+      if (withVaultToast(() => updateVaultEntry(id, { notes }))) setDirty(false);
     }, 600);
     return () => {
       if (timer.current) clearTimeout(timer.current);
@@ -57,26 +58,23 @@ export function DocTracking({ id }: { id: string }) {
           <h2 id="tracking-h" className="text-[15px] font-semibold tracking-tight">{L.title}</h2>
           <p className="mt-0.5 text-[13px] text-muted-foreground text-pretty">{L.sub}</p>
         </div>
-        <div className="inline-flex flex-wrap rounded-lg border border-border bg-background p-0.5" role="radiogroup" aria-label={L.title}>
+        <RadioToggle value={status} onValueChange={(s) => withVaultToast(() => updateVaultEntry(id, { status: s }))} className="inline-flex flex-wrap rounded-lg border border-border bg-background p-0.5" aria-label={L.title}>
           {(["open", "paid", "disputed", "done"] as const).map((s) => {
             const Icon = ICON[s];
             return (
-              <button
+              <RadioToggleItem
                 key={s}
-                type="button"
-                role="radio"
-                aria-checked={status === s}
-                onClick={() => updateVaultEntry(id, { status: s })}
+                value={s}
                 className={cn(
                   "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] transition-colors",
                   status === s ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden /> {L.status[s]}
-              </button>
+              </RadioToggleItem>
             );
           })}
-        </div>
+        </RadioToggle>
       </div>
       <label className="mt-4 block">
         <span className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium">
@@ -90,8 +88,7 @@ export function DocTracking({ id }: { id: string }) {
           }}
           onBlur={() => {
             if (dirty) {
-              updateVaultEntry(id, { notes });
-              setDirty(false);
+              if (withVaultToast(() => updateVaultEntry(id, { notes }))) setDirty(false);
             }
           }}
           placeholder={L.notesHint}

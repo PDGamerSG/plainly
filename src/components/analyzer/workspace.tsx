@@ -11,7 +11,7 @@ import type { Analysis, Evidence, Redaction } from "@/lib/analysis";
 import { getSample } from "@/lib/samples";
 import { getScam } from "@/lib/scam-library";
 import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
-import { saveToVault } from "@/lib/client/vault";
+import { VaultSaveError, saveToVault } from "@/lib/client/vault";
 import { readUiLang } from "@/lib/i18n";
 import { MAX_CHARS } from "@/lib/analysis/request";
 import { saveReport } from "@/lib/client/report-store";
@@ -72,6 +72,7 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
       setState({ kind: "processing", steps });
       let saved = 0;
       const failed: string[] = [];
+      let full: string | null = null;
       for (let i = 0; i < files.length; i++) {
         setStep(`doc-${i}`, "active");
         try {
@@ -81,12 +82,18 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
           saveToVault({ analysis: r.analysis, text: r.text, fileName: files[i].name });
           saved++;
           setStep(`doc-${i}`, "done");
-        } catch {
+        } catch (e) {
+          if (e instanceof VaultSaveError) {
+            // No room for this one means no room for the rest.
+            full = e.message;
+            break;
+          }
           failed.push(files[i].name);
           setStep(`doc-${i}`, "done");
         }
       }
       if (saved) toast.success(hi() ? `${saved} दस्तावेज़ सेव हो गए।` : `Saved ${saved} ${saved === 1 ? "document" : "documents"} to your vault.`);
+      if (full) toast.error(full, { duration: 10_000 });
       if (failed.length) toast.error(`${hi() ? "पढ़ा नहीं जा सका" : "Could not read"}: ${failed.join(", ")}`);
       if (saved) router.push("/vault");
       else setState({ kind: "idle" });

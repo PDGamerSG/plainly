@@ -6,7 +6,7 @@ import { analyzeWithRules, redact, type Analysis } from "@/lib/analysis";
 import { todayIso } from "@/lib/analysis/extract";
 import { readReportRaw, updateReport } from "./report-store";
 import { DONE_PREFIX } from "@/lib/doc-progress";
-import { loadVault, replaceVaultAnalysis } from "./vault";
+import { VaultSaveError, loadVault, replaceVaultAnalysis } from "./vault";
 
 /**
  * Analysis happens in two steps. The rules engine runs in the browser and
@@ -70,7 +70,14 @@ export async function finishReport(id: string): Promise<void> {
     if (JSON.parse(localStorage.getItem(DONE_PREFIX + id) ?? "[]").length) next.analysis = { ...next.analysis, actions: session.analysis.actions };
     updateReport(id, next);
     // Saved while the AI was still writing: bring the saved copy up to date too.
-    if (loadVault().some((e) => e.id === id)) replaceVaultAnalysis(id, next.analysis, next.text);
+    if (loadVault().some((e) => e.id === id)) {
+      try {
+        replaceVaultAnalysis(id, next.analysis, next.text);
+      } catch (e) {
+        // No room for the longer wording: the saved copy keeps the rules version.
+        if (!(e instanceof VaultSaveError)) throw e;
+      }
+    }
   } finally {
     running.delete(id);
   }
