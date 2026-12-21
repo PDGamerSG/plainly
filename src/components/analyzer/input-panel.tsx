@@ -5,6 +5,7 @@ import { ArrowUpRight, Camera, FileUp, Lock, Sparkles, ClipboardPaste, Plus, X, 
 import { PageHeading } from "@/components/app-shell/app-sidebar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
 import { cn } from "@/lib/utils";
 import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
 import { ACCEPT, OCR_LANGS, isImage, ocrLangFor, type OcrLang } from "@/lib/client/ingest";
@@ -216,24 +217,26 @@ export function InputPanel({ onSubmit }: Props) {
       <div className="mt-4 grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-end">
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t("in.explainIt")}</legend>
-          <div className="inline-flex rounded-lg border border-border bg-background p-0.5" role="radiogroup">
+          <RadioToggle
+            value={options.readingLevel}
+            onValueChange={(readingLevel) => setOptions((o) => ({ ...o, readingLevel }))}
+            className="inline-flex rounded-lg border border-border bg-background p-0.5"
+            aria-label={t("in.explainIt")}
+          >
             {LEVELS.map((l) => (
-              <button
+              <RadioToggleItem
                 key={l.id}
-                type="button"
-                role="radio"
-                aria-checked={options.readingLevel === l.id}
+                value={l.id}
                 title={l.hint}
-                onClick={() => setOptions((o) => ({ ...o, readingLevel: l.id }))}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm transition-colors",
                   options.readingLevel === l.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {t(l.label)}
-              </button>
+              </RadioToggleItem>
             ))}
-          </div>
+          </RadioToggle>
         </fieldset>
         <div className="flex flex-wrap items-end gap-4">
           <label className="space-y-2 text-sm">
@@ -397,26 +400,28 @@ function PageTray({
         )}
       </ol>
       {pages.length > 1 && (
-        <div className="inline-flex rounded-lg border border-border bg-background p-0.5 text-sm" role="radiogroup" aria-label={L.how}>
+        <RadioToggle
+          value={separate ? "separate" : "pages"}
+          onValueChange={(v) => onSeparate(v === "separate")}
+          className="inline-flex rounded-lg border border-border bg-background p-0.5 text-sm"
+          aria-label={L.how}
+        >
           {[
-            { v: false, label: L.pages },
-            { v: true, label: L.separate },
+            { v: false, id: "pages", label: L.pages },
+            { v: true, id: "separate", label: L.separate },
           ].map((o) => (
-            <button
-              key={o.label}
-              type="button"
-              role="radio"
-              aria-checked={separate === o.v}
-              onClick={() => onSeparate(o.v)}
+            <RadioToggleItem
+              key={o.id}
+              value={o.id}
               className={cn(
                 "rounded-md px-3 py-1.5 transition-colors",
                 separate === o.v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {o.label}
-            </button>
+            </RadioToggleItem>
           ))}
-        </div>
+        </RadioToggle>
       )}
       <div>
         <Button onClick={onRead} className="w-full sm:w-auto">

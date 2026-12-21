@@ -4,13 +4,13 @@ import { z } from "zod";
 import { redact } from "@/lib/analysis";
 import { MAX_CHARS, LANGUAGES } from "@/lib/analysis/request";
 import { getProvider } from "@/lib/llm/provider";
-import { retrieve } from "@/lib/ask";
+import { MAX_QUESTION, retrieve } from "@/lib/ask";
 
 export const maxDuration = 60;
 
 const Body = z.object({
   text: z.string().min(1).max(MAX_CHARS),
-  question: z.string().min(2).max(500),
+  question: z.string().min(2).max(MAX_QUESTION),
   history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(4000) })).max(12).default([]),
   language: z.string().max(8).default("en"),
   /** What Plainly already found in this document (flag titles and explanations), so answers can build on it. */

@@ -42,6 +42,7 @@ import { buildIcs, downloadFile, googleCalendarUrl } from "@/lib/ics";
 import { reportToMarkdown } from "@/lib/report-markdown";
 import { DocTracking } from "./doc-tracking";
 import { saveToVault, useVault } from "@/lib/client/vault";
+import { withVaultToast } from "@/lib/client/vault-toast";
 import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
 import { AiStatus } from "./ai-status";
@@ -177,7 +178,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
   };
 
   const save = () => {
-    saveToVault({ analysis: a, text: session.text, fileName: session.fileName, id: reportId });
+    if (!withVaultToast(() => saveToVault({ analysis: a, text: session.text, fileName: session.fileName, id: reportId }))) return;
     setSaved(true);
     toast.success(t("toast.saved"));
   };
@@ -287,7 +288,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                   <li key={q} className="group flex items-start justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-muted/60">
                     <span>&ldquo;{q}&rdquo;</span>
                     <button
-                      className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                      className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
                       onClick={() => {
                         navigator.clipboard.writeText(q);
                         toast.success(t("toast.copied"));
@@ -469,8 +470,18 @@ function MoneyTable({ session, onFocus }: { session: AnalysisSession; onFocus: (
         <tbody className="divide-y divide-border bg-card">
           {items.map((m) => (
             <tr key={m.id} className="cursor-pointer hover:bg-muted/40" onClick={() => onFocus(m.evidence)}>
-              <td className="max-w-0 truncate px-3 py-2" title={m.label}>
-                {m.label}
+              <td className="w-full max-w-0 px-3 py-2">
+                <button
+                  type="button"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    onFocus(m.evidence);
+                  }}
+                  title={`${m.label} · ${t("r.showInDoc")}`}
+                  className="block w-full cursor-pointer truncate text-left"
+                >
+                  {m.label}
+                </button>
               </td>
               <td className="px-3 py-2">
                 <span

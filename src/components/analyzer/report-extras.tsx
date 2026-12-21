@@ -10,11 +10,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { buildMathChecks } from "@/lib/mathchecks";
 import { LETTER_KINDS, suggestedLetters, templateLetter, type LetterKind } from "@/lib/letters";
-import { retrieve } from "@/lib/ask";
+import { MAX_QUESTION, retrieve } from "@/lib/ask";
+import { starterQuestions } from "@/lib/starters";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
 import { VoiceButton } from "./voice-button";
-import { LETTER_LABELS_HI, STARTERS_HI, useT, useUiLang, type MsgKey } from "@/lib/i18n";
+import { LETTER_LABELS_HI, useT, useUiLang, type MsgKey } from "@/lib/i18n";
 import { PayPlan } from "./pay-plan";
 
 export const EXTRA_TABS: { value: string; label: MsgKey }[] = [
@@ -86,23 +87,13 @@ interface Turn {
   quotes?: string[];
 }
 
-const STARTERS: Record<string, string[]> = {
-  default: ["What happens if I pay late?", "Can I cancel this?", "What am I agreeing to?"],
-  medical_bill: ["Why is the CT scan listed twice?", "What happens if I don't pay by the due date?", "Is there financial assistance?"],
-  lease: ["How do I get my deposit back?", "What if I need to move out early?", "When does the rent go up?"],
-  loan_credit: ["What is the rate after the intro period?", "How do I reject arbitration?", "What fees could I be charged?"],
-  tax_government: ["What if I disagree?", "How long do I have to respond?", "What happens if I ignore this?"],
-  message: ["Is this really from my bank?", "What should I do now?"],
-};
-
 function AskPanel({ session, status }: { session: AnalysisSession; status: Status | null }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const t = useT();
   const lang = useUiLang();
-  const starterSet = lang === "hi" ? STARTERS_HI : STARTERS;
-  const starters = starterSet[session.analysis.docType] ?? starterSet.default;
+  const starters = useMemo(() => starterQuestions(session.analysis, lang), [session.analysis, lang]);
 
   const ask = async (question: string) => {
     if (!question.trim() || busy) return;
@@ -194,7 +185,7 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
         <label htmlFor="ask-q" className="sr-only">
           Ask a question about this document
         </label>
-        <Input id="ask-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask.placeholder")} className="h-10 bg-card" />
+        <Input id="ask-q" maxLength={MAX_QUESTION} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("ask.placeholder")} className="h-10 bg-card" />
         {status?.sarvam && <VoiceButton onText={(t) => void ask(t)} disabled={busy} />}
         <Button type="submit" size="lg" className="h-10" disabled={busy || q.trim().length < 2} aria-label="Ask">
           <Send aria-hidden />

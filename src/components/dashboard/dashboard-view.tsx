@@ -22,13 +22,15 @@ import {
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeading } from "@/components/app-shell/app-sidebar";
+import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
 import { cn } from "@/lib/utils";
 import { useVault, type VaultEntry } from "@/lib/client/vault";
 import { loadExamples } from "@/lib/client/examples";
+import { withVaultToast } from "@/lib/client/vault-toast";
 import { daysBetween, formatMoney, todayIso } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { DOC_TYPE_LABELS, type DocType } from "@/lib/analysis/types";
-import { summarizeDoc, type DocSummary, type Progress } from "@/lib/doc-progress";
+import { summarizeDoc, totalAsked, type DocSummary, type Progress } from "@/lib/doc-progress";
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
 import { useUiLang } from "@/lib/i18n";
@@ -162,7 +164,7 @@ function StatusPill({ r, label }: { r: Row; label: string }) {
       {(r.status === "clear" || r.status === "paid" || r.status === "done") && <Check className="size-3" aria-hidden />}
       {r.status === "scam" && <ShieldAlert className="size-3" aria-hidden />}
       {label}
-      {r.high > 0 && !r.finished && r.status !== "disputed" && <span className="tabular-nums opacity-80">· {r.high}</span>}
+      {r.high > 0 && !r.finished && r.status !== "disputed" && <span className="tabular-nums">· {r.high}</span>}
     </span>
   );
 }
@@ -186,12 +188,7 @@ export function DashboardView() {
   const today = hydrated ? todayIso() : "";
 
   const rows = useMemo(() => (today ? entries.map((e) => summarize(e, today)) : []), [entries, today]);
-  const owed = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const r of rows) if (r.due && !r.finished) m.set(r.due.currency, (m.get(r.due.currency) ?? 0) + r.due.amount);
-    return [...m];
-  }, [rows]);
-  const owingDocs = rows.filter((r) => r.due && !r.finished).length;
+  const { totals: owed, docs: owingDocs } = useMemo(() => totalAsked(rows), [rows]);
   const overdue = rows.filter((r) => r.status === "overdue");
   const timeline = useMemo(
     () =>
@@ -270,8 +267,7 @@ export function DashboardView() {
               size="lg"
               className="mt-2"
               onClick={() => {
-                loadExamples(L.example);
-                toast.success(L.loaded);
+                if (withVaultToast(() => loadExamples(L.example))) toast.success(L.loaded);
               }}
             >
               {L.loadExamples}
@@ -307,18 +303,20 @@ export function DashboardView() {
 
       {/* Totals */}
       <section aria-label={L.kicker} className="@container">
-        <dl className="grid overflow-hidden rounded-2xl border border-border bg-card @3xl:grid-cols-[minmax(0,0.34fr)_minmax(0,1fr)]">
-          <div className="relative flex flex-col items-start overflow-hidden border-b border-brand/20 bg-brand/[0.07] p-6 @3xl:border-r @3xl:border-b-0">
-            <dt className="flex items-center gap-1.5 text-[13px] font-medium text-brand">
-              <Banknote className="size-4" aria-hidden /> {L.owed}
-            </dt>
-            <dd className={cn("figure relative z-10 mt-3 space-y-1.5 leading-none", owed.length > 1 ? "text-[clamp(1.5rem,2vw,1.9rem)]" : "text-[clamp(1.9rem,2.8vw,2.6rem)]")}>
-              {owed.length ? owed.map(([c, v]) => <span key={c} className="block whitespace-nowrap">{formatMoney(v, c)}</span>) : L.nothingOwed}
-            </dd>
-            <dd className="relative z-10 mt-3 text-xs text-brand">{L.across(owingDocs)}</dd>
+        <div className="grid overflow-hidden rounded-2xl border border-border bg-card @3xl:grid-cols-[minmax(0,0.34fr)_minmax(0,1fr)]">
+          <div className="relative overflow-hidden border-b border-brand/20 bg-brand/[0.07] p-6 @3xl:border-r @3xl:border-b-0">
+            <dl className="flex flex-col items-start">
+              <dt className="flex items-center gap-1.5 text-[13px] font-medium text-brand">
+                <Banknote className="size-4" aria-hidden /> {L.owed}
+              </dt>
+              <dd className={cn("figure relative z-10 mt-3 space-y-1.5 leading-none", owed.length > 1 ? "text-[clamp(1.5rem,2vw,1.9rem)]" : "text-[clamp(1.9rem,2.8vw,2.6rem)]")}>
+                {owed.length ? owed.map(([c, v]) => <span key={c} className="block whitespace-nowrap">{formatMoney(v, c)}</span>) : L.nothingOwed}
+              </dd>
+              <dd className="relative z-10 mt-3 text-xs text-brand">{L.across(owingDocs)}</dd>
+            </dl>
             <Banknote className="pointer-events-none absolute -right-4 -bottom-6 size-32 -rotate-12 text-brand/10" aria-hidden />
           </div>
-          <div className="grid @xl:grid-cols-3">
+          <dl className="grid @xl:grid-cols-3">
             {[
               {
                 icon: CalendarClock,
@@ -338,8 +336,8 @@ export function DashboardView() {
                 {t.sub && <dd className="mt-1.5 truncate text-xs text-muted-foreground">{t.sub}</dd>}
               </div>
             ))}
-          </div>
-        </dl>
+          </dl>
+        </div>
       </section>
 
       {overdue.length > 0 && (
@@ -384,23 +382,20 @@ export function DashboardView() {
             </label>
           </div>
           {types.length > 1 && (
-            <div className="flex flex-wrap gap-1.5 px-5 pb-4" role="radiogroup" aria-label={L.types}>
+            <RadioToggle value={type} onValueChange={setType} className="flex flex-wrap gap-1.5 px-5 pb-4" aria-label={L.types}>
               {[["all", L.all, rows.length] as const, ...types.map(([t, n]) => [t, typeLabel(t), n] as const)].map(([id, label, n]) => (
-                <button
+                <RadioToggleItem
                   key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={type === id}
-                  onClick={() => setType(id as DocType | "all")}
+                  value={id}
                   className={cn(
                     "inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors",
                     type === id ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-input hover:text-foreground",
                   )}
                 >
                   {label} <span className="tabular-nums opacity-70">{n}</span>
-                </button>
+                </RadioToggleItem>
               ))}
-            </div>
+            </RadioToggle>
           )}
           <ul className="border-t border-border/70 sm:hidden">
             {shown.map((r) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Flag, Loader2, Network, Users } from "lucide-react";
+import { Flag, Loader2, Network, RotateCw, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,8 @@ const CP = {
     title: "Reported by other people",
     nothing: "No links, sender domains or phone numbers to check in this document.",
     checking: "Checking community reports…",
+    lookupFail: "Could not check what other people reported. This says nothing about whether the message is safe.",
+    retry: "Try again",
     none: (many: boolean, total?: number) =>
       `No one has reported ${many ? "these" : "this"} yet${total !== undefined ? ` (${total.toLocaleString()} reports so far)` : ""}. That does not mean it is safe.`,
     kind: { domain: "Link", email_domain: "Sender", phone: "Phone" } as Record<string, string>,
@@ -32,6 +34,8 @@ const CP = {
     title: "दूसरों ने भी शिकायत की है",
     nothing: "इस दस्तावेज़ में जाँचने के लिए कोई लिंक, भेजने वाले का डोमेन या फ़ोन नंबर नहीं है।",
     checking: "दूसरों की शिकायतें जाँची जा रही हैं…",
+    lookupFail: "दूसरों की शिकायतें अभी जाँची नहीं जा सकीं। इससे यह पता नहीं चलता कि मैसेज सुरक्षित है या नहीं।",
+    retry: "फिर कोशिश करें",
     none: (many: boolean, total?: number) =>
       `अभी तक किसी ने ${many ? "इनकी" : "इसकी"} शिकायत नहीं की${total !== undefined ? ` (अब तक ${total.toLocaleString()} शिकायतें)` : ""}। इसका मतलब यह नहीं कि यह सुरक्षित है।`,
     kind: { domain: "लिंक", email_domain: "भेजने वाला", phone: "फ़ोन" } as Record<string, string>,
@@ -65,6 +69,8 @@ export function CommunityPanel({ session }: { session: AnalysisSession }) {
   const [indicators, setIndicators] = useState<Indicator[] | null>(null);
   const [matches, setMatches] = useState<GraphMatch[] | null>(null);
   const [stats, setStats] = useState<{ reports: number } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
 
@@ -81,21 +87,23 @@ export function CommunityPanel({ session }: { session: AnalysisSession }) {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ keys: ind.map((i) => i.key) }),
+          signal: AbortSignal.timeout(20_000),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
         if (live) {
           setMatches(data.matches);
+          setFailed(false);
           setStats(data.stats);
         }
       } catch {
-        if (live) setMatches(null);
+        if (live) setFailed(true);
       }
     })();
     return () => {
       live = false;
     };
-  }, [status?.scamGraph, session.text, session.redactions]);
+  }, [status?.scamGraph, session.text, session.redactions, attempt]);
 
   if (!status?.scamGraph || !indicators) return null;
 
@@ -131,6 +139,20 @@ export function CommunityPanel({ session }: { session: AnalysisSession }) {
       </h3>
       {indicators.length === 0 ? (
         <p className="text-sm text-muted-foreground">{L.nothing}</p>
+      ) : failed ? (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+          <p className="max-w-md text-pretty">{L.lookupFail}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            <RotateCw aria-hidden /> {L.retry}
+          </Button>
+        </div>
       ) : matches === null ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin" aria-hidden /> {L.checking}
