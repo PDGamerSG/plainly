@@ -28,7 +28,7 @@ The full numbers are in `eval/baseline.json` and `eval/final.json`.
 - **Test** is the half that was held back. Its texts were not read. Its totals were computed twice, once before any change and once after the last one, and no rule was changed after the second.
 - The gap between the two says that many rules match the wording of the dev texts more than the kind of text they stand for. Amounts show it most: every dev amount is right and the test score did not move.
 - The samples are small. With 20 scams, 7 caught is consistent with a true rate anywhere from about 18% to 57%. For amounts, 5 of 17 is consistent with about 13% to 53%.
-- A verdict of "Probably fine" is therefore weak evidence. On the test half, 11 of 20 scams got no warning.
+- A low scam score is therefore weak evidence that a message is safe. On the test half, 11 of 20 scams got no warning.
 
 A second check points the same way. While working, 40 short bills and letters and 18 scam messages were written to try the rules on new wording. On the first run, 25 of the 40 were fully right and 11 of the 18 scams were caught. The rules were then changed to handle most of the misses, so those texts are no longer independent either. Some of them are now unit tests.
 
@@ -68,4 +68,4 @@ The script refuses to print test texts. Each look at the test totals while chang
 
 ## Speed
 
-Every pattern was timed on 60,000 characters of repeated input (dots, digits, spaces, letters, `$1`, `a@` and about 70 others). That is the longest text the server accepts. Masking and analysis together took up to about 130 ms of processor time. A 60,000-character run of the sample documents took about 390 ms. Before this work, 15,000 characters of `a.a.a.` held the server for 11 seconds. `masking.test.ts` repeats 19 of these inputs with a loose limit.
+Every pattern was timed on 60,000 characters of repeated input (dots, digits, spaces, letters, `$1`, `a@` and others, 74 in all). That is the longest text the server accepts. Masking and analysis together took up to about 130 ms of processor time. A 60,000-character run of the sample documents took about 390 ms. An earlier audit found that 15 KB of `a.a.a.` held the server for 11 seconds. `masking.test.ts` repeats 19 of these inputs with a loose limit.
