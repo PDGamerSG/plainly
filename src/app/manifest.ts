@@ -15,9 +15,22 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/192", sizes: "192x192", type: "image/png" },
       { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Android and desktop Chrome or Edge: "Share" a message, photo or PDF straight to Plainly. See public/sw.js.
+    share_target: {
+      action: "/share",
+      method: "POST",
+      enctype: "multipart/form-data",
+      params: {
+        title: "title",
+        text: "text",
+        url: "url",
+        files: [{ name: "files", accept: ["application/pdf", "image/*", "text/plain", ".pdf", ".txt", ".eml"] }],
+      },
+    },
     shortcuts: [
       { name: "Analyze a document", url: "/app" },
       { name: "Compare two versions", url: "/compare" },
+      { name: "Practice spotting scams", url: "/practice" },
       { name: "My deadlines", url: "/vault" },
     ],
   };

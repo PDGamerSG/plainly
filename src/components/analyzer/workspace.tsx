@@ -15,6 +15,7 @@ import { saveToVault } from "@/lib/client/vault";
 import { readUiLang } from "@/lib/i18n";
 import { MAX_CHARS } from "@/lib/analysis/request";
 import { saveReport } from "@/lib/client/report-store";
+import { takeShared } from "@/lib/client/shared";
 import { analyzeOnDevice, explainWithAi, finishReport } from "@/lib/client/analyze";
 
 /** Toasts fire outside render, so they read the saved interface language directly. */
@@ -175,6 +176,24 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
     }, 0);
     return () => clearTimeout(t);
   }, [params, run]);
+
+  // Shared from another app through the phone's share sheet.
+  const shared = params.get("shared");
+  useEffect(() => {
+    if (!shared || embedded || ran.current === "shared") return;
+    ran.current = "shared";
+    const failed = () => {
+      toast.error(hi() ? "शेयर किया गया दस्तावेज़ नहीं खुला। उसे यहाँ जोड़ें या पेस्ट करें।" : "That share didn't open. Add the file here or paste the text.");
+      router.replace("/app");
+    };
+    if (shared !== "1") return failed();
+    void takeShared().then((got) => {
+      const options: InputOptions = { language: readUiLang(), readingLevel: "standard", useAi: true };
+      if (got?.files.length) void run({ files: got.files, options, fromLink: true });
+      else if (got?.text) void run({ text: got.text, options, fromLink: true });
+      else failed();
+    }, failed);
+  }, [shared, embedded, run, router]);
 
   const reset = () => {
     setState({ kind: "idle" });
