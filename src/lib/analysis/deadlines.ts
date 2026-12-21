@@ -20,7 +20,7 @@ const NOT_DEADLINE_RE =
   /\b(date of service|service date|statement date|issue(?:d)? (?:date|on)|print(?:ed)? (?:date|on)|date of birth|dob|born|invoice date|bill date|notice date|billing date|date of notice|posted on|sent on|last payment received|payment received|visit date|admission(?: date)?|discharge date|tax year|year (?:that )?ended)\b/i;
 /** The words before a date that say it is the document's own date. */
 const OWN_DATE_RE =
-  /(?:\b(?:statement|notice|issued?|invoice|bill(?:ing)?|letter|agreement|document|print(?:ed)?)(?: closing)? date|\bdate of (?:this |the )?(?:notice|letter|issue|statement|bill|invoice|mailing|agreement|document)|\bissued(?: on)?|\bdated|\b(?:made|entered into|signed)(?: on| as of)?|^\W*date)\W*$/i;
+  /(?:\b(?:statement|notice|issued?|invoice|bill(?:ing)?|letter|agreement|document|print(?:ed)?)(?: closing)? date|\bdate of (?:this |the )?(?:notice|letter|issue|statement|bill|invoice|mailing|agreement|document)|\bissued(?: on)?|\bdated|\bdt\.?|\bdate (?:served|mailed|sent|posted|issued)|\b(?:served|mailed)(?: on)?|\b(?:made|entered into|signed)(?: on| as of)?|^\W*date)\W*$/i;
 /** "Date: 12/01/2027" on a letter is when it was written. On an appointment it is still to come. */
 const isOwnDate = (d: { iso: string; before: string }, today: string) =>
   OWN_DATE_RE.test(d.before) && !(d.iso > today && /^\W*date\W*$/i.test(d.before));
@@ -116,6 +116,8 @@ export function findDeadlines(
     if (isOwnDate(d, today) || (docDate && d.iso <= docDate)) continue;
     // Ledger rows ("11/18/2026  CT scan .... $2,310.00") are history, not deadlines.
     if (d.index - seg.start < 3 && /[$₹€£]\s?\d/.test(seg.text)) continue;
+    // "Paid 23/12/2026" is done. "Will be debited on 23/12/2026" is not.
+    if (/(?<!\bbe )\b(?:paid|credited|debited)\W{0,3}(?:on\W*)?$/i.test(before)) continue;
     // Billing periods and other ranges.
     if (PERIOD_RE.test(before)) continue;
     if (NOT_DEADLINE_RE.test(before) && !/\b(due|pay|respond|appeal|planned)\b/i.test(before)) continue;

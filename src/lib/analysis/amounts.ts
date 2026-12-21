@@ -27,7 +27,7 @@ const STATED_DUE = new RegExp(
       "(?:new|statement|remaining|closing|total) balance",
       "(?:due|payable|to pay) now",
       "you (?:now |still |currently |may )?owe",
-      "(?:patient|your) responsibility",
+      "(?:patient|your) (?:responsibility|share|portion)",
       "(?:bill|fine|penalty|invoice|premium|tax|challan) (?:amount|amt)",
       "balance now",
     ].join("|") +
@@ -35,8 +35,12 @@ const STATED_DUE = new RegExp(
   "i",
 );
 const MISSED = /\b(?:missed|unpaid|overdue|outstanding)\b[^.$₹£€]{0,40}\b(?:payment|instal?lments?|rent|bill|fee|premium|charge|invoice)s?(?: of| is|:)?\s*$/i;
-const PAY_THIS = /\b(?:pay|remit|transfer|settle|send us)(?: us)?(?: (?:the|this|a))?(?: (?:total|full|amount|balance|sum|bill|fee))*(?: of)?\s*$/i;
-const BARE_TOTAL = /^\W*(?:grand |invoice |final )?total\b(?: amount| cost| charges?)?(?: \(?(?:incl|including|inc)\b[^$₹£€]*)?\W*$/i;
+/** "Net tax payable: Rs. 14,320", "Rent owed: $2,310": the word right before the figure. */
+const DUE_WORD_LAST = /\b(?:payable|due|owed|owing|outstanding|to pay)\W*$/i;
+const BALANCE_LAST = /(?<!\b(?:available|avl\.?|account|current|ledger|savings|minimum) )\bbalance\W*$/i;
+const BILLED_LAST = /(?<!\b(?:loan|maturity|insured|approved|sanctioned|billed|refund) )\b(?:premium|fare|bill|amount|instal?lment)(?: is|:)?\s*$/i;
+const PAY_THIS = /(?<!\b(?:gross|net|take-home|base|back|sick|holiday|your) )\b(?:pay|remit|transfer|settle|send us)(?: us)?(?: (?:the|this|a))?(?: (?:total|full|amount|balance|sum|bill|fee))*(?: of)?\s*$/i;
+const BARE_TOTAL = /(?<!\bsub[- ]?)\b(?:grand |invoice |final )?total\b(?<!subtotal)(?: amount| cost| charges?)?(?: \(?(?:incl|including|inc)\b[^$₹£€]*)?\W*$/i;
 
 const EARLIER = /\b(?:previous|prior|opening|last (?:bill|month|month's|statement|invoice|period)|(?:brought|carried) forward|balance forward|already (?:paid|billed)|overpaid|principal)\b/i;
 const LATER_BEFORE = /\bafter\b[^$₹£€]{0,40}$|\bif (?:paid|received|not paid) (?:late|after|by the due date)\b/i;
@@ -63,7 +67,7 @@ const NOTHING_OWED =
 const HYPOTHETICAL = /\b(?:if|unless|until|once|when|or|must be|should be|to be)\b[^.\n]{0,60}$/i;
 const RECEIPT =
   /^[ \t]{0,20}(?:(?:official|payment|donation|rent|sales|tax) ){0,3}receipt\b|\b(?:your|this|an?) (?:official |payment |donation )?receipt (?:for|of your)\b|\breceipt (?:no\b|number|#)|\bthank you for your (?:payment|donation|gift)\b|\bpayment (?:was )?(?:successful|confirmed|confirmation)\b|\breceived with thanks\b/im;
-const ASKS_FOR_PAYMENT = /\b(?:please (?:pay|transfer|remit)|invoice|payment (?:is )?(?:due|terms)|due date|pay (?:by|within|before))\b/i;
+const ASKS_FOR_PAYMENT = /\b(?:(?:please|kindly) (?:pay|transfer|remit|clear)|invoice|(?:we['’]ll|we will) charge|payment (?:is )?(?:due|terms)|due date|pay (?:by|within|before))\b/i;
 
 /** Contracts list prices and fees. Only an explicit "amount due" in one is a request to pay. */
 const CONTRACTS: DocType[] = ["lease", "employment", "subscription_contract"];
@@ -110,7 +114,7 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
     const near = before.slice(-90);
     const after = text.slice(f.index + f.raw.length, to);
 
-    const stated = labelledDue(near) && !/\bnot (?:owe|due|payable)\b/i.test(near);
+    const stated = (labelledDue(near) || (DUE_WORD_LAST.test(near) && !/\b(?:tax|amounts?|you) (?:already )?owed\W*$/i.test(near))) && !/\bnot (?:owe|due|payable)\b/i.test(near);
     if (stated && /^\W{0,3}(?:in credit|credit\b|cr\b)/i.test(after)) nothingOwed = true;
     if (f.negative || EARLIER.test(near)) continue;
     if (f.amount === 0) {
@@ -150,6 +154,8 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
       (BILLED_WITH_DATE.test(near) && /\bdue\b/i.test(after));
     if (scheduled) consider(f, SCHEDULED, dates[0]);
     else if (asksForPayment && BARE_TOTAL.test(near)) consider(f, PLAIN_TOTAL);
+    else if (asksForPayment && BALANCE_LAST.test(near)) consider(f, PLAIN_TOTAL + 10);
+    else if (asksForPayment && BILLED_LAST.test(near)) consider(f, PLAIN_TOTAL - 10);
   }
 
   // "Paid in full" outranks everything except a table that shows what is owed.

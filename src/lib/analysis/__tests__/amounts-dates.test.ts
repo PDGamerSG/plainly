@@ -25,6 +25,10 @@ describe("amount to pay now", () => {
     ["label above the figure", "Water services\nAmount due\n$84.10\nThank you", 84.1],
     ["total due over past due", "Past due amount $50.00\nTotal amount due $130.00", 130],
     ["total due over a previous balance", "Previous balance $420.00\nPayment received -$420.00\nTotal due $61.00", 61],
+    ["balance after a deposit", "Invoice total $1,632.40\nDeposit paid $500.00\nBalance $1,132.40\nDue upon receipt", 1132.4],
+    ["a tax demand", "Dated: 12/12/2026\nNet tax payable: Rs. 14,320\nPay within 30 days of receipt.", 14320],
+    ["grand total over a subtotal", "Sub total Rs 1,180.00. GST Rs 212.40. Grand total Rs 1,392.40. Kindly pay within 15 days.", 1392.4],
+    ["a missed instalment", "You have missed your December instalment of £162.00.", 162],
     ["discount still open", "Date of issue: 15 December 2026. The charge is £80. If you pay within 14 days it is reduced to £40.", 40],
   ])("%s", (_name, text, amount) => {
     expect(due(text)).toBe(amount);
@@ -37,6 +41,7 @@ describe("amount to pay now", () => {
     ["receipt", "Payment receipt\nReceipt no. 4471\nTotal $64.00\nPaid by card"],
     ["in credit", "Your balance now £42.10 in credit"],
     ["a claim in a dispute", "The plaintiff claims that you owe $3,000.00. The court has not decided."],
+    ["a payslip", "Payslip. Gross pay £2,900.00. Tax £380.20. Net pay £2,519.80. Paid 23/12/2026."],
     ["a price in an offer", "Monthly plan $45 a month. Annual plan $480."],
   ])("nothing for %s", (_name, text) => {
     expect(due(text)).toBeUndefined();
@@ -78,6 +83,7 @@ describe("dates", () => {
     expect(next("Total due £40.00. Pay by 05/01/2027")).toBe("2027-01-05");
     expect(next("Issued 25/12/2026. Reply by 05/01/2027")).toBe("2027-01-05");
     expect(next("Amount due $40.00. Pay by 01/05/2027")).toBe("2027-01-05");
+    expect(next("Total due Rs 900. Due date: 08-Jan-27")).toBe("2027-01-08");
     expect(usesDayFirst("Pay $5 by 01/05/2027, billed 12/25/2026")).toBe(false);
   });
 
@@ -92,6 +98,11 @@ describe("dates", () => {
     expect(letter("forty-five (45) days")).toBe("2027-02-01");
     // December 18, 2026 is a Friday.
     expect(letter("ten business days")).toBe("2027-01-01");
+  });
+
+  it("counts from invoice terms and from a date named in the sentence", () => {
+    expect(next("Invoice date: 14 December 2026\nTotal £84.80\nPayment terms: 14 days")).toBe("2026-12-28");
+    expect(next("Fine amount €60. Pay within 30 days of 12/12/2026.")).toBe("2027-01-11");
   });
 
   it("does not turn the letter's own date into a deadline", () => {
