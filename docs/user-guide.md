@@ -55,6 +55,13 @@ Saved documents and one timeline of every upcoming date. Export all dates to a c
 - **Old vs new version:** paste or upload two versions of a contract. Every changed amount, rate and period is marked worse or better, with new risky terms, moved dates and a word-level diff.
 - **Bill vs insurance statement:** checks each line of a hospital bill against the insurer's Explanation of Benefits and shows how much more the bill asks for.
 
+### After the call, and on paper
+
+- **Put it in writing** appears on each entry in the call log. It writes a short message that confirms the date, the person, the reference number and what you noted. It is built on your device from your own notes, and no AI is involved. For a US credit card error or a debt collector it also says when a written dispute is needed.
+- **One-page sheet** in the toolbar prints a single large-print page: the answer, the amount, the date, three steps and one line to say on the phone. A scam shows a stop sign and no amount.
+- **Did we explain it well?** under **To do** asks up to three questions about the document. A wrong answer shows the right one and the line it comes from. Nothing is scored or saved.
+- **What do you want to do?** appears under a scam verdict, with three choices: do not reply or pay, decide tomorrow (a calendar reminder), or ask someone you trust.
+
 ## Practice (`/practice`)
 
 **Real or scam?** shows eight messages, half of them genuine. Choose for each one, and Plainly marks the words that gave it away and explains why. The result counts scams caught and genuine messages trusted separately. **Remind me in 3 months** downloads a calendar entry, because the benefit of practice fades.

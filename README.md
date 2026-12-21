@@ -29,6 +29,8 @@ Plainly explains bills, leases, loan offers, medical and insurance statements, g
 - In a [2022 KFF survey](https://www.kff.org/private-insurance/could-consumer-assistance-be-helpful-to-people-facing-medical-debt/), 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
 - Speaking up works. In a US study, 73.7% of people who contacted a billing office about a suspected mistake had it corrected, and 86.1% of those who contacted no one did not think it would make a difference ([USC Schaeffer, JAMA Health Forum, 2024](https://schaeffer.usc.edu/research/disparate-patient-advocacy-when-facing-unaffordable-and-problematic-medical-bills/)).
 
+- Warnings alone do little. In a UK experiment with about 9,000 adults, warnings that came with buttons to cancel, wait or call the bank cut simulated fraudulent payments from 22% to 4% ([University of Nottingham, 2023](https://www.nottingham.ac.uk/cedex/documents/papers/cedex-discussion-paper-2023-08.pdf)).
+
 So explaining a document is only half the job. The other half is helping someone act on it: write the letter, note the date, and make the call.
 
 ## How it differs
@@ -48,6 +50,10 @@ This repository holds the whole web app: the Next.js pages and API routes, a rul
 | --- | --- |
 | Opens at once | The rules run in the browser, so a full report shows in about a second. The AI wording swaps in when it arrives. If it fails, the report stays and offers another try. |
 | Rehearses the call | Plays the billing office, insurer, landlord or gym from your own document, pushes back once, and ticks off what you remembered to say. For a scam message it plays the scammer, and warns you if you give in. |
+| Puts it in writing | After the real call, turns your notes into a dated message that confirms what was agreed, and says when US law needs a letter and not only a call. |
+| One page for the fridge | Prints the amount, the date, three steps and one line to say, in large type, for the reader or for someone they help. |
+| Checks its own explanation | Asks the reader to say back the amount, the date and the first step, and shows the exact line when something was unclear. |
+| Offers a way out | Under a scam verdict, puts three choices before any detail: do not reply or pay, decide tomorrow, or ask someone you trust. |
 | Trains your eye | "Real or scam?" mixes eight scam and genuine messages, marks what gave each one away, and scores both catching scams and trusting real messages. |
 | Reads any document | Takes a PDF, phone photos of a paper letter (OCR in the browser, with eight Indian scripts) or pasted text. Names, account, card, phone and ID numbers are masked on the device before anything is sent. |
 | One report per document | Opens `/report/<id>` with a bottom line, the amount due, the next deadline, important flags with the exact sentence each came from, a scam score, a to-do checklist, a money breakdown and a deadline timeline. |

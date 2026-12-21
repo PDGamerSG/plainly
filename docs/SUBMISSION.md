@@ -47,6 +47,9 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A fu
 
 **It helps you act**
 
+- After the real call, turns your notes into a message that confirms what was agreed.
+- Prints one large-print page for the fridge: the amount, the date, three steps, and what to say.
+- Asks you to say back the amount, the date and the first step, to check that we explained it well.
 - Drafts ten kinds of reply: dispute, itemized bill, payment plan, appeal, cancellation, debt validation and more.
 - Checks whether a US hospital bill may qualify for financial assistance, and points to free official help where you live.
 - Compares a lease with its renewal, or a medical bill with the insurance statement, line by line.
@@ -54,6 +57,7 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A fu
 
 **It watches for scams**
 
+- Puts three ways out under a scam verdict: do not reply, decide tomorrow, or ask someone you trust. In a UK experiment, warnings with buttons like these cut simulated fraudulent payments from 22% to 4% (University of Nottingham, 2023).
 - Shows why a message looks like a scam, including fake tolls, task jobs and India's "digital arrest" calls.
 - Checks links and phone numbers against scams other people reported, in a Neo4j graph.
 - Takes a message shared straight from another app on Android, and works with no connection.
