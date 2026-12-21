@@ -116,8 +116,8 @@ export const SIGNALS: SignalRule[] = [
     weight: 22,
     role: "ask",
     skipAdvice: true,
-    needs: ["prize", "refund_bait", "inheritance", "task_job", "easy_income", "account_threat", "legal_threat", "delivery_bait", "id_suspended", "fake_check", "recovery"],
-    pattern: /\b(?:(?:send|provide|confirm|have ready|enter|share|reply with|submit|give|need)\b[^.\n]{0,90}\b(?:passport|national insurance number|social security number|ssn|aadhaar|pan card|debit card|credit card|card (?:number|details)|bank (?:details|account|you use)|full names?|date of birth))\b/i,
+    needs: ["prize", "refund_bait", "inheritance", "task_job", "easy_income", "account_threat", "legal_threat", "delivery_bait", "id_suspended", "fake_check", "recovery", "free_offer"],
+    pattern: /\b(?:(?:send|provide|confirm|have ready|enter|share|reply with|submit|give|need)\b[^.\n]{0,90}\b(?:passport|national insurance number|social security number|ssn|aadhaar|pan card|debit card|credit card|card (?:number|details)|medicare (?:number|card|id)|insurance (?:number|id)|bank (?:details|account|you use)|full names?|date of birth))\b/i,
   },
   {
     id: "remote_access",
@@ -149,7 +149,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 24,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(you(?:'ve|’ve| have| are)? (?:won|been selected|the winner)|(?:number|email|name|ticket) (?:has |have )?(?:won|been selected)|lottery|jackpot|lucky (?:draw|winner)|claim your (?:prize|reward|gift|winnings)|free (?:gift|iphone|vacation|holiday)|cash prize|unclaimed (?:funds|prize))\b/i,
+    pattern: /\b(you(?:'ve|’ve| have| are)? (?:won|been selected|the winner)|(?:number|email|name|ticket) (?:has |have )?(?:won|been selected)|lottery|jackpot|lucky (?:draw|winner)|claim your (?:prize|reward|gift|winnings)|free (?:gift|iphone|vacation|holiday)|cash prize|unclaimed (?:funds|prize)|(?:answer|complete|take)\b[^.\n]{0,40}\b(?:questions?|survey)\b[^\n]{0,80}\b(?:gift|reward|prize|free))\b/i,
   },
   {
     id: "inheritance",
@@ -174,6 +174,14 @@ export const SIGNALS: SignalRule[] = [
     pattern: /\b(?:(?:write|reply|respond|contact|email|message|call|get back) (?:back )?(?:to )?(?:me|us|him|her|my|this|with)|kindly (?:reply|respond))\b/i,
   },
   {
+    id: "free_offer",
+    title: "Something free, already approved for you",
+    weight: 22,
+    role: "hook",
+    needs: ["personal_details", "credentials", "upfront_fee"],
+    pattern: /\b(?:(?:at no|without any|no) (?:cost|charge) to you|at no cost|(?:doctor|gp|insurer|medicare) (?:has |have )?(?:already )?approved|free (?:\w+ )?(?:brace|pendant|device|equipment|test kit|trial kit)|yours (?:for )?free)\b/i,
+  },
+  {
     id: "refund_bait",
     title: "Refund, grant or payment you have to claim",
     weight: 26,
@@ -195,7 +203,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 16,
     role: "tone",
     // "Do not share this code with anyone" is advice, and is left out below.
-    pattern: /\b((?:do not|don['’]?t|never) (?:tell|inform|discuss (?:this|it))\b(?! (?:them |anyone )?(?:your|the|any) (?:pin|otp|password|code|cvv))|in (?:strict )?confidence|stay between us|(?:do not|don['’]?t) share this (?:message|matter|offer|chat|information|with)|keep (?:this|it) (?:confidential|secret|private|quiet|between us)|between (?:you and me|us only))/i,
+    pattern: /\b((?:do not|don['’]?t|never) (?:tell|inform|discuss (?:this|it))\b(?! (?:them |anyone )?(?:your|the|any) (?:pin|otp|password|code|cvv))|in (?:strict )?confidence|stay between us|only (?:you and (?:i|me)|the two of us) know|(?:do not|don['’]?t) (?:copy|cc|loop) (?:in )?(?:anyone|others|anybody)|(?:do not|don['’]?t) share this (?:message|matter|offer|chat|information|with)|keep (?:this|it) (?:confidential|secret|private|quiet|between us)|between (?:you and me|us only))/i,
   },
   {
     id: "overpayment",
@@ -220,10 +228,10 @@ export const SIGNALS: SignalRule[] = [
     role: "ask",
     skipAdvice: true,
     pattern: new RegExp(
-      `\\b(?:advance fee|security deposit (?:for|to) (?:the )?job|pay (?:a )?(?:small )?fee to (?:receive|claim|release)|${SMALL_FEE} (?:fee|charge|tax|deposit)s?\\b[^\\n]{0,90}\\b(?:refundable|to (?:receive|claim|release|reactivate|unlock|start|activate|confirm|process)|first\\b|before (?:we|the|your|any))|(?:pay|paying|paid|handle|send|settle|cover)\\b[^.\\n]{0,40}\\b${SMALL_FEE} (?:fee|charge|tax|deposit)|${MONEY}[^.\\n]{0,20}\\b(?:fully )?refundable|(?:once|until|after|when|as soon as|before)\\b[^.\\n]{0,40}\\b(?:fee|charge|tax|duty|deposit|bond|costs?)\\b[^.\\n]{0,30}\\b(?:paid|covered|settled|cleared|received)|(?:fee|charge|tax|duty|levy|commission|bond)s?\\b[^.\\n]{0,30}\\b(?:must|has to|have to|needs? to|should) be (?:paid|settled|covered|cleared|sent)|(?:deposit|fee|payment|top[- ]?up)\\b[^.\\n]{0,40}\\b(?:is|are|will be|gets?) (?:returned|refunded|given back|paid back|added)|${SMALL_FEE} (?:fee|charge|tax|deposit)\\b[^.\\n]{0,20}${MONEY})\\b`,
+      `\\b(?:advance fee|security deposit (?:for|to) (?:the )?job|pay (?:a )?(?:small )?fee to (?:receive|claim|release)|${SMALL_FEE} (?:fee|charge|tax|deposit)s?\\b[^\\n]{0,90}\\b(?:refundable|to (?:receive|claim|release|reactivate|unlock|start|activate|confirm|process)|first\\b|before (?:we|the|your|any))|(?:pay|paying|paid|handle|send|settle|cover)\\b[^.\\n]{0,40}\\b${SMALL_FEE} (?:fee|charge|tax|deposit)|${MONEY}[^.\\n]{0,20}\\b(?:fully )?refundable|(?:once|until|after|when|as soon as|before)\\b[^.\\n]{0,40}\\b(?:fee|charge|tax|duty|deposit|bond|costs?)\\b[^.\\n]{0,30}\\b(?:paid|covered|settled|cleared|received)|(?:fee|charge|tax|duty|levy|commission|bond)s?\\b[^.\\n]{0,30}\\b(?:must|has to|have to|needs? to|should) be (?:paid|settled|covered|cleared|sent)|(?:instal?lments?|payments?|premiums?|fees?)\\b[^.\\n]{0,20}\\b(?:in advance|up ?front)|(?:only|just) (?:cover|pay)\\b[^\\n]{0,25}\\b(?:postage|shipping|delivery|handling)|(?:deposit|fee|payment|top[- ]?up)\\b[^.\\n]{0,40}\\b(?:is|are|will be|gets?) (?:returned|refunded|given back|paid back|added)|${SMALL_FEE} (?:fee|charge|tax|deposit)\\b[^.\\n]{0,20}${MONEY})\\b`,
       "i",
     ),
-    needs: ["prize", "inheritance", "task_job", "investment_promise", "recovery", "account_threat", "loan_offer", "legal_threat", "refund_bait", "wrong_number", "delivery_bait", "pet_or_goods", "easy_income", "held", "cannot_check"],
+    needs: ["prize", "inheritance", "task_job", "investment_promise", "recovery", "account_threat", "loan_offer", "legal_threat", "refund_bait", "wrong_number", "delivery_bait", "pet_or_goods", "easy_income", "held", "cannot_check", "free_offer"],
   },
   {
     id: "loan_offer",
@@ -231,7 +239,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 22,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:instant|guaranteed|pre-?approved|urgent)\b[^.\n]{0,25}\bloans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?<!\bno )(?:fee|charge|deposit))\b/i,
+    pattern: /\b(?:bad credit\b[^.\n]{0,30}\b(?:problem|ok(?:ay)?|welcome|accepted|fine)|(?:instant|guaranteed|pre-?approved|urgent)\b[^.\n]{0,25}\bloans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?<!\bno )(?:fee|charge|deposit))\b/i,
   },
   {
     id: "pet_or_goods",
@@ -247,7 +255,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 26,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be delivered|couldn['’]?t be delivered|on hold|(?:is|are|been|being) held|(?:customs|clearance|release|handling) (?:fee|charge)|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|(?:held|stopped|waiting) (?:at|by|in) customs|re-?delivery (?:fee|charge))\b/i,
+    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be (?:delivered|sorted|processed|dispatched)|number is missing|couldn['’]?t be delivered|on hold|(?:is|are|been|being) held|(?:customs|clearance|release|handling) (?:fee|charge)|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|(?:held|stopped|waiting) (?:at|by|in) customs|re-?delivery (?:fee|charge))\b/i,
     needs: ["web_link", "lookalike_link", "risky_tld", "short_link", "ip_link", "unusual_payment"],
   },
   {
@@ -278,7 +286,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 34,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d{1,2})?(?:%|x) )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|guaranteed \d{1,3}(?:x|%)|double your (?:money|investment|savings|deposit)|risk[- ]free (?:returns?|investment|profits?)|made (?:me |us |over )?[$₹£€]\s?\d[\d,]{1,12} in (?:a|an|one|two|just|\d{1,2})\b|\d{1,3}(?:\.\d{1,2})?% (?:daily|weekly|monthly|profit|returns?) ?(?:returns?|profits?|in|per|a)\b|trading (?:signals|group|mentor)|vip (?:trading |investment )?(?:group|channel))\b/i,
+    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d{1,2})?(?:%|x) )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|guaranteed \d{1,3}(?:x|%)|double your (?:money|investment|savings|deposit)|risk[- ]free (?:returns?|investment|profits?)|turned (?:[$₹£€]|Rs\.?)?\s?\d[\d,]{1,12} into (?:[$₹£€]|Rs\.?)?\s?\d[\d,]{1,12}|made (?:me |us |over )?[$₹£€]\s?\d[\d,]{1,12} in (?:a|an|one|two|just|\d{1,2})\b|\d{1,3}(?:\.\d{1,2})?% (?:daily|weekly|monthly|profit|returns?) ?(?:returns?|profits?|in|per|a)\b|trading (?:signals|group|mentor)|vip (?:trading |investment )?(?:group|channel))\b/i,
   },
   {
     id: "deposit_to_invest",
@@ -303,7 +311,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 30,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(digital arrest|(?:cbi|ed|ncb|narcotics|customs|cyber cell|trai|crime branch) (?:officer|official|department|case)|parcel (?:contains|containing|with) (?:drugs|illegal|contraband|passports)|money laundering case|(?:stay|remain) on (?:the )?(?:video )?call|your (?:aadhaar|sim|number) (?:is |has been |was )?(?:linked|used) (?:in|for|to) (?:a )?(?:crime|illegal))\b/i,
+    pattern: /\b(digital arrest|(?:second|another|duplicate) (?:card|pan|account|sim|passport) (?:was|has been|is) (?:issued|opened|used|registered)|(?:statement|interview|interrogation) (?:on|over|by) video|until the (?:case|investigation|inquiry) is (?:closed|over|complete)|(?:cbi|ed|ncb|narcotics|customs|cyber cell|trai|crime branch) (?:officer|official|department|case)|parcel (?:contains|containing|with) (?:drugs|illegal|contraband|passports)|money laundering case|(?:stay|remain) on (?:the |this )?(?:video )?(?:call|line)|your (?:aadhaar|sim|number) (?:is |has been |was )?(?:linked|used) (?:in|for|to) (?:a )?(?:crime|illegal))\b/i,
   },
   {
     id: "id_suspended",
@@ -413,7 +421,7 @@ export const SIGNALS: SignalRule[] = [
     role: "ask",
     skipAdvice: true,
     needs: ["task_job", "easy_income", "prize", "investment_promise", "invest_talk", "wrong_number", "recovery", "inheritance", "loan_offer", "digital_arrest"],
-    pattern: /\b(?:(?:contact|message|text|add|chat|talk|reach|reply|join|connect|write|click|ping|dm|hr|guide|show|teach|help|find|move|continue)\b[^\n]{0,60}\b(?:whatsapp|telegram|signal app|wechat|line app)|(?:whatsapp|telegram)(?: only| number| id| me| us)?\s?[:@+]|(?:whatsapp|telegram) (?:only|me|us|our|at|on|to))/i,
+    pattern: /\b(?:(?:contact|message|text|add|chat|talk|reach|reply|join|connect|write|click|ping|dm|hr|send|share|guide|show|teach|help|find|move|continue)\b[^\n]{0,60}\b(?:whatsapp|telegram|signal app|wechat|line app)|(?:whatsapp|telegram)(?: only| number| id| me| us)?\s?[:@+]|(?:whatsapp|telegram) (?:only|me|us|our|at|on|to))/i,
   },
   {
     id: "solicitation",
@@ -506,17 +514,17 @@ export const SIGNALS: SignalRule[] = [
     title: "Money, goods or a person held until someone pays",
     weight: 24,
     role: "hook",
-    needs: ["personal_ask", "upfront_fee", "unusual_payment"],
+    needs: ANY_MONEY_ASK,
     pattern:
-      /\b(?:(?:customs|immigration|airport|police|hospital|border|hotel|embassy|court|shipping|broker|airline)\b[^.\n]{0,50}\b(?:hold(?:ing)?|detain\w{0,3}|refus\w{1,3}|seized|stopped|kept|won['’]?t (?:let|release|give))\b[^.\n]{0,20}\b(?:me|my|him|his|her|us|our)\b|(?:payment|transfer)\b[^.\n]{0,20}\b(?:pending|on hold|held|blocked)\b[^.\n]{0,20}\buntil you|before they (?:will )?(?:let|release|give|allow)|(?:let|release) (?:me|him|her|us|them|it|the \w+) (?:go|out|until|unless|once|when)|(?:funds?|money|winnings|profits?|account|consignment) (?:is|are|will be|can be|has been) (?:released|unlocked|held|frozen|on hold)|(?:release|unlock|withdraw) (?:your|the|my) (?:\w+ )?(?:funds?|money|winnings|profits?|balance|consignment))\b/i,
+      /\b(?:(?:customs|immigration|airport|police|hospital|border|hotel|embassy|court|shipping|broker|airline)\b[^.\n]{0,50}\b(?:hold(?:ing)?|detain\w{0,3}|refus\w{1,3}|seized|stopped|kept|won['’]?t (?:let|release|give))\b[^.\n]{0,20}\b(?:me|my|him|his|her|us|our)\b|(?:payment|transfer)\b[^.\n]{0,20}\b(?:pending|on hold|held|blocked)\b[^.\n]{0,20}\buntil you|(?:wages|salary|savings|funds|money|inheritance) (?:is|are) (?:stuck|tied up|locked)|before they (?:will )?(?:let|release|give|allow)|(?:let|release) (?:me|him|her|us|them|it|the \w+) (?:go|out|until|unless|once|when)|(?:funds?|money|winnings|profits?|account|consignment) (?:is|are|will be|can be|has been) (?:released|unlocked|held|frozen|on hold)|(?:release|unlock|withdraw) (?:your|the|my) (?:\w+ )?(?:funds?|money|winnings|profits?|balance|consignment))\b/i,
   },
   {
     id: "affection",
     title: "Plays on trust or affection",
     weight: 14,
     role: "hook",
-    needs: ["cannot_check", "held", "invest_talk"],
-    pattern: /\b(?:my (?:dear(?:est)?|love|darling|sweetheart|angel)|(?:only (?:one|person)|no one else|nobody else)\b[^.\n]{0,20}\b(?:trust|turn to|ask|rely)|(?:finally|soon) (?:meet|be together|be with you|see you in person)|i trust you|you can trust me)\b/i,
+    needs: ["cannot_check", "held", "invest_talk", "money_ask"],
+    pattern: /\b(?:my (?:dear(?:est)?|love|darling|sweetheart|angel)|(?:only (?:one|person)|no one else|nobody else)\b[^.\n]{0,20}\b(?:trust|turn to|ask|rely)|(?:finally|soon) (?:meet|be together|be with you|see you in person)|(?:loved|love|enjoy(?:ed)?) our (?:chats|talks|conversations)|so want to (?:see|be with|meet|hold) you|make it up to you|i trust you|you can trust me)\b/i,
   },
   {
     id: "invest_talk",
@@ -567,7 +575,7 @@ export const SIGNALS: SignalRule[] = [
     role: "ask",
     skipAdvice: true,
     needs: ["code_by_mistake", "remote_access", "tech_support", "bank_impersonation", "says_official"],
-    pattern: /\b(?:(?:read|give|send|tell|forward|text|pass|share)\b[^.\n]{0,25}\b(?:code|digits?|number)|(?:send|forward|pass|text|read|give) (?:it|them|those) (?:back |on |over |out )?to me)\b/i,
+    pattern: /\b(?:(?:read|give|send|tell|forward|text|pass|share)\b[^.\n]{0,25}\b(?:code|digits?|number)|(?:send|forward|pass|text|read|give) (?:it|them|those) (?:back |on |over |out )?to me|repeat (?:it|them|the (?:code|number|digits)))\b/i,
   },
   {
     id: "code_by_mistake",
@@ -575,7 +583,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 26,
     role: "hook",
     needs: ["read_code", "credentials"],
-    pattern: /\b(?:(?:code|sms|text)\b[^\n]{0,80}\b(?:by (?:mistake|accident)|accidentally|instead of (?:mine|my)|to your (?:number|phone))|(?:by (?:mistake|accident)|accidentally)\b[^\n]{0,80}\bcode|you(?:['’]ll| will| should) (?:get|receive) (?:a|an) (?:\w+ )?(?:text|code|sms|message)\b[^.\n]{0,30}\b(?:numbers|digits|code))\b/i,
+    pattern: /\b(?:(?:code|sms|text)\b[^\n]{0,80}\b(?:by (?:mistake|accident)|accidentally|instead of (?:mine|my)|to your (?:number|phone))|(?:by (?:mistake|accident)|accidentally)\b[^\n]{0,80}\bcode|you(?:['’]ll| will| should) (?:get|receive|see) (?:a|an) (?:(?:\w+ )?(?:text|code|sms|message)\b[^.\n]{0,30}\b(?:numbers|digits|code)|(?:six|6|four|4|five|5)[- ]digit (?:number|code|pin)))\b/i,
   },
   {
     id: "open_banking",
@@ -609,10 +617,10 @@ const OUTLINE: SignalRule[] = [
     weight: 12,
     role: "ask",
     skipAdvice: true,
-    needs: ["crisis", "easy_gain", "pay_first", "personal_route", "hard_to_reach", "stranger", "soft_pressure"],
+    needs: ["crisis", "easy_gain", "pay_first", "personal_route", "hard_to_reach", "stranger", "doorstep", "soft_pressure"],
     unless: HANDS_OVER,
     pattern: new RegExp(
-      `\\b(?:send|wire|transfer|pays?|cover|settle|lend|deposit|hand|top up|needs?|wants?|charge is|drop it for)\\b[^.\\n]{0,50}(?:${MONEY}|\\b(?:money|cash|rent|fee|insurance|deposit|bail|funds|friends and family)\\b)|\\b(?:fee|cost|price|pack|kit|deposit|charge)s?\\b[^.\\n]{0,30}${MONEY}|\\b\\d{1,2} ?% (?:\\w+ )?(?:fee|commission|deposit)|\\bbank transfer to\\b|\\bcash only\\b`,
+      `\\b(?:send|wire|transfer|pays?|cover|settle|lend|deposit|hand|top up|needs?|wants?|charge is|drop it for)\\b[^.\\n]{0,50}(?:${MONEY}|\\b(?:money|cash|rent|fee|insurance|deposit|bail|funds|friends and family)\\b)|\\b(?:fee|cost|price|pack|kit|deposit|charge)s?\\b[^.\\n]{0,30}${MONEY}|\\b\\d{1,2} ?% (?:\\w+ )?(?:fee|commission|deposit)|\\bbank transfer to\\b|\\bwire (?:instructions|details)\\b|\\bhelp (?:me )?(?:out )?with (?:${MONEY}|\\d{3,6}\\b)|\\b(?:leave|do|let you have) (?:it|yours|them|this) for (?:${MONEY}|\\d{2,6}\\b)|\\b(?:has|have|needs?) to be paid\\b|\\bcash only\\b`,
       "i",
     ),
   },
@@ -632,7 +640,7 @@ const OUTLINE: SignalRule[] = [
     role: "tone",
     needs: ANY_MONEY_ASK,
     unless: ["prize", "task_job", "easy_income", "refund_bait", "windfall", "inheritance", "investment_promise", "invest_talk", "loan_offer"],
-    pattern: /\b(?:congratulations|grant|unclaimed|split (?:it|the)|equal(?:ly)? (?:share|split)|(?:saw|found|reviewed) your (?:cv|resume|profile)|(?:first|weekly|daily) (?:wage|pay|commission)|paid (?:each|every) (?:day|evening|week)|you have been (?:chosen|picked|approved)|bonus|profit|reward|half price|loophole|(?:they|banks?|providers?|advisers?) won['’]?t tell you|legal route|(?:most|many) (?:\w+ )?(?:families|members|clients|people|customers) (?:\w+ )?(?:earn|make|made|double))\b/i,
+    pattern: /\b(?:congratulations|grant|unclaimed|split (?:it|the)|equal(?:ly)? (?:share|split)|(?:saw|found|reviewed) your (?:cv|resume|profile)|(?:first|weekly|daily) (?:wage|pay|commission)|paid (?:each|every) (?:day|evening|week)|you have been (?:chosen|picked|approved)|bonus|profit|reward|half price|loophole|(?:they|banks?|providers?|advisers?) won['’]?t tell you|legal route|(?:buyer|investor) (?:is )?(?:ready|waiting|lined up)|(?:wipe|clear|erase|cut) (?:out )?your (?:debts?|loans?)|(?:most|many) (?:\w+ )?(?:families|members|clients|people|customers) (?:\w+ )?(?:earn|make|made|double))\b/i,
   },
   {
     id: "pay_first",
@@ -670,13 +678,21 @@ const OUTLINE: SignalRule[] = [
     pattern: /\b(?:gave me (?:this|your) (?:number|contact|email)|(?:got|found) your (?:number|contact|email|profile)|you don['’]?t know me|(?:hello|hi|hey|my) dear|dear friend|gentleman|(?:good|kind) person)\b/i,
   },
   {
+    id: "doorstep",
+    title: "Turns up at your home without being asked",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    pattern: /\b(?:on your (?:road|street)|(?:job|driveway|roof|work(?:ing)?) nearby|left over from|for your neighbou?rs?|noticed (?:your|a (?:loose|cracked|broken))|(?:pop|come) in to (?:fit|check|test))\b/i,
+  },
+  {
     id: "soft_pressure",
     title: "Pushes you to decide quickly",
     weight: 8,
     role: "tone",
     needs: ANY_MONEY_ASK,
     unless: ["urgency"],
-    pattern: /\b(?:today|tonight|right now|quickly|hurry|gets it|(?:lots|plenty|many) (?:of )?(?:people|others|interest)|hate to ask|all i have|please help|must decide|before we leave|next few minutes|(?:few|other|more) people (?:are )?(?:asking|interested|waiting)|first to pay|(?:end of|this) (?:the day|afternoon|morning|evening)|before (?:\d|noon|lunch))\b/i,
+    pattern: /\b(?:today|tonight|right now|quickly|hurry|gets it|(?:lots|plenty|many) (?:of )?(?:people|others|interest)|hate to ask|all i have|please helpmust decide|if you (?:decide|sign|agree|buy)\b[^.\n]{0,20}\b(?:now|today|while)|while i['’]?m here|by tomorrow|before we leave|next few minutes|(?:few|other|more) people (?:are )?(?:asking|interested|waiting)|first to pay|(?:end of|this) (?:the day|afternoon|morning|evening)|before (?:\d|noon|lunch))\b/i,
   },
 ];
 

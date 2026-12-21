@@ -321,7 +321,7 @@ const CURRENCY_WORD: Record<string, string> = { dollar: "USD", rupee: "INR", eur
 export function findMoney(text: string): FoundMoney[] {
   const out: FoundMoney[] = [];
   const re = new RegExp(
-    `(\\(|-|−)?(\\s?)(?:${SYMBOL})\\s?(-)?\\s?(${AMOUNT})(?:\\s?(lakh|lac|crore|million|billion)s?\\b)?(\\))?` +
+    `(\\(|-|−)?(\\s?)(?:${SYMBOL})(?:\\s|[^\\S\\n]{2,8})?(-)?\\s?(${AMOUNT})(?:\\s?(lakh|lac|crore|million|billion)s?\\b)?(\\))?` +
       `|(?<![\\d.,/-])(${AMOUNT})\\s?(?:(USD|INR|EUR|GBP|CAD|AUD|€)(?![A-Za-z])|(dollar|rupee|euro)s?\\b)`,
     "g",
   );

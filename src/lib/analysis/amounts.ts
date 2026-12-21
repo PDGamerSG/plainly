@@ -76,10 +76,10 @@ const CHANGE_AFTER = /^\W{0,3}(?:a (?:month|year) )?(?:more|less|higher|lower|ch
 /** "Once charges reach $10": a line to cross, not a sum to pay. */
 const THRESHOLD = /\b(?:reach\w{0,3}|exceed\w{0,3}|over|above|below|under|(?:more|less) than|at least|up to|between)\s*$/i;
 /** "£24 each", "£18 per child": the reader's own part of a shared cost. */
-const SHARE_AFTER = /^\W{0,3}(?:each\b(?! (?:month|week|year|day))|per (?:person|child|head|pupil|student|family|household|flat|unit)\b)/i;
+const SHARE_AFTER = /^\W{0,3}(?:each\b(?! (?:month|week|year|day))|per (?:person|child|head|pupil|student|family|household|flat|unit)\b|from you\b|(?:is )?your (?:half|share|part)\b)/i;
 /** Figures that describe the reader, the cover or the account. Nobody asks for these. */
 const NOT_A_PRICE =
-  /\b(?:cover(?:age)?|insured|liability|property|dwelling|contents|deductible|excess|limit|line|principal|loan|assessed|assessment|market|valu\w{1,6}|income|salary|wages?|earn\w{0,4}|bonus|gross|net pay|sanctioned|saved?|savings|discount|rebate|allowance|held|refund\w{0,3}|billed|gift|donat\w{1,4}|purchase|spent|spend|worth|points|credit|available|approved|settled|paid|compensation|scholarship|adjustment|allowed|rate|pay you)\b[^.$₹£€]{0,25}$/i;
+  /\b(?:cover(?:age)?|insured|liability|property|dwelling|contents|deductible|excess|limit|line|principal|loan|assessed|assessment|market|valu\w{1,6}|income|salary|wages?|earn\w{0,4}|bonus|gross|net pay|sanctioned|saved?|savings|discount|rebate|allowance|held|refund\w{0,3}|billed|gift|donat\w{1,4}|purchase|spent|spend|worth|points|credit|available|approved|settled|paid|compensation|scholarship|adjustment|allowed|rate|cap|pay you)\b[^.$₹£€]{0,25}$/i;
 const CREDIT_LINE = /\b(?:credit|discount|rebate|paid|payments?|received|adjustments?|scholarship|waiver|refund|subsidy|deposit|advance|concession|less|TDS|with(?:holding|held))\b/i;
 const MINIMUM = /\bmin(?:imum|\.)?\b/i;
 const CONDITIONAL = /\b(?:if|unless|up to|would|could|estimated|for example|e\.g\.|avoid|save|instead of|limit|credit (?:line|limit)|deductible|maximum)\b/i;
@@ -100,7 +100,7 @@ const BILLED_WITH_DATE = /\b(?:amt|amount|bill|fee|premium|emi|instal?lment|rent
 const REDUCED_TO = /\b(?:reduced|reduces|discount(?:ed)?|lowered|drops?|lower (?:amount|charge|rate))\b[^.$₹£€]{0,50}\b(?:to|of|is)\s*$/i;
 
 const NOTHING_OWED =
-  /\b(?:paid in full|fully paid|no (?:balance|payment|amount|money) (?:is )?(?:due|required|owed|owing|needed|outstanding|to pay)|nothing (?:is |else |more |left |further )*(?:due|to pay|owed|owing|outstanding|payable)|(?:isn['’]t|is not|not) a request for payment|(?:balance|amount) (?:due|owed|payable)\W{0,4}(?:nil|none|zero)|account is (?:settled|paid up|clear))\b/gi;
+  /\b(?:paid in full|fully paid|no (?:balance|payment|amount|money) (?:is )?(?:due|required|owed|owing|needed|outstanding|to pay)|nothing (?:is |else |more |left |further )*(?:due|to pay|owed|owing|outstanding|payable)|(?:isn['’]t|is not|not) a request for payment|balance\b[^.\n]{0,40}\b(?:written off|forgiven|waived|cancelled)|(?:balance|amount) (?:due|owed|payable)\W{0,4}(?:nil|none|zero)|account is (?:settled|paid up|clear))\b/gi;
 const HYPOTHETICAL = /\b(?:if|unless|until|once|when|or|must be|should be|to be)\b[^.\n]{0,60}$/i;
 const RECEIPT =
   /^[ \t]{0,20}(?:(?:official|payment|donation|rent|sales|tax) ){0,3}receipt\b|\b(?:your|this|an?) (?:official |payment |donation )?receipt (?:for|of your)\b|\breceipt (?:no\b|number|#)|\bthank you for your (?:payment|donation|gift)\b|\bpayment (?:was )?(?:successful|confirmed|confirmation)\b|\breceived with thanks\b|(?<!\bbe )\bpaid (?:by|with|via|using) (?:visa|mastercard|amex|card|cash|upi|cheque|check|debit|credit)\b/im;
@@ -108,7 +108,7 @@ const ASKS_FOR_PAYMENT = /\b(?:(?:please|kindly|must|need to|should) (?:\w+ )?(?
 
 /** Looser signs that the reader has something to pay. Only used once no amount is named. */
 const READER_PAYS =
-  /\b(?:pay|payable|paying|repayments?|payments? (?:by|on|before|is|was|are|must|should|will|due|plan|slip|has|did)|(?:your|our|first|next|monthly|of|full|this|make|arrange) (?:\w+ )?payments?|instal?lments?|(?:charge|fee|fine|cost|bill) (?:is|for)|(?:we|i) (?:ask for|require|need)|(?:to be|not been|not yet|needs? to be|must be) (?:paid|settled|cleared)|paid by|due|owe[ds]?|owing|overdue|arrears|remit|deposit the|renew(?:al|ed|s)?|settle|direct debit|bank transfer|(?:receive|reach(?:ed)?|with) (?:it|this|us|the balance|(?:your |the )?payment)|needed|send (?:it|me|us|your (?:share|half)))\b/i;
+  /\b(?:pay|payable|paying|repayments?|payments? (?:by|on|before|is|was|are|must|should|will|due|plan|slip|has|did)|(?:your|our|first|next|monthly|of|full|this|make|arrange) (?:\w+ )?payments?|instal?lments?|(?:charge|fee|fine|cost|bill) (?:is|for)|(?:we|i) (?:ask for|require|need)|(?:to be|not been|not yet|needs? to be|must be) (?:paid|settled|cleared)|paid by|due|owe[ds]?|owing|overdue|arrears|remit|deposit the|renew(?:al|ed|s)?|settle|direct debit|bank transfer|(?:receive|reach(?:ed)?|with) (?:it|this|us|the balance|(?:your |the )?payment)|needed|from you|send (?:it|me|us|your (?:share|half)))\b/i;
 /** Texts that name prices without asking for them: quotes, payslips, loan offers, order updates, alerts about money already spent. */
 const NOT_A_DEMAND =
   /\b(?:no action (?:is )?(?:needed|required)|estimate|quotation|quote|loan offer|borrow|fixed deposit|matur(?:es|ity)|payslip|pay ?stub|salary|wages?|offer of employment|jur(?:y|ors?)|donat(?:e|ion)|if you are able to give|(?:order|booking) (?:\S+ )?(?:has |is |was |been ){0,2}(?:confirmed|shipped|dispatched|placed|delivered)|loan (?:has been |is )?(?:sanctioned|approved)|(?:purchase|transaction|withdrawal) of|(?:debited|withdrawn|spent|credited) (?:from|at|on|to)|a\/c)\b/i;
@@ -188,6 +188,8 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
     }
     if (stated) {
       if (MINIMUM.test(near)) consider(f, PARTIAL);
+      // The closing balance of a savings or pension account is the reader's own money.
+      else if (/\b(?:new|statement|closing|total) balance\W*$/i.test(label) && !asksForPayment) continue;
       // On a loan this is what is left after the next payment, not what is due with it.
       else if (/\bremaining balance\W*$/i.test(label)) consider(f, NAMED - 15);
       else if (/\bpast[- ]due\b|\boverdue\b/i.test(near)) consider(f, STRONG - 15);
