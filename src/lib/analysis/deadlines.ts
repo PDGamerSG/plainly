@@ -15,7 +15,7 @@ import {
 } from "./extract";
 
 const DEADLINE_RE =
-  /\b(due|by|before|no later than|deadline|expir\w*|must|respond|reply|pay(?:ment|able)?|appeal|cancel\w*|renew\w*|until|last day|ends?|ending|effective|starts?|starting|begins?|hearing|appointment|submit|file|terminat\w*|move[- ]out|vacate|valid (?:up to|until|through|till)|disconnect\w*|quit|clos(?:e|es|ing)|reopens?|scheduled|planned|enrol\w*|lapses?|accept|dispute|object|return|transfer|remit|contact|ask|request)\b/i;
+  /\b(due|by|before|no later than|deadline|expir\w*|must|respond|reply|pay(?:ment|able)?|appeal|cancel\w*|renew\w*|until|last day|ends?|ending|effective|starts?|starting|begins?|hearing|appointment|submit|file|terminat\w*|move[- ]out|vacate|valid (?:up to|until|through|till)|disconnect\w*|quit|clos(?:e|es|ing)|reopens?|scheduled|planned|enrol\w*|lapses?|accept|dispute|object|return|transfer|remit|contact|ask|request|write|terms)\b/i;
 const NOT_DEADLINE_RE =
   /\b(date of service|service date|statement date|issue(?:d)? (?:date|on)|print(?:ed)? (?:date|on)|date of birth|dob|born|invoice date|bill date|notice date|billing date|date of notice|posted on|sent on|last payment received|payment received|visit date|admission(?: date)?|discharge date|tax year|year (?:that )?ended)\b/i;
 /** The words before a date that say it is the document's own date. */
@@ -158,7 +158,7 @@ export function findDeadlines(
       continue;
     }
     // What the sender will do ("we will reply within 10 days") is not the reader's deadline.
-    if (/\b(?:we|they)(?:['’]ll| will| aim| try| must| have| may)\b[^.;,]{0,70}$/i.test(before)) continue;
+    if (/\b(?:we|they)(?:['’]ll| will| aim| try| must| have| may)\b(?:[^.;,]|[.,](?=\d)){0,80}$/i.test(before)) continue;
     // "Report within 10 days if your income goes up" has no date until that happens.
     if (/^\s*(?:if|when|whenever|once|each time)\b/i.test(after) && /\b(?:report|notify|tell|inform)\b/i.test(before)) continue;
     // Counted back from an event, or from something other than this document ("of account opening"): no fixed date.
@@ -166,14 +166,16 @@ export function findDeadlines(
     const anchor = /^['’]?\s{0,3}(?:of|after|from|following)\s{1,3}([^.,;\n]{0,50})/i.exec(after)?.[1];
     const ownAnchor =
       /^(?:the |this |your )?(?:(?:date|day|postmark)(?: of| on)? |receiv\w* |receipt of |service of |delivery of )?(?:the |this )?(?:date of )?(?:the |this )?(?:notice|letter|statement|bill|document|invoice|issue|mailing|receipt|receiv\w*|service|delivery|today|now|date (?:above|shown|printed))\b/i;
-    if (anchor !== undefined && !ownAnchor.test(anchor)) continue;
+    // "within 30 days of 12 December 2026"
+    const named = anchor === undefined ? undefined : placed.find((d) => d.index > r.index && text.slice(r.index + r.raw.length, d.index).trim().split(/\s+/).length <= 1);
+    if (anchor !== undefined && !named && !ownAnchor.test(anchor)) continue;
     // Counting from the letter itself is enough to make it a deadline, whatever the verb is.
     if (anchor === undefined && !DEADLINE_RE.test(seg.text)) continue;
-    const from = (anchor === undefined ? docDate : anchorDate(anchor, placed, docDate)) ?? today;
+    const from = named?.iso ?? (anchor === undefined ? docDate : anchorDate(anchor, placed, docDate)) ?? today;
     let { label, severity } = deadlineLabel(seg.text);
     if (anchor !== undefined && label === "Important date") [label, severity] = ["Respond by", "high"];
     const date = r.business ? addBusinessDays(from, r.days) : addDays(from, r.days);
-    add(date, `${label} (${r.raw.trim()} of ${from === today && !docDate ? "today" : "the document date"})`, severity, seg, true);
+    add(date, `${label} (${r.raw.trim()} of ${named ? formatDate(named.iso) : from === today && !docDate ? "today" : "the document date"})`, severity, seg, true);
   }
 
   deadlines.sort((a, b) => a.date.localeCompare(b.date));

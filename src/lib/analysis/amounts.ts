@@ -28,12 +28,13 @@ const STATED_DUE = new RegExp(
       "(?:due|payable|to pay) now",
       "you (?:now |still |currently |may )?owe",
       "(?:patient|your) responsibility",
-      "bill (?:amount|amt)",
+      "(?:bill|fine|penalty|invoice|premium|tax|challan) (?:amount|amt)",
       "balance now",
     ].join("|") +
     ")\\b",
   "i",
 );
+const MISSED = /\b(?:missed|unpaid|overdue|outstanding)\b[^.$₹£€]{0,40}\b(?:payment|instal?lments?|rent|bill|fee|premium|charge|invoice)s?(?: of| is|:)?\s*$/i;
 const PAY_THIS = /\b(?:pay|remit|transfer|settle|send us)(?: us)?(?: (?:the|this|a))?(?: (?:total|full|amount|balance|sum|bill|fee))*(?: of)?\s*$/i;
 const BARE_TOTAL = /^\W*(?:grand |invoice |final )?total\b(?: amount| cost| charges?)?(?: \(?(?:incl|including|inc)\b[^$₹£€]*)?\W*$/i;
 
@@ -61,7 +62,7 @@ const NOTHING_OWED =
   /\b(?:paid in full|fully paid|no (?:balance|payment|amount|money) (?:is )?(?:due|required|owed|owing|needed|outstanding|to pay)|nothing (?:is |else |more |left |further )*(?:due|to pay|owed|owing|outstanding|payable)|(?:isn['’]t|is not|not) a request for payment|(?:balance|amount) (?:due|owed|payable)\W{0,4}(?:nil|none|zero)|account is (?:settled|paid up|clear))\b/gi;
 const HYPOTHETICAL = /\b(?:if|unless|until|once|when|or|must be|should be|to be)\b[^.\n]{0,60}$/i;
 const RECEIPT =
-  /^\s*(?:official |payment |donation |rent |sales |tax )*receipt\b|\b(?:your|this|an?) (?:official |payment |donation )?receipt (?:for|of your)\b|\breceipt (?:no\b|number|#)|\bthank you for your (?:payment|donation|gift)\b|\bpayment (?:was )?(?:successful|confirmed|confirmation)\b|\breceived with thanks\b/im;
+  /^[ \t]{0,20}(?:(?:official|payment|donation|rent|sales|tax) ){0,3}receipt\b|\b(?:your|this|an?) (?:official |payment |donation )?receipt (?:for|of your)\b|\breceipt (?:no\b|number|#)|\bthank you for your (?:payment|donation|gift)\b|\bpayment (?:was )?(?:successful|confirmed|confirmation)\b|\breceived with thanks\b/im;
 const ASKS_FOR_PAYMENT = /\b(?:please (?:pay|transfer|remit)|invoice|payment (?:is )?(?:due|terms)|due date|pay (?:by|within|before))\b/i;
 
 /** Contracts list prices and fees. Only an explicit "amount due" in one is a request to pay. */
@@ -127,6 +128,10 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
       if (MINIMUM.test(near)) consider(f, PARTIAL);
       else if (/\bpast[- ]due\b|\boverdue\b/i.test(near)) consider(f, STRONG - 15);
       else consider(f, STRONG + (/\b(?:total|net|now|new|full|by patient)\b/i.test(near) ? 5 : 0));
+      continue;
+    }
+    if (MISSED.test(near) && !CONDITIONAL.test(near)) {
+      consider(f, STRONG - 15);
       continue;
     }
     if (contract || receipt || PENALTY.test(near)) continue;

@@ -260,7 +260,7 @@ export const CLAUSE_RULES: ClauseRule[] = [
 ];
 
 const NEGATION_BEFORE = /(?:\b(?:no|not|never|without|nor|neither|zero|cannot|free of|waived?)|n['’]t)(?:\s+[\w'’/-]+){0,4}\s*$/i;
-const NEGATION_AFTER = /^\s{0,20}(?:[:\-–.]{0,30}\s{0,20}(?:no\b(?!\.|\s+later|\s+more)|none\b|nil\b|n\/a\b|not applicable\b|[$₹£€]\s?0(?:\.00)?(?!\d|\.))|(?:is|are|was|were|will be|has been|have been|does|do|shall)\s+(?:not\b|waived\b|nil\b|free\b))/i;
+const NEGATION_AFTER = /^\s{0,20}(?:[:\-–.]{0,30}\s{0,20}(?:no\b(?!\.\s{0,3}\d|\s+(?:later|more|less))|none\b|nil\b|n\/a\b|not applicable\b|[$₹£€]\s?0(?:\.00)?(?!\d|\.))|(?:is|are|was|were|will be|has been|have been|does|do|shall)\s+(?:not\b|waived\b|nil\b|free\b))/i;
 
 /** "There is no cancellation fee" and "Prepayment penalty: No" say the clause does not apply. */
 function isNegated(text: string, seg: Segment, start: number, end: number): boolean {
@@ -304,7 +304,7 @@ export function detectClauses(text: string, segs: Segment[], docType: DocType): 
 export function detectDuplicateCharges(text: string, segs: Segment[]): Risk[] {
   const seen = new Map<string, Segment>();
   const risks: Risk[] = [];
-  for (const f of findMoney(text)) {
+  for (const f of findMoney(text).slice(0, 500)) {
     if (f.negative) continue;
     const seg = segmentAt(segs, f.index);
     if (!seg) continue;

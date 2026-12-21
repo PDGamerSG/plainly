@@ -148,6 +148,11 @@ export function findDates(text: string, ref: Date = new Date()): FoundDate[] {
       new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH_RE},?\\s+(\\d{4})\\b`, "gi"),
       (m) => [Number(m[3]), MONTHS[m[2].toLowerCase().replace(".", "")], Number(m[1]), true],
     ],
+    // 08-Jan-27, 8/Jan/2027
+    [
+      new RegExp(`\\b(\\d{1,2})[-/]${MONTH_RE}[-/](\\d{4}|\\d{2})\\b`, "gi"),
+      (m) => [normYear(m[3]), MONTHS[m[2].toLowerCase().replace(".", "")], Number(m[1]), true],
+    ],
     // 03/14/2026, 14/03/2026, 03-14-26, 14.03.2026
     [
       NUMERIC_DATE,
@@ -225,6 +230,8 @@ export function findRelativeDeadlines(text: string): RelativeDeadline[] {
   const patterns = [
     new RegExp(`\\b(?:within|in|no later than|not later than|up to|at least|(?:you|tenants?|borrowers?) (?:will )?(?:only )?have(?: only)?)\\s{1,3}(?:the next\\s{1,3})?${SPAN}`, "gi"),
     new RegExp(`\\b${SPAN}(?=['’]?\\s{1,3}(?:from|after|of)\\s{1,3}(?:the\\s{1,3}|this\\s{1,3}|your\\s{1,3})?(?:date|receipt|receiving|notice|letter|service|invoice|issue)\\b)`, "gi"),
+    // Invoice terms: "Payment terms: 14 days", "Terms: net 30 days"
+    new RegExp(`\\bterms\\b[^.\\n\\d]{0,20}${SPAN}`, "gi"),
   ];
   const out: RelativeDeadline[] = [];
   for (const re of patterns) {
@@ -354,9 +361,10 @@ const LIMIT_RE = /\b(limit|up to|maximum|cap)\b/i;
 const CHARGE_RE = /\b(dues|charge|visit|service|scan|panel|test|procedure|room|rent|subscription|plan|premium|usage|consultation|supply|supplies|x-ray|mri|ct|lab)\b/i;
 
 export function labelForMoney(seg: Segment, raw: string): string {
-  let label = (seg.text.split(raw)[0] ?? "").replace(/^\s*\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}\s+/, "");
+  const at = seg.text.indexOf(raw);
+  let label = seg.text.slice(Math.max(0, at - 300), Math.max(0, at)).replace(/^\s*\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}\s+/, "");
   label = label.replace(/[.·_\-–—:]{2,}/g, " ").replace(/[:\-–—|]+\s*$/, "").replace(/\s+/g, " ").trim();
-  if (label.length < 3) label = seg.text.replace(raw, "").replace(/[.·_]{2,}/g, " ").replace(/\s+/g, " ").trim();
+  if (label.length < 3) label = seg.text.slice(0, 300).replace(raw, "").replace(/[.·_]{2,}/g, " ").replace(/\s+/g, " ").trim();
   if (label.length > 70) label = label.slice(-70).replace(/^\S*\s/, "…");
   return label || "Amount";
 }
@@ -398,8 +406,9 @@ export function isLineAboveTotal(text: string, rowStart: number): boolean {
 
 /** What an amount is when it is not the amount to pay. */
 export function moneyKind(seg: Segment, f: FoundMoney): MoneyItem["kind"] {
-  const t = seg.text;
   if (f.negative) return "credit";
+  const at = Math.max(0, f.index - seg.start);
+  const t = seg.text.slice(Math.max(0, at - 300), at + 300);
   // The bill's other totals (previous balance, minimum payment, late total) are not line items.
   if (DUE_RE.test(t)) return "other";
   if (FEE_RE.test(t)) return "fee";

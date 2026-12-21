@@ -43,7 +43,7 @@ export const SIGNALS: SignalRule[] = [
     title: "Threat that your account will be closed or frozen",
     weight: 14,
     role: "hook",
-    pattern: /\b(account (?:will be |has been |is )?(?:suspended|locked|closed|frozen|deactivated|blocked|restricted|limited|on hold)|(?:suspend|deactivate|block|close) your account|kyc (?:update|expired|pending|verification)|(?:pending|incomplete|expired) kyc|payment (?:has )?(?:failed|was declined|declined)|(?:update|confirm|verify) your (?:billing|payment) (?:details|information|method))\b/i,
+    pattern: /\b(account (?:will be |has been |is )?(?:suspended|locked|closed|frozen|deactivated|blocked|restricted|limited|on hold)|(?:suspend|deactivate|block|close) your account|kyc (?:update|expired|pending|verification)|(?:pending|incomplete|expired) kyc|payment (?:has )?(?:failed|was declined|declined)|(?:could not|couldn['’]t|unable to) (?:take|process|collect) your payment|(?:update|confirm|verify) your (?:billing|payment) (?:details|information|method))\b/i,
   },
   {
     id: "legal_threat",
@@ -172,7 +172,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 40,
     role: "ask",
     skipAdvice: true,
-    pattern: /\b(?:deposit|cash)\b[^\n]{0,30}\b(?:it|the)?\b[^\n]{0,120}\b(?:keep|forward|send|wire|return|transfer)\b[^.\n]{0,60}\b(?:balance|remainder|rest|difference|remaining)\b/i,
+    pattern: /\b(?:deposit|cash)\b[^\n]{0,140}\b(?:keep|forward|send|wire|return|transfer)\b[^.\n]{0,60}\b(?:balance|remainder|rest|difference|remaining)\b/i,
     needs: ["check_sent"],
   },
   {
@@ -193,7 +193,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 22,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:instant|guaranteed|pre-?approved|urgent) (?:personal )?loans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?:fee|charge|deposit))\b/i,
+    pattern: /\b(?:(?:instant|guaranteed|pre-?approved|urgent)\b[^.\n]{0,25}\bloans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?:fee|charge|deposit))\b/i,
   },
   {
     id: "pet_or_goods",
@@ -209,7 +209,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 26,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be delivered|couldn['’]?t be delivered|on hold|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|re-?delivery (?:fee|charge))\b/i,
+    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be delivered|couldn['’]?t be delivered|on hold|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|(?:held|stopped|waiting) (?:at|by|in) customs|re-?delivery (?:fee|charge))\b/i,
     needs: ["web_link", "lookalike_link", "risky_tld", "short_link", "ip_link", "unusual_payment"],
   },
   {
@@ -240,7 +240,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 34,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d{1,2})?(?:%|x) )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|guaranteed \d{1,3}(?:x|%)|double your (?:money|investment|savings|deposit)|risk[- ]free (?:returns?|investment|profits?)|\d{1,3}(?:\.\d{1,2})?% (?:daily|weekly|monthly|profit|returns?) ?(?:returns?|profits?|in|per|a)\b|trading (?:signals|group|mentor)|vip (?:trading |investment )?(?:group|channel))\b/i,
+    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d{1,2})?(?:%|x) )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|guaranteed \d{1,3}(?:x|%)|double your (?:money|investment|savings|deposit)|risk[- ]free (?:returns?|investment|profits?)|made (?:me |us |over )?[$₹£€]\s?\d[\d,]{1,12} in (?:a|an|one|two|just|\d{1,2})\b|\d{1,3}(?:\.\d{1,2})?% (?:daily|weekly|monthly|profit|returns?) ?(?:returns?|profits?|in|per|a)\b|trading (?:signals|group|mentor)|vip (?:trading |investment )?(?:group|channel))\b/i,
   },
   {
     id: "deposit_to_invest",
@@ -298,7 +298,7 @@ export const SIGNALS: SignalRule[] = [
     skipAdvice: true,
     needs: ["family_emergency", "contact_shaming", "digital_arrest", "legal_threat", "prize", "inheritance", "task_job", "wrong_number", "pet_or_goods", "fake_check", "boss", "id_suspended", "check_sent", "investment_promise", "account_threat"],
     pattern: new RegExp(
-      `\\b(?:(?:send|transfer|pay|lend|wire|borrow|need|deposit)\\b[^.\\n]{0,50}(?:${MONEY}|\\b(?:the )?(?:money|bail|ransom|cash)\\b)|(?:via|by|on|through|using|with|to this|to the) (?:zelle|venmo|cash ?app|paypal friends|upi(?: id)?|google pay|gpay|phonepe|paytm|bank transfer)|zelle|venmo|cash ?app)`,
+      `\\b(?:(?:send|transfer|lend|wire|borrow|need)\\b[^.\\n]{0,50}(?:${MONEY}|\\b\\d{3,6}\\b(?! ?(?:am|pm|digit|items?|people))|\\b(?:the )?(?:money|bail|ransom|cash)\\b)|(?:via|by|on|through|using|with|to this|to the) (?:zelle|venmo|cash ?app|paypal friends|upi(?: id)?|google pay|gpay|phonepe|paytm|bank transfer)|zelle|venmo|cash ?app)`,
       "i",
     ),
   },
@@ -340,7 +340,7 @@ export const SIGNALS: SignalRule[] = [
     role: "ask",
     skipAdvice: true,
     pattern:
-      /\b(?:(?:did ?n[o'’]?t|did not|have ?n[o'’]?t|not) (?:you|authori[sz]ed?|make|made|place|placed|request|requested|recogni[sz]e|order|ordered|done by you)|to (?:cancel|dispute|stop)|wish to cancel|cancel(?:lation)?|refund|unauthori[sz]ed)\b[^\n]{0,140}\b(?:call|dial|contact|phone|ring|speak)\b[^\n]{0,70}(?:\[PHONE\]|\+?\b1?[ -]?8\d\d[ -]\d{3}[ -]?\d{4}|\b0\d{3}[ -]?\d{3}[ -]?\d{3,4})/i,
+      /\b(?:(?:did ?n[o'’]?t|did not|have ?n[o'’]?t|not) (?:you|authori[sz]ed?|make|made|place|placed|request|requested|recogni[sz]e|order|ordered|done by you)|(?:cancel\w{0,6}|refund|dispute|stop)\b[^\n]{0,40}\b(?:refund|cancel|charge)|unauthori[sz]ed)\b[^\n]{0,140}\b(?:call|dial|contact|phone|ring|speak)\b[^\n]{0,70}(?:\[PHONE\]|\+?\b1?[ -]?8\d\d[ -]\d{3}[ -]?\d{4}|\b0\d{3}[ -]?\d{3}[ -]?\d{3,4})/i,
   },
   {
     id: "service_cut",
@@ -400,13 +400,13 @@ export const SIGNALS: SignalRule[] = [
 ];
 
 const SHORTENERS = /^(?:bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|cutt\.ly|ow\.ly|shorturl\.at|tiny\.cc|goo\.su|t\.ly|rebrand\.ly|s\.id)$/i;
-const RISKY_TLD = /\.(xyz|top|click|zip|mov|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd)$/i;
+const RISKY_TLD = /\.(xyz|top|click|zip|mov|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd|club|pw|bond|lat)$/i;
 const MISSPELT = /(paypa1|amaz0n|app1e|micros0ft|g00gle|netf1ix|faceb00k|rnicrosoft|whatsapp-)/i;
 const IP_HOST = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 
 /** Words a real company rarely needs to join to its name with a hyphen, and imitators often do. */
 const BAIT_WORDS = new Set(
-  "secure security verify verification login signin logon update support alert alerts billing refund refunds rebate claim claims portal pay payment payments paybill tollpay invoice redelivery redeliver rebook reschedule unlock confirm kyc reward rewards prize helpdesk customs recovery restore access account accounts gift bonus winner".split(" "),
+  "secure security verify verification login signin logon update support alert alerts billing refund refunds rebate claim claims portal pay payment payments paybill tollpay invoice redelivery redeliver rebook reschedule unlock confirm kyc reward rewards prize helpdesk customs recovery restore renew renewal access account accounts gift bonus winner".split(" "),
 );
 
 /** Brands scammers put inside their own domains, with the official domains they really use. */
@@ -451,9 +451,9 @@ function baitDomain(host: string): boolean {
 }
 
 const PLAIN_TLD =
-  "com|net|org|info|biz|co|io|app|dev|gov|edu|uk|in|us|eu|de|fr|ie|ca|au|nz|sg|ae|online|site|shop|store|website|web|tech|cloud|link|page|help|bank|finance|money|delivery|services|agency|center|xyz|top|click|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd|ly|gd|gy|su|at|id|example";
+  "com|net|org|info|biz|co|io|app|dev|gov|edu|uk|in|us|eu|de|fr|ie|ca|au|nz|sg|ae|online|site|shop|store|website|web|tech|cloud|link|page|help|bank|finance|money|delivery|services|agency|center|xyz|top|click|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd|club|today|life|world|pro|space|fun|work|team|group|digital|bond|lat|pw|me|to|tv|sh|mobi|email|ly|gd|gy|su|at|id|example";
 /** Endings that are also English words need a path, a hyphen or a subdomain before they read as a link. */
-const WORDY_TLD = /\.(?:in|us|at|id|help|live|top|click|link|page|support|win|rest|cam|money|delivery|services|center|bank|store|shop|site|web|cloud|online|vip|finance|loan|bid|quest|monster|app|co|ie|de|ae|su)$/i;
+const WORDY_TLD = /\.(?:in|us|at|id|help|live|top|click|link|page|support|win|rest|cam|money|delivery|services|center|bank|store|shop|site|web|cloud|online|vip|finance|loan|bid|quest|monster|app|club|today|life|world|pro|space|fun|work|team|group|digital|bond|me|to|tv|email|co|ie|de|ae|su)$/i;
 const LINK_RE = new RegExp(
   `\\b(?:https?:\\/\\/|www\\.)[^\\s<>"')\\]]{1,2000}|(?<![\\w@.%+/-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.){1,5}(?:${PLAIN_TLD})\\b(?![\\w@-]|\\.\\w)(?:[/?#][^\\s<>"')\\]]{0,2000})?`,
   "gi",
@@ -519,7 +519,7 @@ export function assessScam(text: string, segs: Segment[], opts: { isMessage: boo
     for (const m of text.matchAll(new RegExp(s.pattern.source, s.pattern.flags.includes("g") ? s.pattern.flags : `${s.pattern.flags}g`))) {
       if (++tries > 25) break;
       // Test where the match ends as well as where it starts: "send money. We never ask for your PIN".
-      if (s.skipAdvice && (isAdvice(text, segs, m.index) || isAdvice(text, segs, m.index + m[0].length - 1))) continue;
+      if (s.skipAdvice && (isAdvice(text, segs, m.index) || (s.role === "ask" && isAdvice(text, segs, m.index + m[0].length - 1)))) continue;
       push(s.id, s.title, s.weight, m.index + (m[0].length - m[0].trimStart().length), s.role, s.needs);
       break;
     }
@@ -533,7 +533,7 @@ export function assessScam(text: string, segs: Segment[], opts: { isMessage: boo
     if (RISKY_TLD.test(host)) push("risky_tld", "Link uses a domain ending often used in scams", 12, index, "ask");
     if (!isOfficial(host))
       push("web_link", "Sends you to a website that is not a known official one", 14, index, "ask", [
-        "prize", "refund_bait", "delivery_bait", "toll_bait", "account_threat", "investment_promise", "id_suspended", "legal_threat", "service_cut", "task_job", "tech_support",
+        "prize", "refund_bait", "delivery_bait", "toll_bait", "account_threat", "investment_promise", "id_suspended", "legal_threat", "task_job", "tech_support",
       ]);
   }
   for (const m of text.matchAll(/\[email\]@([a-z0-9.-]{1,255})/gi)) {
