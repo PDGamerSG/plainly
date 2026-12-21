@@ -15,6 +15,7 @@ const links: { href: string; key: MsgKey }[] = [
   { href: "/app", key: "nav.analyze" },
   { href: "/compare", key: "nav.compare" },
   { href: "/scams", key: "nav.scams" },
+  { href: "/practice", key: "nav.practice" },
   { href: "/guides", key: "nav.guides" },
   { href: "/vault", key: "nav.vault" },
 ];
@@ -50,7 +51,7 @@ function LangSwitch() {
 }
 
 /** Pages with the app sidebar, which already carries the navigation on large screens. */
-const APP_ROUTES = ["/app", "/dashboard", "/report", "/vault", "/compare", "/scams", "/guides"];
+const APP_ROUTES = ["/app", "/dashboard", "/report", "/vault", "/compare", "/scams", "/practice", "/guides"];
 
 /** The current path is runtime data, so it is read inside Suspense; the fallback is the same header without route-aware bits. */
 export function SiteHeader() {

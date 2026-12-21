@@ -18,6 +18,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Target,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ const NAV: NavDef[] = [
   { href: "/vault", key: "nav.vault", icon: Archive, match: (p) => p.startsWith("/vault") },
   { href: "/compare", key: "nav.compare", icon: GitCompareArrows, match: (p) => p.startsWith("/compare") },
   { href: "/scams", key: "nav.scams", icon: ShieldAlert, match: (p) => p.startsWith("/scams") },
+  { href: "/practice", label: { en: "Practice", hi: "अभ्यास" }, icon: Target, match: (p) => p.startsWith("/practice") },
   { href: "/guides", key: "nav.guides", icon: BookOpen, match: (p) => p.startsWith("/guides") },
 ];
 

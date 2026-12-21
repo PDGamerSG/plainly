@@ -14,6 +14,7 @@ import {
   ScanSearch,
   ShieldAlert,
   Sun,
+  Target,
   Type,
 } from "lucide-react";
 import {
@@ -47,6 +48,7 @@ const PAGES = [
   { href: "/vault", en: "Vault", hi: "मेरे दस्तावेज़", icon: Archive, keys: "saved documents" },
   { href: "/compare", en: "Compare two versions", hi: "दो संस्करणों की तुलना", icon: GitCompareArrows, keys: "diff contract bill insurance" },
   { href: "/scams", en: "Scam library", hi: "धोखों की सूची", icon: ShieldAlert, keys: "fraud phishing kyc" },
+  { href: "/practice", en: "Practice", hi: "अभ्यास", icon: Target, keys: "rehearse call scam quiz drill train" },
   { href: "/guides", en: "Guides", hi: "गाइड", icon: BookOpen, keys: "help how rights" },
   { href: "/", en: "Home page", hi: "होम पेज", icon: Home, keys: "landing" },
 ];

@@ -12,10 +12,14 @@ import { formatDate } from "@/lib/analysis/extract";
 import { callLogKey, callScript, formatLogForCopy, type CallLogEntry } from "@/lib/call-script";
 import { useUiLang } from "@/lib/i18n";
 import { ReportSection } from "./report-section";
+import { Rehearsal } from "@/components/practice/rehearsal";
 
 const CS = {
   en: {
     title: "Call script and log",
+    rehearse: "Rehearse the call",
+    rehearseWhy: "Say it out loud once before the real thing. People who question a bill often get it changed: in one US study, 74% of those who called about a suspected mistake had it corrected.",
+    script: "Your script",
     intro: "Calling the billing office? Read this, then note who you spoke to. Calls without a name and a reference number are hard to prove later.",
     kinds: { open: "Start", point: "Raise", ask: "Ask", close: "Finish" },
     copy: "Copy script", copied: "Script copied",
@@ -24,6 +28,9 @@ const CS = {
   },
   hi: {
     title: "फ़ोन स्क्रिप्ट और कॉल रिकॉर्ड",
+    rehearse: "कॉल का अभ्यास करें",
+    rehearseWhy: "असली कॉल से पहले एक बार बोलकर देखें। बिल पर सवाल उठाने से अक्सर सुधार होता है: अमेरिका के एक अध्ययन में गलती के शक में फ़ोन करने वालों में 74% का बिल सुधारा गया।",
+    script: "आपकी स्क्रिप्ट",
     intro: "बिलिंग ऑफ़िस को फ़ोन कर रहे हैं? यह पढ़ें, फिर लिख लें कि किससे बात हुई। नाम और संदर्भ नंबर के बिना बाद में कुछ साबित करना मुश्किल होता है।",
     kinds: { open: "शुरुआत", point: "बात रखें", ask: "पूछें", close: "समापन" },
     copy: "स्क्रिप्ट कॉपी करें", copied: "स्क्रिप्ट कॉपी हो गई",
@@ -59,7 +66,25 @@ export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeK
 
   return (
     <ReportSection id="call" title={L.title} icon={PhoneCall} count={entries.length}>
-      <p className="text-sm text-muted-foreground text-pretty">{L.intro}</p>
+      <h3 className="font-medium">{L.rehearse}</h3>
+      {analysis.docType === "medical_bill" && (
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground text-pretty">
+          {L.rehearseWhy}{" "}
+          <a
+            className="underline underline-offset-2 hover:text-foreground"
+            href="https://schaeffer.usc.edu/research/disparate-patient-advocacy-when-facing-unaffordable-and-problematic-medical-bills/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            JAMA Health Forum, 2024
+          </a>
+        </p>
+      )}
+      <div className="mt-3 print:hidden">
+        <Rehearsal analysis={analysis} />
+      </div>
+      <h3 className="mt-6 border-t border-border pt-5 font-medium">{L.script}</h3>
+      <p className="mt-1 text-sm text-muted-foreground text-pretty">{L.intro}</p>
       <ol className="mt-4 space-y-2">
         {steps.map((s, i) => (
           <li key={i} className="flex gap-3 rounded-lg border border-border bg-background p-3 text-[15px]">
