@@ -37,8 +37,8 @@ const SP = {
 };
 
 /**
- * Ways out, right under a scam verdict. In a UK experiment, warnings that came with
- * buttons to cancel, wait or call cut fraudulent payments from 22% to 4% (CeDEx 2023-08).
+ * Ways out, right under a scam verdict. In a simulated banking app, fraudulent payments fell
+ * from 22% to 4% with risk-matched warnings and buttons to cancel, wait or call (CeDEx 2023-08).
  */
 export function StopPanel({ analysis }: { analysis: Analysis }) {
   const L = SP[useUiLang()];

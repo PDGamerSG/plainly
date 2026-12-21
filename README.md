@@ -29,7 +29,7 @@ Plainly explains bills, leases, loan offers, medical and insurance statements, g
 - In a [2022 KFF survey](https://www.kff.org/private-insurance/could-consumer-assistance-be-helpful-to-people-facing-medical-debt/), 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
 - Speaking up works. In a US study, 73.7% of people who contacted a billing office about a suspected mistake had it corrected, and 86.1% of those who contacted no one did not think it would make a difference ([USC Schaeffer, JAMA Health Forum, 2024](https://schaeffer.usc.edu/research/disparate-patient-advocacy-when-facing-unaffordable-and-problematic-medical-bills/)).
 
-- Warnings alone do little. In a UK experiment with about 9,000 adults, warnings that came with buttons to cancel, wait or call the bank cut simulated fraudulent payments from 22% to 4% ([University of Nottingham, 2023](https://www.nottingham.ac.uk/cedex/documents/papers/cedex-discussion-paper-2023-08.pdf)).
+- Warnings alone do little. In a UK experiment with 8,958 adults and a simulated banking app, 22% made a fraudulent payment with no warning. With warnings matched to the risk, plus buttons to cancel, wait or call the bank, 4% did ([University of Nottingham, 2023](https://www.nottingham.ac.uk/cedex/documents/papers/cedex-discussion-paper-2023-08.pdf)).
 
 So explaining a document is only half the job. The other half is helping someone act on it: write the letter, note the date, and make the call.
 

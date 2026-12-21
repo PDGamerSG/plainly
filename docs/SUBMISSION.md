@@ -57,7 +57,7 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A fu
 
 **It watches for scams**
 
-- Puts three ways out under a scam verdict: do not reply, decide tomorrow, or ask someone you trust. In a UK experiment, warnings with buttons like these cut simulated fraudulent payments from 22% to 4% (University of Nottingham, 2023).
+- Puts three ways out under a scam verdict: do not reply, decide tomorrow, or ask someone you trust. In a UK experiment with a simulated banking app, fraudulent payments fell from 22% with no warning to 4% with risk-matched warnings and buttons like these (University of Nottingham, 2023).
 - Shows why a message looks like a scam, including fake tolls, task jobs and India's "digital arrest" calls.
 - Checks links and phone numbers against scams other people reported, in a Neo4j graph.
 - Takes a message shared straight from another app on Android, and works with no connection.
