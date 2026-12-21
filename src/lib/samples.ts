@@ -339,3 +339,33 @@ This is final warning. Do not ignore.`,
 ];
 
 export const getSample = (id: string | null | undefined) => SAMPLES.find((s) => s.id === id);
+
+/** The last day each sample still reads as current. Samples with far-off dates are left out. */
+const FRESH_UNTIL: Record<string, string> = {
+  "medical-bill": "2027-01-07",
+  "tax-notice": "2026-12-26",
+  "insurance-eob": "2027-05-20",
+  "credit-offer": "2027-03-20",
+  "job-offer": "2026-12-14",
+  "gym-contract": "2026-12-16",
+  "power-disconnection": "2026-12-14",
+  "pay-or-quit": "2026-12-08",
+};
+const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December".split("|");
+const DATES = new RegExp(`\\b(${MONTHS.join("|")}) (\\d{1,2}), (\\d{4})\\b|\\b(\\d{1,2}) (${MONTHS.join("|")}) (\\d{4})\\b|\\b(\\d{2})/(\\d{2})/(\\d{4})\\b`, "g");
+const DAY = 86_400_000;
+
+/** The sample as it would read today: once its dates have passed, every date moves on by the same number of whole weeks. */
+export function sampleText(sample: SampleDoc, today: string): string {
+  const until = FRESH_UNTIL[sample.id];
+  if (!until || today <= until) return sample.text;
+  const shift = Math.ceil((Date.parse(today) - Date.parse(until)) / (7 * DAY)) * 7 * DAY;
+  return sample.text.replace(DATES, (_, m1, d1, y1, d2, m2, y2, mm, dd, y3) => {
+    const month = m1 || m2 ? MONTHS.indexOf(m1 ?? m2) : Number(mm) - 1;
+    const d = new Date(Date.UTC(Number(y1 ?? y2 ?? y3), month, Number(d1 ?? d2 ?? dd)) + shift);
+    const [day, name, year] = [d.getUTCDate(), MONTHS[d.getUTCMonth()], d.getUTCFullYear()];
+    if (m1) return `${name} ${day}, ${year}`;
+    if (m2) return `${day} ${name} ${year}`;
+    return `${String(d.getUTCMonth() + 1).padStart(2, "0")}/${String(day).padStart(2, "0")}/${year}`;
+  });
+}

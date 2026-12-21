@@ -472,7 +472,7 @@ export function classify(text: string): DocType {
 export function guessIssuer(text: string): string | undefined {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 6);
   for (const l of lines) {
-    if (/^(from|subject|to|date|dear|re)\b[:\s]/i.test(l)) {
+    if (/^(from|subject|to|date|dear|re|premises|tenants?|property|account|address)\b[:\s]/i.test(l)) {
       const from = /^from:\s*(.+)$/i.exec(l);
       if (from) return from[1].replace(/<.*?>/g, "").replace(/\[email\]@/, "").trim().slice(0, 60);
       continue;
@@ -481,7 +481,7 @@ export function guessIssuer(text: string): string | undefined {
     if (/^[\s\[\]A-Za-z@.]*\[[A-Za-z ]+\][\s\[\]A-Za-z@.]*$/.test(l) || /^(today|yesterday)\b/i.test(l)) continue;
     if (/^(?:https?:\/\/|www\.)\S+$/i.test(l)) continue;
     const endsLikeSentence = /[!?]$/.test(l) || (/\.$/.test(l) && !/\b(?:inc|ltd|llc|co|corp|plc|pvt)\.$/i.test(l));
-    if (l.length >= 4 && l.length <= 60 && /[A-Za-z]/.test(l) && !/\d{3,}/.test(l) && !endsLikeSentence) return l;
+    if (l.length >= 4 && l.length <= 60 && /[A-Za-z]/.test(l) && !/\d{3,}/.test(l) && !endsLikeSentence && !/\b(?:notice (?:to|of)|to quit|final notice|statement of|invoice$|explanation of)\b/i.test(l)) return l;
   }
   return undefined;
 }

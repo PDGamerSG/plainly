@@ -23,6 +23,8 @@ const T = {
     hold: "While this is being reviewed, can you put the account on hold so no late fees are added and it isn't sent to collections?",
     plan: (amt: string) => `If I do owe ${amt}, can we set up an interest-free payment plan? What monthly amount would you accept?`,
     assist: "Do you have a financial assistance or hardship program, and how do I apply?",
+    scamOpen: "[Call the number on your card, an old bill or the official website. Never the number in the message.] Hello, I want to check a message I was sent.",
+    scamClose: "If it is not from you, where can I report it? Is there anything I should do to protect my account?",
     scam: "I received a message that claims to be from you. Can you confirm whether it is genuine? I have not clicked any link or shared any codes.",
     close: "Can you send what we agreed to me in writing? May I have your name and a reference number for this call?",
   },
@@ -34,6 +36,8 @@ const T = {
     hold: "जब तक इसकी जाँच हो रही है, क्या आप खाता रोक सकते हैं ताकि लेट फ़ीस न जुड़े और मामला कलेक्शन में न जाए?",
     plan: (amt: string) => `अगर मुझे ${amt} देने ही हैं, तो क्या बिना ब्याज की किस्तें हो सकती हैं? आप हर महीने कितनी रकम मानेंगे?`,
     assist: "क्या आपके पास आर्थिक मदद या कठिनाई में राहत की कोई योजना है, और आवेदन कैसे करूँ?",
+    scamOpen: "[कार्ड, पुराने बिल या आधिकारिक वेबसाइट पर लिखे नंबर पर फ़ोन करें। मैसेज वाले नंबर पर कभी नहीं।] नमस्ते, मुझे एक मैसेज आया है, जिसके बारे में पूछना है।",
+    scamClose: "अगर यह आपका नहीं है, तो इसकी शिकायत कहाँ करूँ? अपना खाता सुरक्षित रखने के लिए मुझे क्या करना चाहिए?",
     scam: "मुझे आपके नाम से एक मैसेज आया है। क्या आप बता सकते हैं कि यह असली है? मैंने कोई लिंक नहीं खोला और कोई कोड नहीं बताया।",
     close: "हमने जो तय किया, क्या आप उसे लिखित में भेज सकते हैं? क्या मुझे आपका नाम और इस कॉल का संदर्भ नंबर मिल सकता है?",
   },
@@ -43,13 +47,10 @@ export function callScript(a: Analysis, lang: "en" | "hi" = "en"): ScriptStep[] 
   const L = T[lang];
   const who = a.facts.find((f) => f.label === "From")?.value ?? "";
   const dated = a.facts.find((f) => f.label === "Dated")?.value;
-  const steps: ScriptStep[] = [{ kind: "open", text: L.open(who, dated) }];
+  // For a scam the call goes to the real organisation, never to the sender named in the message.
+  if (a.scam.verdict === "likely_scam") return [{ kind: "open", text: L.scamOpen }, { kind: "point", text: L.scam }, { kind: "close", text: L.scamClose }];
 
-  if (a.scam.verdict === "likely_scam") {
-    steps.push({ kind: "point", text: L.scam });
-    steps.push({ kind: "close", text: L.close });
-    return steps;
-  }
+  const steps: ScriptStep[] = [{ kind: "open", text: L.open(who, dated) }];
 
   // Bill rows have dot leaders ("CT scan ....... $2,310.00"); read them aloud as plain text.
   const short = (q: string) => {

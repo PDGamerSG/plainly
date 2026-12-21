@@ -8,13 +8,14 @@ import { daysBetween, formatMoney, todayIso, type Analysis, type ActionItem, typ
 import { formatDate } from "@/lib/analysis/extract";
 import { DONE_PREFIX } from "@/lib/doc-progress";
 import { useUiLang } from "@/lib/i18n";
+import { localDates } from "@/lib/hindi";
 import { jumpTo } from "./report-section";
 
 const OV = {
   en: {
     due: "Amount due", none: "None found", next: "Next deadline", noDate: "No deadline",
     inDays: (d: number) => (d === 0 ? "Today" : d === 1 ? "Tomorrow" : d > 0 ? `In ${d} days` : `${-d} days ago`),
-    flags: "Important flags", of: (h: number, t: number) => `${h} of ${t}`, scam: "Scam risk",
+    signs: "Warning signs", flags: "Important flags", of: (h: number, t: number) => `${h} of ${t}`, scam: "Scam risk",
     safe: "No signs found", careful: "Be careful", likely: "Likely scam",
     amounts: (n: number) => `${n} ${n === 1 ? "amount" : "amounts"} found · see the breakdown`, read: "Read these first",
     done: (d: number, t: number) => `${d} of ${t} done`, all: "All done. Keep this document somewhere safe.",
@@ -24,6 +25,7 @@ const OV = {
     inDays: (d: number) => (d === 0 ? "आज" : d === 1 ? "कल" : d > 0 ? `${d} दिन में` : `${-d} दिन पहले`),
     flags: "ज़रूरी चेतावनियाँ", of: (h: number, t: number) => `${t} में से ${h}`, scam: "धोखाधड़ी का जोखिम",
     safe: "संकेत नहीं मिले", careful: "सावधान रहें", likely: "शायद धोखाधड़ी",
+    signs: "धोखे के संकेत",
     amounts: (n: number) => `${n} रकमें मिलीं · पूरा ब्योरा देखें`, read: "पहले इन्हें पढ़ें",
     done: (d: number, t: number) => `${t} में से ${d} पूरे`, all: "सब हो गया। इस दस्तावेज़ को सँभालकर रखें।",
   },
@@ -31,7 +33,8 @@ const OV = {
 
 /** Four links that answer: how much, by when, how risky, is it a scam. Each jumps to its section. */
 export function AtAGlance({ a }: { a: Analysis }) {
-  const L = OV[useUiLang()];
+  const lang = useUiLang();
+  const L = OV[lang];
   const today = todayIso();
   const due = amountDue(a);
   const upcoming = a.deadlines.filter((d) => d.date >= today);
@@ -54,12 +57,15 @@ export function AtAGlance({ a }: { a: Analysis }) {
       href: "#dates",
       icon: CalendarClock,
       label: L.next,
-      value: next ? formatDate(next.date) : L.noDate,
+      value: next ? localDates(formatDate(next.date), lang) : L.noDate,
       sub: days !== null ? L.inDays(days) : null,
       tone: days !== null && days <= 14 ? "text-risk-high" : next ? "" : "text-muted-foreground",
       lead: null,
     },
-    { href: "#flags", icon: TriangleAlert, label: L.flags, value: L.of(high, a.risks.length), sub: high ? L.read : null, tone: high ? "text-risk-high" : "text-safe", lead: null },
+    // A scam has no terms worth flagging. What counts there is how many signs gave it away.
+    a.scam.verdict === "likely_scam"
+      ? { href: "#scam", icon: TriangleAlert, label: L.signs, value: String(a.scam.signals.length), sub: L.read, tone: "text-risk-high", lead: null }
+      : { href: "#flags", icon: TriangleAlert, label: L.flags, value: L.of(high, a.risks.length), sub: high ? L.read : null, tone: high ? "text-risk-high" : "text-safe", lead: null },
     {
       href: "#scam",
       icon: ShieldAlert,
@@ -97,7 +103,7 @@ export function AtAGlance({ a }: { a: Analysis }) {
       <div className="grid @md:grid-cols-3">
         {rest.map((t) => (
           <a
-            key={t.href}
+            key={t.label}
             href={t.href}
             onClick={(e) => jumpTo(e, t.href.slice(1))}
             className="flex flex-col border-b border-border px-5 py-4 transition-colors last:border-b-0 hover:bg-accent @md:border-r @md:border-b-0 @md:py-5 @md:last:border-r-0"
@@ -140,7 +146,8 @@ const SEV_STYLE: Record<Severity, string> = {
 
 /** The to-do list as a checklist. Ticks are remembered on this device for this report. */
 export function Checklist({ actions, storeKey }: { actions: ActionItem[]; storeKey: string }) {
-  const L = OV[useUiLang()];
+  const lang = useUiLang();
+  const L = OV[lang];
   const key = DONE_PREFIX + storeKey;
   const raw = useSyncExternalStore(subscribe, () => localStorage.getItem(key) ?? "[]", () => "[]");
   const done = new Set<string>(JSON.parse(raw));
@@ -178,7 +185,7 @@ export function Checklist({ actions, storeKey }: { actions: ActionItem[]; storeK
                   <span className={cn("block text-pretty", isDone && "line-through")}>{x.text}</span>
                   {d !== null && (
                     <span className={cn("mt-0.5 block text-xs", d <= 14 && d >= 0 && !isDone ? "text-risk-high" : "text-muted-foreground")}>
-                      {formatDate(x.dueDate!)} · {L.inDays(d)}
+                      {localDates(formatDate(x.dueDate!), lang)} · {L.inDays(d)}
                     </span>
                   )}
                 </span>

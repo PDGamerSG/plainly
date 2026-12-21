@@ -245,7 +245,7 @@ export const CLAUSE_RULES: ClauseRule[] = [
     id: "response_required",
     title: "A response is required",
     severity: "high",
-    pattern: /\b(you must (?:respond|reply|appeal|file|submit)|failure to (?:respond|reply|pay|comply)|if you do not (?:respond|reply|pay|act)|right to appeal|request (?:a )?hearing)\b/i,
+    pattern: /\b(you must (?:respond|reply|appeal|file|submit)|failure to (?:respond|reply|comply)(?!\)?:)|failure to pay(?!\)?:) (?:will|may|by|within|this)|if you do not (?:respond|reply|pay|act)|right to appeal|request (?:a )?hearing)\b/i,
     explanation: "Ignoring this letter has consequences. There is a window to respond or appeal.",
     suggestion: "Note the deadline and send your response in a way you can prove, such as tracked mail or an online portal.",
   },

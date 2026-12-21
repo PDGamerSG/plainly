@@ -1,5 +1,6 @@
 import type { Analysis, MoneyItem } from "@/lib/analysis/types";
 import { amountDue, nextDeadline } from "@/lib/analysis/headline";
+import { localDates } from "@/lib/hindi";
 import { daysBetween, formatDate, formatMoney, todayIso } from "@/lib/analysis/extract";
 
 export interface MathCheck {
@@ -34,7 +35,38 @@ function billLines(a: Analysis, due: MoneyItem, cur: string): { lineItems: Money
   return { lineItems: exact ?? core, complete: !signed.some((m) => m.kind === "other" || m.kind === "fee") };
 }
 
-export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
+const T = {
+  en: {
+    items: "Do the line items add up?",
+    adds: (due: string) => `Yes. The items add up to the amount due, ${due}.`,
+    off: (sum: string, due: string, diff: string) => `The items add up to ${sum}, but the amount due is ${due} (a difference of ${diff}). Ask them to explain.`,
+    without: "What you'd owe without the duplicate",
+    drops: (to: string, saving: string) => `If the repeated charge is an error, the amount due drops to ${to}, saving ${saving}.`,
+    interest: (r: number) => `Cost of ${r}% interest over a year`,
+    costs: (on: string, isDue: boolean, r: number, cost: string) => `On ${isDue ? "the amount due" : "a balance"} of ${on}, ${r}% a year compounded monthly costs about ${cost} in interest over 12 months if nothing is paid.`,
+    increase: (p: number) => `Payment after a ${p}% increase`,
+    becomes: (from: string, to: string, yearly: string) => `${from} becomes ${to} a month, or ${yearly} more per year.`,
+    left: "Time left before the next deadline",
+    days: (n: number, date: string, label: string) => `${n} day${n === 1 ? "" : "s"} until ${date} (${label}).`,
+  },
+  hi: {
+    items: "क्या सारी मदें जुड़कर सही बैठती हैं?",
+    adds: (due: string) => `हाँ। सारी मदें जुड़कर देय रकम ${due} के बराबर हैं।`,
+    off: (sum: string, due: string, diff: string) => `मदें जुड़कर ${sum} होती हैं, लेकिन देय रकम ${due} है (${diff} का फ़र्क)। उनसे कारण पूछें।`,
+    without: "दोहरा शुल्क हटे तो कितना देना होगा",
+    drops: (to: string, saving: string) => `अगर दोबारा लगा शुल्क गलती है, तो देय रकम ${to} रह जाती है, यानी ${saving} की बचत।`,
+    interest: (r: number) => `एक साल में ${r}% ब्याज का खर्च`,
+    costs: (on: string, isDue: boolean, r: number, cost: string) => `${isDue ? "देय रकम" : "बकाया"} ${on} पर ${r}% सालाना ब्याज, हर महीने जुड़कर, 12 महीने में लगभग ${cost} होता है अगर कुछ न चुकाया जाए।`,
+    increase: (p: number) => `${p}% बढ़ने के बाद भुगतान`,
+    becomes: (from: string, to: string, yearly: string) => `${from} बढ़कर हर महीने ${to} हो जाता है, यानी साल में ${yearly} ज़्यादा।`,
+    left: "अगली आख़िरी तारीख में बचा समय",
+    days: (n: number, date: string) => `${date} में ${n} दिन बाकी हैं।`,
+  },
+};
+
+export function buildMathChecks(a: Analysis, today = todayIso(), lang: "en" | "hi" = "en"): MathCheck[] {
+  const L = T[lang];
+  const day = (iso: string) => localDates(formatDate(iso), lang);
   const checks: MathCheck[] = [];
   const cur = a.money.find((m) => m.currency !== "%")?.currency ?? "USD";
   const fmt = (n: number) => formatMoney(n, cur);
@@ -47,12 +79,12 @@ export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
     const diff = round2(sum - due.amount);
     checks.push({
       id: "line-items",
-      title: "Do the line items add up?",
+      title: L.items,
       working: `${lineItems.map((m) => fmt(m.amount)).join(" + ").replace(/\+ -/g, "− ")} = ${fmt(sum)}`,
       result:
         Math.abs(diff) < 0.01
-          ? `Yes. The items add up to the amount due, ${fmt(due.amount)}.`
-          : `The items add up to ${fmt(sum)}, but the amount due is ${fmt(due.amount)} (a difference of ${fmt(Math.abs(diff))}). Ask them to explain.`,
+          ? L.adds(fmt(due.amount))
+          : L.off(fmt(sum), fmt(due.amount), fmt(Math.abs(diff))),
       status: Math.abs(diff) < 0.01 ? "ok" : "warn",
       wolframQuery: `${lineItems.map((m) => m.amount).join(" + ")}`,
     });
@@ -65,9 +97,9 @@ export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
       const fixed = round2(due.amount - m.amount);
       checks.push({
         id: "without-duplicate",
-        title: "What you'd owe without the duplicate",
+        title: L.without,
         working: `${fmt(due.amount)} − ${fmt(m.amount)} = ${fmt(fixed)}`,
-        result: `If the repeated charge is an error, the amount due drops to ${fmt(fixed)}, saving ${fmt(m.amount)}.`,
+        result: L.drops(fmt(fixed), fmt(m.amount)),
         status: "warn",
         wolframQuery: `${due.amount} - ${m.amount}`,
       });
@@ -82,9 +114,9 @@ export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
     const yearly = round2(balance * (Math.pow(1 + r / 1200, 12) - 1));
     checks.push({
       id: "interest",
-      title: `Cost of ${r}% interest over a year`,
+      title: L.interest(r),
       working: `${fmt(balance)} × ((1 + ${r}% ÷ 12)^12 − 1)`,
-      result: `On ${due ? "the amount due" : "a balance"} of ${fmt(balance)}, ${r}% a year compounded monthly costs about ${fmt(yearly)} in interest over 12 months if nothing is paid.`,
+      result: L.costs(fmt(balance), Boolean(due), r, fmt(yearly)),
       status: "info",
       wolframQuery: `${balance} * ((1 + ${r}/1200)^12 - 1)`,
     });
@@ -96,9 +128,9 @@ export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
     const next = round2(rent.amount * (1 + inc.amount / 100));
     checks.push({
       id: "increase",
-      title: `Payment after a ${inc.amount}% increase`,
+      title: L.increase(inc.amount),
       working: `${fmt(rent.amount)} × ${1 + inc.amount / 100}`,
-      result: `${fmt(rent.amount)} becomes ${fmt(next)} a month, or ${fmt(round2((next - rent.amount) * 12))} more per year.`,
+      result: L.becomes(fmt(rent.amount), fmt(next), fmt(round2((next - rent.amount) * 12))),
       status: "info",
       wolframQuery: `${rent.amount} * (1 + ${inc.amount}/100)`,
     });
@@ -109,9 +141,9 @@ export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
     const days = daysBetween(today, next.date);
     checks.push({
       id: "days-left",
-      title: "Time left before the next deadline",
-      working: `${formatDate(today)} → ${formatDate(next.date)}`,
-      result: `${days} day${days === 1 ? "" : "s"} until ${formatDate(next.date)} (${next.label.replace(/ \(.*\)$/, "").toLowerCase()}).`,
+      title: L.left,
+      working: `${day(today)} → ${day(next.date)}`,
+      result: L.days(days, day(next.date), next.label.replace(/ \(.*\)$/, "").toLowerCase()),
       status: days <= 14 ? "warn" : "info",
       wolframQuery: `days from ${today} to ${next.date}`,
     });

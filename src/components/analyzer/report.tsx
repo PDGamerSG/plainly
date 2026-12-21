@@ -59,6 +59,7 @@ import { OnePageSheet } from "./one-page-sheet";
 import { StopPanel } from "./stop-panel";
 import { UnderstandingCheck } from "./understanding-check";
 import { TrustedCheck } from "./trusted-check";
+import { DOC_TYPE_HI, FACT_HI, localDates } from "@/lib/hindi";
 import { useT, useUiLang, type MsgKey } from "@/lib/i18n";
 
 interface Props {
@@ -115,6 +116,7 @@ export function useReportNav(session: AnalysisSession): NavItem[] {
 const LBL = "sr-only @3xl:not-sr-only";
 
 export function Report({ session, onReset, onFocusEvidence, activeEvidence, resetLabel, fromVault, reportId }: Props) {
+  const lang = useUiLang();
   const t = useT();
   const { analysis: a } = session;
   const [savedHere, setSaved] = useState(Boolean(fromVault));
@@ -232,7 +234,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
       {/* Headline */}
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{a.facts.find((f) => f.label === "Type")?.value}</Badge>
+          <Badge variant="secondary">{lang === "hi" ? DOC_TYPE_HI[a.docType] : a.facts.find((f) => f.label === "Type")?.value}</Badge>
           {a.sources.includes("ai") ? (
             <Badge variant="outline" className="gap-1" title={a.model}>
               <Sparkles className="size-3" aria-hidden /> {t("r.aiAndRules")}
@@ -267,9 +269,9 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
             .filter((f) => !["Type", "Amount due", "Next date"].includes(f.label))
             .map((f) => (
               <div key={f.label} className="min-w-[10rem] flex-1 bg-card px-4 py-3">
-                <dt className="text-xs text-muted-foreground">{f.label}</dt>
+                <dt className="text-xs text-muted-foreground">{lang === "hi" ? (FACT_HI[f.label] ?? f.label) : f.label}</dt>
                 <dd className="mt-0.5 truncate font-medium" title={f.value}>
-                  {f.value}
+                  {localDates(f.value, lang)}
                 </dd>
               </div>
             ))}
@@ -355,9 +357,9 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                     />
                     <div className="rounded-lg border border-border bg-card p-3.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <p className="font-medium">{formatDate(d.date)}</p>
+                        <p className="font-medium">{localDates(formatDate(d.date), lang)}</p>
                         <p className={cn("text-xs", days < 0 ? "text-muted-foreground" : days <= 14 ? "text-risk-high" : "text-muted-foreground")}>
-                          {dueIn(d.date, today)}
+                          {dueIn(d.date, today, lang)}
                         </p>
                       </div>
                       <p className="text-sm">{d.label}</p>
@@ -454,7 +456,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
 function MoneyTable({ session, onFocus }: { session: AnalysisSession; onFocus: (e: Evidence) => void }) {
   const t = useT();
   const items = session.analysis.money;
-  const kinds: Record<string, string> = {
+  const kinds: Record<string, string> = useUiLang() === "hi" ? { due: "देय", charge: "शुल्क", credit: "छूट", fee: "फ़ीस", rate: "दर", limit: "सीमा", other: "रकम" } : {
     due: "Due",
     charge: "Charge",
     credit: "Credit",
@@ -552,8 +554,9 @@ function Empty({ icon: Icon, text }: { icon: typeof Info; text: string }) {
   );
 }
 
-function dueIn(date: string, today: string): string {
+function dueIn(date: string, today: string, lang: "en" | "hi"): string {
   const d = daysBetween(today, date);
+  if (lang === "hi") return d === 0 ? "आज" : d === 1 ? "कल" : d > 0 ? `${d} दिन में` : `${-d} दिन पहले`;
   if (d === 0) return "Today";
   if (d === 1) return "Tomorrow";
   if (d > 1) return `In ${d} days`;

@@ -32,7 +32,7 @@ import { useUiLang } from "@/lib/i18n";
 const COPY = {
   en: {
     h1a: "Read the fine print.",
-    sub: "Bills, leases, medical statements, government letters and that message asking you to “verify your account”. Plainly tells you what it means, what you owe, what is due when, what looks wrong, and writes the reply.",
+    sub: "Bills, leases, medical statements, government letters and that message asking you to “verify your account”. Plainly tells you what it means, what you owe, what is due when and what looks wrong. Then it writes the reply and lets you rehearse the call.",
     cta: "Analyze a document",
     sample: "Try a sample medical bill",
     free: "Free. No account. Names and numbers are masked on your device first.",
@@ -85,7 +85,7 @@ const COPY = {
   },
   hi: {
     h1a: "बारीक शर्तें पढ़िए,",
-    sub: "बिल, किराए का अनुबंध, अस्पताल का बिल, सरकारी चिट्ठी, या “अपना खाता वेरिफ़ाई करें” वाला मैसेज। Plainly बताता है कि इसका मतलब क्या है, आपको कितना देना है, कब तक, क्या गड़बड़ लगता है, और जवाब भी लिख देता है।",
+    sub: "बिल, किराए का अनुबंध, अस्पताल का बिल, सरकारी चिट्ठी, या “अपना खाता वेरिफ़ाई करें” वाला मैसेज। Plainly बताता है कि इसका मतलब क्या है, आपको कितना देना है, कब तक, और क्या गड़बड़ लगता है। फिर जवाब लिख देता है और फ़ोन कॉल का अभ्यास भी कराता है।",
     cta: "दस्तावेज़ समझें",
     sample: "अस्पताल के बिल का नमूना देखें",
     free: "मुफ़्त। कोई खाता नहीं। नाम और नंबर पहले आपके डिवाइस पर ही छिपाए जाते हैं।",

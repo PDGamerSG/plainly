@@ -1,7 +1,7 @@
 "use client";
 
-import { analyzeWithRules, redact } from "@/lib/analysis";
-import { getSample } from "@/lib/samples";
+import { analyzeWithRules, redact, todayIso } from "@/lib/analysis";
+import { getSample, sampleText } from "@/lib/samples";
 import { mergeIntoVault, type VaultEntry } from "./vault";
 
 /** Fictional documents that show what a filled vault looks like. Analyzed locally with the rules engine. */
@@ -12,7 +12,7 @@ export function loadExamples(label: string, ids: string[] = EXAMPLE_IDS) {
   const entries: VaultEntry[] = ids.flatMap((id, i) => {
     const sample = getSample(id);
     if (!sample) return [];
-    const r = redact(sample.text);
+    const r = redact(sampleText(sample, todayIso()));
     return [
       {
         id: `example-${id}`,

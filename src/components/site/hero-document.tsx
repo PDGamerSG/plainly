@@ -21,13 +21,14 @@ const C = {
     title: "Medical bill from Riverside Community Hospital",
     type: "Medical bill",
     nav: ["Overview", "Analyze", "Vault"],
+    masked: "7 personal details masked",
     due: "Amount due",
     dueSub: "Could drop to $1,458 if the duplicate is removed",
     next: "Next deadline",
-    nextVal: "Mar 14",
-    nextSub: "In 12 days",
+    nextVal: "Jan 14",
+    nextSub: "On the bill",
     flags: "Important flags",
-    flagsVal: "2 of 4",
+    flagsVal: "3 of 4",
     flagsSub: "Read these first",
     scam: "Scam risk",
     scamSub: "No signs found",
@@ -41,7 +42,7 @@ const C = {
       ["Insurance adjustment", "−$3,104.00", "credit", "Credit"],
     ],
     todo: "To do next",
-    steps: ["Ask for an itemized bill", "Dispute the second CT scan", "Pay by March 14 to avoid collections"],
+    steps: ["Ask for an itemized bill", "Dispute the second CT scan", "Ask them to pause late fees"],
     letter: "Dispute letter ready",
   },
   hi: {
@@ -49,13 +50,14 @@ const C = {
     title: "Riverside Community Hospital का मेडिकल बिल",
     type: "मेडिकल बिल",
     nav: ["सारांश", "समझें", "मेरे दस्तावेज़"],
+    masked: "7 निजी जानकारियाँ छिपाई गईं",
     due: "देय रकम",
     dueSub: "दोहरा शुल्क हटे तो $1,458 रह सकता है",
     next: "अगली आख़िरी तारीख",
-    nextVal: "14 मार्च",
-    nextSub: "12 दिन में",
+    nextVal: "14 जनवरी",
+    nextSub: "बिल पर लिखी",
     flags: "ज़रूरी चेतावनियाँ",
-    flagsVal: "4 में से 2",
+    flagsVal: "4 में से 3",
     flagsSub: "पहले इन्हें पढ़ें",
     scam: "धोखाधड़ी का जोखिम",
     scamSub: "संकेत नहीं मिले",
@@ -69,7 +71,7 @@ const C = {
       ["बीमा समायोजन", "−$3,104.00", "credit", "छूट"],
     ],
     todo: "आगे क्या करें",
-    steps: ["विस्तृत बिल माँगें", "दूसरे CT स्कैन पर आपत्ति करें", "कलेक्शन से बचने के लिए 14 मार्च तक भरें"],
+    steps: ["विस्तृत बिल माँगें", "दूसरे CT स्कैन पर आपत्ति करें", "लेट फ़ीस रोकने को कहें"],
     letter: "आपत्ति पत्र तैयार",
   },
 };
@@ -125,7 +127,7 @@ export function HeroDocument() {
           <div className="min-w-0 p-4 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{c.type}</span>
-              <span className="rounded-full border border-safe/25 bg-safe/10 px-2.5 py-0.5 text-[11px] text-safe">3 personal details masked</span>
+              <span className="rounded-full border border-safe/25 bg-safe/10 px-2.5 py-0.5 text-[11px] text-safe">{c.masked}</span>
             </div>
             <p className="mt-2.5 font-display text-lg leading-tight sm:text-2xl">{c.title}</p>
 
@@ -143,7 +145,7 @@ export function HeroDocument() {
                 {[
                   { icon: CalendarClock, l: c.next, v: c.nextVal, s: c.nextSub, tone: "text-risk-high" },
                   { icon: TriangleAlert, l: c.flags, v: c.flagsVal, s: c.flagsSub, tone: "text-risk-high" },
-                  { icon: ShieldAlert, l: c.scam, v: "4/100", s: c.scamSub, tone: "text-safe" },
+                  { icon: ShieldAlert, l: c.scam, v: "0/100", s: c.scamSub, tone: "text-safe" },
                 ].map((t) => (
                   <div key={t.l} className="min-w-0 border-r border-border p-3 last:border-r-0 sm:p-4">
                     <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground">

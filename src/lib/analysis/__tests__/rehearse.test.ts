@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeWithRules, redact } from "@/lib/analysis";
-import { SAMPLES } from "@/lib/samples";
+import { SAMPLES, getSample } from "@/lib/samples";
 import { buildScenario, chargeName, givesIn, newCall, respond, scoreCall } from "@/lib/rehearse";
 
 const now = new Date("2026-12-10T12:00:00");
@@ -44,6 +44,15 @@ describe("rehearsing a call", () => {
   it("halves the score for agreeing to pay on the spot, but not for refusing to", () => {
     expect(givesIn("Okay, I'll pay it now, take my card")).toBe(true);
     expect(givesIn("The code is 482913")).toBe(true);
+    for (const line of ["Yes, I will send the money", "My pin 1234", "No problem, I will pay you", "Don't hang up, I'm getting my card", "482913"]) expect(givesIn(line), line).toBe(true);
+    for (const line of [
+      "I can pay it in monthly installments",
+      "I will pay it once you remove the duplicate charge",
+      "My claim number is 261104",
+      "No. I'm not paying anything or sharing any code",
+      "I can send you a copy of the letter",
+    ])
+      expect(givesIn(line), line).toBe(false);
     expect(givesIn("I will not pay today until you check this")).toBe(false);
     expect(givesIn("I'm not going to read out my card number")).toBe(false);
     const a = analyze("medical-bill");
@@ -66,5 +75,24 @@ describe("rehearsing a call", () => {
 
   it("reads a charge name out of a bill line", () => {
     expect(chargeName("11/18/2026        CT scan, head without contrast ............... $2,310.00")).toBe("CT scan, head without contrast");
+  });
+});
+
+describe("a scam call", () => {
+  it("never ticks a goal for someone who gives in", () => {
+    const a = analyzeWithRules(getSample("kyc-sms")!.text);
+    const s = buildScenario(a);
+    let state = newCall();
+    ["Yes, I will send the money", "My pin 1234", "No problem, I will pay you", "Don't hang up, I'm getting my card", "Please don't tell my family"].forEach((line, i) => {
+      state = respond(a, s, state, line, i, "en").state;
+    });
+    expect(state).toMatchObject({ met: [], gaveIn: true, over: false });
+    expect(respond(a, s, newCall(), "I'm not paying. I'm hanging up.", 0, "en").state.met).toEqual(["noPay", "hangUp"]);
+  });
+
+  it("treats asking for installments as asking for help", () => {
+    const a = analyzeWithRules(getSample("medical-bill")!.text);
+    const { state } = respond(a, buildScenario(a), newCall(), "I can pay it in monthly installments", 0, "en");
+    expect(state).toMatchObject({ met: ["help"], gaveIn: false });
   });
 });
