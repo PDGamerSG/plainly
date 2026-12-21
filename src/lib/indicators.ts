@@ -5,6 +5,7 @@
  */
 
 import type { Redaction } from "@/lib/analysis";
+import { isTrustedDomain } from "@/lib/trusted-domains";
 
 export type IndicatorKind = "domain" | "email_domain" | "phone";
 
@@ -16,16 +17,10 @@ export interface Indicator {
   display: string;
 }
 
-/** Well-known domains that appear in genuine mail; never treated as indicators. */
-const COMMON = new Set([
-  "gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com", "proton.me",
-  "google.com", "apple.com", "microsoft.com", "amazon.com", "irs.gov", "ftc.gov", "gov.uk", "gov.in",
-]);
-
 const URL_RE = /\b(?:https?:\/\/|www\.)([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/[A-Za-z0-9_-]{1,40})?/gi;
 
-/** Link shorteners are shared by everyone, so the short link itself is the indicator, not the domain. */
-const SHORTENERS = new Set(["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy", "ow.ly", "shorturl.at", "rebrand.ly", "t.ly"]);
+/** Link shorteners and invite links are shared by everyone, so the short link itself is the indicator, not the domain. */
+const SHORTENERS = new Set(["bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy", "ow.ly", "shorturl.at", "rebrand.ly", "t.ly", "t.me", "forms.gle"]);
 const EMAIL_DOMAIN_RE = /@([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi;
 
 const clean = (d: string) => d.toLowerCase().replace(/^www\./, "").replace(/\.$/, "");
@@ -43,16 +38,15 @@ export function extractDomainIndicators(maskedText: string): Indicator[] {
   const out = new Map<string, Indicator>();
   for (const m of maskedText.matchAll(URL_RE)) {
     const d = clean(m[1]);
-    if (COMMON.has(d)) continue;
     if (SHORTENERS.has(d)) {
       if (!m[2]) continue;
       const link = `${d}${m[2]}`;
       out.set(`domain:${link}`, { kind: "domain", key: `domain:${link}`, display: link });
-    } else out.set(`domain:${d}`, { kind: "domain", key: `domain:${d}`, display: d });
+    } else if (!isTrustedDomain(d)) out.set(`domain:${d}`, { kind: "domain", key: `domain:${d}`, display: d });
   }
   for (const m of maskedText.matchAll(EMAIL_DOMAIN_RE)) {
     const d = clean(m[1]);
-    if (!COMMON.has(d) && !out.has(`domain:${d}`))
+    if (!isTrustedDomain(d) && !out.has(`domain:${d}`))
       out.set(`email:${d}`, { kind: "email_domain", key: `email:${d}`, display: d });
   }
   return [...out.values()].slice(0, 10);
