@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell/app-sidebar";
 import { PracticeView } from "@/components/practice/practice-view";
@@ -11,7 +12,9 @@ export default function PracticePage() {
   return (
     <div className="flex flex-1 flex-col">
       <AppShell>
-        <PracticeView />
+        <Suspense>
+          <PracticeView />
+        </Suspense>
       </AppShell>
     </div>
   );

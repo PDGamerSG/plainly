@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Phone, Target } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeading } from "@/components/app-shell/app-sidebar";
@@ -41,11 +42,12 @@ const CALLS = ["medical-bill", "insurance-eob", "lease", "gym-contract", "kyc-sm
 export function PracticeView() {
   const lang = useUiLang();
   const c = COPY[lang];
+  const tab = useSearchParams().get("tab") === "call" ? "call" : "drill";
 
   return (
     <div>
       <PageHeading kicker={c.kicker} icon={Target} title={c.title} subtitle={c.intro} />
-      <Tabs defaultValue="drill">
+      <Tabs key={tab} defaultValue={tab}>
         <TabsList className="h-10! p-1">
           <TabsTrigger value="drill" className="px-4">
             <Target aria-hidden /> {c.drill}
