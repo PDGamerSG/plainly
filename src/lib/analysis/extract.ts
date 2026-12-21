@@ -41,7 +41,15 @@ export function evidenceFor(seg: Segment, max = 260): Evidence {
 }
 
 export function segmentAt(segs: Segment[], index: number): Segment | undefined {
-  return segs.find((s) => index >= s.start && index < s.end);
+  let lo = 0;
+  let hi = segs.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (index < segs[mid].start) hi = mid - 1;
+    else if (index >= segs[mid].end) lo = mid + 1;
+    else return segs[mid];
+  }
+  return undefined;
 }
 
 /* ------------------------------------------------------------------ */
@@ -85,14 +93,40 @@ function inferYear(m: number, d: number, ref: Date): number {
   return candidate + 1000 * 60 * 60 * 24 * 60 < refDay ? y + 1 : y;
 }
 
+const NUMERIC_DATE = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/g;
+const DAY_FIRST_HINT =
+  /[₹£€]|\b(?:Rs\b\.?|INR|GBP|EUR|GST|GSTIN|PAN|IFSC|UPI|Aadhaar|AADHAAR|NACH|EMI|lakhs?|crores?|VAT|HMRC|NHS|DVLA|council tax|sort code|direct debit)\b/;
+const MONTH_FIRST_HINT = /\$|\b(?:USD|IRS|SSN|ZIP code|EIN)\b/;
+
+/**
+ * Is 05/01/2027 the 5th of January or May 1st? A date in the same document that
+ * can only be read one way ("25/12/2026") settles it. Failing that, the currency
+ * and the local terms say which country the document comes from.
+ */
+export function usesDayFirst(text: string): boolean {
+  if (/\bdd[/.-]mm\b/i.test(text)) return true;
+  if (/\bmm[/.-]dd\b/i.test(text)) return false;
+  let dayFirst = 0;
+  let monthFirst = 0;
+  for (const m of text.matchAll(NUMERIC_DATE)) {
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    if (a > 12 && a <= 31 && b <= 12) dayFirst++;
+    else if (b > 12 && b <= 31 && a <= 12) monthFirst++;
+  }
+  if (dayFirst !== monthFirst) return dayFirst > monthFirst;
+  return DAY_FIRST_HINT.test(text) && !MONTH_FIRST_HINT.test(text);
+}
+
 export function findDates(text: string, ref: Date = new Date()): FoundDate[] {
   const found: FoundDate[] = [];
-  const taken: [number, number][] = [];
+  const taken = new Uint8Array(text.length + 1);
+  const dayFirst = usesDayFirst(text);
   const add = (index: number, raw: string, y: number, m: number, d: number, hasYear: boolean) => {
     if (!valid(y, m, d)) return;
     const end = index + raw.length;
-    if (taken.some(([s, e]) => index < e && end > s)) return;
-    taken.push([index, end]);
+    for (let i = index; i < end; i++) if (taken[i]) return;
+    taken.fill(1, index, end);
     found.push({ iso: toIso(y, m, d), index, raw, hasYear });
   };
 
@@ -111,13 +145,13 @@ export function findDates(text: string, ref: Date = new Date()): FoundDate[] {
     ],
     // 03/14/2026, 14/03/2026, 03-14-26, 14.03.2026
     [
-      /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/g,
+      NUMERIC_DATE,
       (m) => {
         const a = Number(m[1]);
         const b = Number(m[2]);
         const y = normYear(m[3]);
-        if (a > 12 && b <= 12) return [y, b, a, true]; // DMY
-        return [y, a, b, true]; // MDY default
+        if (a > 12 || (dayFirst && b <= 12)) return [y, b, a, true];
+        return [y, a, b, true];
       },
     ],
     // March 14 (no year)
@@ -152,32 +186,68 @@ export function findDates(text: string, ref: Date = new Date()): FoundDate[] {
 }
 
 export interface RelativeDeadline {
+  /** Calendar days, or working days when `business` is set. */
   days: number;
+  business: boolean;
   index: number;
   raw: string;
 }
 
-const WORD_NUM: Record<string, number> = {
-  one: 1, two: 2, three: 3, five: 5, seven: 7, ten: 10, fourteen: 14, fifteen: 15,
-  twenty: 20, thirty: 30, sixty: 60, ninety: 90,
-};
+const UNITS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const TEENS = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+/** A number under 200 written in words: "twenty-one", "forty five", "one hundred eighty". */
+export const WORD_NUMBER = `(?:one[ -]hundred(?:[ -](?:and[ -])?)?)?(?:(?:${TENS.join("|")})(?:[ -](?:${UNITS.join("|")}))?|${TEENS.join("|")}|${UNITS.join("|")})|one[ -]hundred`;
 
-/** "within 30 days", "in ten (10) days", "no later than 60 days" */
-export function findRelativeDeadlines(text: string): RelativeDeadline[] {
-  const re =
-    /\b(?:within|in|no later than|not later than|up to|at least)\s+(?:([a-z]+)\s*\(?\s*)?(\d{1,3})?\)?\s*(calendar\s+|business\s+|working\s+)?(days?|weeks?|months?|hours?)\b/gi;
-  const out: RelativeDeadline[] = [];
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    let n = m[2] ? Number(m[2]) : m[1] ? WORD_NUM[m[1].toLowerCase()] : undefined;
-    if (!n) continue;
-    const unit = m[4].toLowerCase();
-    if (unit.startsWith("week")) n *= 7;
-    else if (unit.startsWith("month")) n *= 30;
-    else if (unit.startsWith("hour")) n = Math.max(1, Math.round(n / 24));
-    out.push({ days: n, index: m.index, raw: m[0] });
+export function wordsToNumber(words: string): number | undefined {
+  let n = 0;
+  for (const w of words.toLowerCase().split(/[ -]+/)) {
+    if (w === "hundred") n = (n || 1) * 100;
+    else if (UNITS.includes(w)) n += UNITS.indexOf(w) + 1;
+    else if (TEENS.includes(w)) n += TEENS.indexOf(w) + 10;
+    else if (TENS.includes(w)) n += (TENS.indexOf(w) + 2) * 10;
+    else if (w !== "and" && w !== "") return undefined;
   }
-  return out;
+  return n || undefined;
+}
+
+/** "30", "thirty" or "thirty (30)". Three capture groups: digits, words, digits in brackets. */
+export const COUNT = `(?:(\\d{1,3})|(${WORD_NUMBER})(?:\\s{0,3}\\(\\s{0,2}(\\d{1,3})\\s{0,2}\\))?)`;
+const SPAN = `${COUNT}\\s{0,3}-?\\s{0,3}(?:(calendar|business|working|banking)\\s{1,3})?(days?|weeks?|months?|hours?|hrs?)\\b`;
+
+/** "within 30 days", "in ten (10) days", "no later than 60 days", "21 days from the date of this letter" */
+export function findRelativeDeadlines(text: string): RelativeDeadline[] {
+  const patterns = [
+    new RegExp(`\\b(?:within|in|no later than|not later than|up to|at least|(?:you|tenants?|borrowers?) (?:will )?(?:only )?have(?: only)?)\\s{1,3}(?:the next\\s{1,3})?${SPAN}`, "gi"),
+    new RegExp(`\\b${SPAN}(?=['’]?\\s{1,3}(?:from|after|of)\\s{1,3}(?:the\\s{1,3}|this\\s{1,3}|your\\s{1,3})?(?:date|receipt|receiving|notice|letter|service|invoice|issue)\\b)`, "gi"),
+  ];
+  const out: RelativeDeadline[] = [];
+  for (const re of patterns) {
+    for (const m of text.matchAll(re)) {
+      let n = m[1] ? Number(m[1]) : m[3] ? Number(m[3]) : wordsToNumber(m[2]);
+      if (!n) continue;
+      const end = m.index + m[0].length;
+      if (out.some((o) => m.index < o.index + o.raw.length && end > o.index)) continue;
+      const unit = m[5].toLowerCase();
+      if (unit.startsWith("week")) n *= 7;
+      else if (unit.startsWith("month")) n *= 30;
+      else if (unit.startsWith("h")) n = Math.max(1, Math.round(n / 24));
+      out.push({ days: n, business: /business|working|banking/i.test(m[4] ?? ""), index: m.index, raw: m[0] });
+      if (out.length >= 60) break;
+    }
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** Count forward skipping Saturdays and Sundays. Public holidays are not known here. */
+export function addBusinessDays(iso: string, days: number): string {
+  let date = iso;
+  for (let left = days; left > 0; ) {
+    date = addDays(date, 1);
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    if (weekday !== 0 && weekday !== 6) left--;
+  }
+  return date;
 }
 
 export function addDays(iso: string, days: number): string {
@@ -222,20 +292,39 @@ export interface FoundMoney {
   negative: boolean;
 }
 
+/** 1,250.00 · 1,20,000 · 1.475,60 · 45 */
+const AMOUNT =
+  "(?:\\d{1,3}(?:\\.\\d{3}){1,4},\\d{2}|\\d{1,3}(?:,\\d{2,3}){1,5}(?:\\.\\d{1,2})?|\\d{1,12},\\d{2}|\\d{1,12}(?:\\.\\d{1,2})?)(?!\\d)";
+
+function parseAmount(raw: string): number {
+  if (/^\d{1,3}(?:\.\d{3})+,\d{2}$/.test(raw)) return Number(raw.replace(/\./g, "").replace(",", "."));
+  if (/^\d+,\d{2}$/.test(raw)) return Number(raw.replace(",", "."));
+  return Number(raw.replace(/,/g, ""));
+}
+
 export function findMoney(text: string): FoundMoney[] {
   const out: FoundMoney[] = [];
-  const re =
-    /(\(|-|−)?\s?(US\$|C\$|A\$|\$|₹|€|£|Rs\.?|INR|USD|EUR|GBP|CAD|AUD)\s?(-)?\s?(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d{1,2})?(\))?|(\d{1,3}(?:,\d{3})+|\d+)(\.\d{2})\s?(USD|INR|EUR|GBP|CAD|AUD)\b/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text))) {
-    if (m[2]) {
-      const sym = m[2].toLowerCase();
-      const amount = Number((m[4] + (m[5] ?? "")).replace(/,/g, ""));
-      const negative = Boolean(m[3]) || m[1] === "-" || m[1] === "−";
-      out.push({ amount, currency: CURRENCY_SYMBOL[sym] ?? "USD", index: m.index, raw: m[0].trim(), negative });
+  const re = new RegExp(
+    `(\\(|-|−)?(\\s?)(?:US\\$|C\\$|A\\$|\\$|₹|€|£|(?<![A-Za-z])(?:Rs\\.?|INR|USD|EUR|GBP|CAD|AUD))\\s?(-)?\\s?(${AMOUNT})(\\))?` +
+      `|(?<![\\d.,/-])(${AMOUNT})\\s?(USD|INR|EUR|GBP|CAD|AUD|€)(?![A-Za-z])`,
+    "g",
+  );
+  for (const m of text.matchAll(re)) {
+    if (m[4]) {
+      const sym = /US\$|C\$|A\$|\$|₹|€|£|Rs\.?|INR|USD|EUR|GBP|CAD|AUD/.exec(m[0])![0].toLowerCase();
+      // "Fee - $50" uses the dash as punctuation. "-$50" and a column that starts "- $50" are negative.
+      const dash = m[1] === "-" || m[1] === "−";
+      const punctuation = dash && m[2] !== "" && /\S ?$/.test(text.slice(Math.max(0, m.index - 2), m.index));
+      out.push({
+        amount: parseAmount(m[4]),
+        currency: CURRENCY_SYMBOL[sym] ?? "USD",
+        // The match can start on the space or line break before the symbol.
+        index: m.index + (m[0].length - m[0].trimStart().length),
+        raw: m[0].trim(),
+        negative: Boolean(m[3]) || (dash && !punctuation),
+      });
     } else {
-      const amount = Number((m[7] + m[8]).replace(/,/g, ""));
-      out.push({ amount, currency: m[9].toUpperCase(), index: m.index, raw: m[0], negative: false });
+      out.push({ amount: parseAmount(m[6]), currency: m[7] === "€" ? "EUR" : m[7].toUpperCase(), index: m.index, raw: m[0], negative: false });
     }
   }
   return out.filter((x) => Number.isFinite(x.amount));
@@ -253,9 +342,9 @@ export function formatMoney(amount: number, currency: string): string {
   }
 }
 
-const DUE_RE = /\b(you may owe|amount due|balance due|total due|due now|pay this amount|please pay|you owe|minimum (?:payment|amount) due|total amount payable|amount payable|net payable|outstanding balance|new balance|patient responsibility|your responsibility|total balance)\b/i;
+export const DUE_RE = /\b(you may owe|amount due|balance due|total due|due now|pay this amount|please pay|you owe|minimum (?:payment|amount) due|total amount payable|amount payable|net payable|outstanding balance|new balance|patient responsibility|your responsibility|total balance)\b/i;
 const FEE_RE = /\b(fee|penalt(?:y|ies)|late charge|surcharge|fine|interest charge)\b/i;
-const CREDIT_RE = /\b(adjustment|payment received|credit|discount|paid by|insurance paid|plan paid|write[- ]off|refund)\b/i;
+const CREDIT_RE = /\b(adjustment|payment received|credit(?! (?:limit|card|score|bureau|report|line))|discount|paid by|insurance paid|plan paid|write[- ]off|refund)\b/i;
 const LIMIT_RE = /\b(limit|up to|maximum|cap)\b/i;
 const CHARGE_RE = /\b(dues|charge|visit|service|scan|panel|test|procedure|room|rent|subscription|plan|premium|usage|consultation|supply|supplies|x-ray|mri|ct|lab)\b/i;
 
@@ -266,6 +355,9 @@ export function labelForMoney(seg: Segment, raw: string): string {
   if (label.length > 70) label = label.slice(-70).replace(/^\S*\s/, "…");
   return label || "Amount";
 }
+
+const DUE_COLUMN_RE =
+  /\b(?:you(?:r)? (?:may )?(?:owe|share|cost)|(?:amount|balance|total) (?:due|payable|you owe)|patient (?:responsibility|share|balance)|your responsibility)$/i;
 
 /**
  * For a table row, the header is the nearest line above the block of rows
@@ -278,9 +370,10 @@ export function lastColumnIsDue(text: string, rowStart: number): boolean {
   for (let i = before.length - 1; i >= 0 && i >= before.length - 30; i--) {
     const line = before[i];
     if (!line.trim()) return false;
-    if (/\d[\d,]*\.\d{2}/.test(line)) continue;
-    const cols = line.trim().split(/\s{2,}|\t/);
-    return cols.length >= 3 && DUE_RE.test(cols[cols.length - 1]);
+    if (/\d\.\d{2}\b/.test(line)) continue;
+    // PDF text often loses its column spacing, so look at how the header ends rather than at its gaps.
+    const end = DUE_COLUMN_RE.exec(line.trimEnd());
+    return end !== null && line.slice(0, end.index).trim().split(/\s{1,20}/).length >= 2;
   }
   return false;
 }
@@ -298,10 +391,12 @@ export function isLineAboveTotal(text: string, rowStart: number): boolean {
   return false;
 }
 
+/** What an amount is when it is not the amount to pay. */
 export function moneyKind(seg: Segment, f: FoundMoney): MoneyItem["kind"] {
   const t = seg.text;
   if (f.negative) return "credit";
-  if (DUE_RE.test(t)) return "due";
+  // The bill's other totals (previous balance, minimum payment, late total) are not line items.
+  if (DUE_RE.test(t)) return "other";
   if (FEE_RE.test(t)) return "fee";
   if (CREDIT_RE.test(t)) return "credit";
   if (LIMIT_RE.test(t)) return "limit";

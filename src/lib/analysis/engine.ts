@@ -1,22 +1,21 @@
+import { pickAmountDue, isTableRow } from "./amounts";
+import { findDeadlines } from "./deadlines";
 import {
-  addDays,
   classify,
   evidenceFor,
-  findDates,
   findMoney,
   findRates,
-  findRelativeDeadlines,
   formatDate,
   formatMoney,
   guessIssuer,
   labelForMoney,
-  moneyKind,
   lastColumnIsDue,
-  isLineAboveTotal,
+  moneyKind,
   segmentAt,
   segments,
   todayIso,
 } from "./extract";
+import { amountDue, nextDeadline } from "./headline";
 import { detectClauses, detectDuplicateCharges } from "./risks";
 import { assessScam } from "./scam";
 import {
@@ -31,33 +30,6 @@ import {
   type Severity,
 } from "./types";
 
-const DEADLINE_RE =
-  /\b(due|by|before|no later than|deadline|expir\w*|must|respond|reply|pay(?:ment)?|appeal|cancel\w*|renew\w*|until|last day|ends?|ending|effective|starts?|begins?|hearing|appointment|submit|file|terminat\w*|move[- ]out|vacate|valid (?:until|through|till)|disconnect\w*|received|quit)\b/i;
-const NOT_DEADLINE_RE =
-  /\b(date of service|service date|statement date|issue(?:d)? (?:date|on)|print(?:ed)? (?:date|on)|date of birth|dob|born|invoice date|bill date|notice date|billing date|date of notice|posted on|sent on|last payment received|payment received|visit date|admission date|discharge date)\b/i;
-const DOC_DATE_RE =
-  /\b(statement date|issue(?:d)? (?:date|on)|invoice date|bill date|notice date|date of notice|billing date|^date\b|dated)\b/i;
-
-function deadlineLabel(seg: string): { label: string; severity: Severity } {
-  const t = seg.toLowerCase();
-  if (/\b(pay (?:rent )?or quit|or (?:to )?vacate|notice to quit)\b/.test(t)) return { label: "Pay or leave by", severity: "high" };
-  if (/\b(disconnect\w*|cut off|shut[- ]?off)\b/.test(t)) return { label: "Pay before service is cut off", severity: "high" };
-  if (/\b(appeal|hearing)\b/.test(t)) return { label: "Appeal or hearing deadline", severity: "high" };
-  if (/\b(respond|reply|response)\b/.test(t)) return { label: "Respond by", severity: "high" };
-  if (/\b(collections?|final notice|past due|overdue)\b/.test(t)) return { label: "Pay before collections", severity: "high" };
-  if (/\b(pay|payment|amount due|balance due|due date|minimum)\b/.test(t)) return { label: "Payment due", severity: "high" };
-  if (/\b(file|submit|return)\b/.test(t)) return { label: "Filing or submission deadline", severity: "high" };
-  if (/\b(cancel\w*|opt[- ]out|notice of non-renewal)\b/.test(t)) return { label: "Last day to cancel or opt out", severity: "medium" };
-  if (/\b(renew\w*)\b/.test(t)) return { label: "Renews on", severity: "medium" };
-  if (/\boffer (?:expires|ends|valid)\b/.test(t)) return { label: "Offer expires", severity: "low" };
-  if (/\b(intro\w*|promotional)\b/.test(t)) return { label: "Promotional rate ends", severity: "medium" };
-  if (/\b(expir\w*|valid (?:until|through|till)|ends?|ending|terminat\w*)\b/.test(t)) return { label: "Ends or expires", severity: "medium" };
-  if (/\b(move[- ]out|vacate)\b/.test(t)) return { label: "Move-out date", severity: "medium" };
-  if (/\b(starts?|begins?|effective|commence\w*)\b/.test(t)) return { label: "Starts on", severity: "low" };
-  if (/\b(appointment)\b/.test(t)) return { label: "Appointment", severity: "low" };
-  return { label: "Important date", severity: "low" };
-}
-
 export interface RulesOptions {
   now?: Date;
   redactionCount?: number;
@@ -68,125 +40,40 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
   const segs = segments(text);
   const docType = classify(text);
   const issuer = guessIssuer(text);
-  const isMessage = docType === "message" || text.split(/\s+/).length < 140;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const isMessage = docType === "message" || words < 140;
+
+  const today = todayIso(now);
 
   /* Dates */
-  const dates = findDates(text, now);
-  let docDate: string | undefined;
-  const deadlines: Deadline[] = [];
-  for (const d of dates) {
-    const seg = segmentAt(segs, d.index);
-    if (!seg) continue;
-    // The words just before a date say what the date is for.
-    const ctx = text.slice(Math.max(seg.start, d.index - 70), Math.min(seg.end, d.index + d.raw.length + 25));
-    const before = text.slice(Math.max(seg.start, d.index - 70), d.index);
-    if (!docDate && DOC_DATE_RE.test(before || seg.text)) docDate = d.iso;
-    // Ledger rows ("11/18/2026  CT scan .... $2,310.00") are history, not deadlines.
-    if (d.index - seg.start < 3 && /[$₹€£]\s?\d/.test(seg.text)) continue;
-    if (NOT_DEADLINE_RE.test(before) && !/\b(due|pay|respond|appeal)\b/i.test(before)) continue;
-    if (!DEADLINE_RE.test(ctx)) continue;
-    const { label, severity } = deadlineLabel(before.trim() ? before : ctx);
-    if (deadlines.some((x) => x.date === d.iso && x.label === label)) continue;
-    deadlines.push({ id: `dl-${deadlines.length}`, date: d.iso, label, severity, evidence: evidenceFor(seg) });
-  }
-  if (!docDate && dates.length) {
-    const first = dates[0];
-    const seg = segmentAt(segs, first.index);
-    if (seg && !DEADLINE_RE.test(seg.text)) docDate = first.iso;
-  }
-  const base = docDate ?? todayIso(now);
-  const termEnd = [...deadlines].reverse().find((d) => d.label === "Ends or expires");
-  // "sixty (60) days' written notice of non-renewal before the end of the term"
-  if (termEnd) {
-    const noticeRe =
-      /\b(?:(\d{1,3})|(thirty|sixty|ninety|fifteen|ten))\s*(?:\((\d{1,3})\)\s*)?(?:calendar\s+)?days?'?\s*(?:prior\s+|advance\s+|written\s+)*notice\b/gi;
-    const words: Record<string, number> = { ten: 10, fifteen: 15, thirty: 30, sixty: 60, ninety: 90 };
-    let nm: RegExpExecArray | null;
-    while ((nm = noticeRe.exec(text))) {
-      const seg = segmentAt(segs, nm.index);
-      if (!seg || !/\b(renew\w*|non-renewal|cancel\w*|terminat\w*|end of)\b/i.test(seg.text)) continue;
-      const days = Number(nm[1] ?? nm[3] ?? words[(nm[2] ?? "").toLowerCase()]);
-      if (!days) continue;
-      const date = addDays(termEnd.date, -days);
-      if (deadlines.some((x) => x.date === date)) continue;
-      deadlines.push({
-        id: `dl-${deadlines.length}`,
-        date,
-        label: `Last day to give notice (${days} days before ${formatDate(termEnd.date)})`,
-        severity: "high",
-        evidence: evidenceFor(seg),
-      });
-    }
-  }
-  for (const r of findRelativeDeadlines(text)) {
-    const seg = segmentAt(segs, r.index);
-    if (!seg || !DEADLINE_RE.test(seg.text)) continue;
-    const after = text.slice(r.index + r.raw.length, r.index + r.raw.length + 50);
-    const isNotice = /\b(notice|prior|advance)\b/i.test(seg.text) && /\b(cancel\w*|terminat\w*|renew\w*)\b/i.test(seg.text);
-    if (isNotice) {
-      // "60 days' notice before the end of the term" -> last day to give notice.
-      if (termEnd && /\b(end|expir\w*|before)\b/i.test(seg.text)) {
-        const date = addDays(termEnd.date, -r.days);
-        deadlines.push({
-          id: `dl-${deadlines.length}`,
-          date,
-          label: `Last day to give notice (${r.days} days before ${formatDate(termEnd.date)})`,
-          severity: "high",
-          evidence: evidenceFor(seg),
-        });
-      }
-      continue;
-    }
-    // Anchored to something other than the document date ("of account opening"): no fixed date.
-    const anchoredElsewhere =
-      /^\s*(?:before|prior to|ahead of)\b/i.test(after) ||
-      /^\s*(?:of|after|from|following)\s+(?!(?:the |this |your )?(?:(?:date of|receiv\w*|receipt of|service of|delivery of) )?(?:the |this )?(?:notice|letter|statement|bill|document)\b)/i.test(after);
-    if (anchoredElsewhere) continue;
-    const { label, severity } = deadlineLabel(seg.text);
-    const date = addDays(base, r.days);
-    if (deadlines.some((x) => x.date === date)) continue;
-    deadlines.push({
-      id: `dl-${deadlines.length}`,
-      date,
-      label: `${label} (${r.raw.trim()} of ${docDate ? "the document date" : "today"})`,
-      severity,
-      evidence: evidenceFor(seg),
-    });
-  }
-  deadlines.sort((a, b) => a.date.localeCompare(b.date));
+  const { deadlines, docDate } = findDeadlines(text, segs, { now, isMessage });
 
   /* Money */
   const money: MoneyItem[] = [];
-  const found = findMoney(text).slice(0, 40);
-  for (const f of found) {
+  const allFound = findMoney(text).slice(0, 400);
+  // The report shows one amount to pay, so one amount is marked "due" and no other.
+  const picked = pickAmountDue(text, allFound, { segs, docType, baseDate: docDate ?? today, today, words });
+  allFound.forEach((f, i) => {
+    if (i >= 40 && f !== picked) return;
     const seg = segmentAt(segs, f.index);
-    if (!seg) continue;
+    if (!seg) return;
     // Table rows ("MRI  $2,850.00  $0.00  $0.00  $2,850.00") carry several columns;
     // the last column is the one that matters (balance, "you may owe").
-    const rowAmounts = found.filter((g) => g.index >= seg.start && g.index < seg.end);
-    const isTableRow = rowAmounts.length >= 3;
-    if (isTableRow && f !== rowAmounts[rowAmounts.length - 1]) continue;
-    const label = isTableRow
-      ? labelForMoney(seg, rowAmounts[0].raw)
-      : labelForMoney(seg, f.raw);
+    const tableRow = isTableRow(text, allFound, i);
+    if (tableRow && allFound[i + 1] && allFound[i + 1].index < seg.end) return;
+    const firstInRow = tableRow ? allFound.find((g) => g.index >= seg.start)! : f;
+    const label = labelForMoney(seg, firstInRow.raw);
     const amount = f.negative ? -Math.abs(f.amount) : f.amount;
     // Same sentence, same amount twice ("deductible $1,500. Applied to date $1,500"): keep one.
     // Separate rows with equal amounts stay, because they may be duplicate charges.
-    if (money.some((m) => m.evidence.start === seg.start && m.amount === amount && m.currency === f.currency)) continue;
-    money.push({
-      id: `m-${money.length}`,
-      label,
-      amount,
-      currency: f.currency,
-      kind:
-        isTableRow && !f.negative && lastColumnIsDue(text, seg.start)
-          ? isLineAboveTotal(text, seg.start)
-            ? "charge"
-            : "due"
-          : moneyKind(seg, f),
-      evidence: evidenceFor(seg),
-    });
-  }
+    const same = money.find((m) => m.evidence.start === seg.start && m.amount === amount && m.currency === f.currency);
+    if (same) {
+      if (f === picked) same.kind = "due";
+      return;
+    }
+    const kind = f === picked ? "due" : tableRow && !f.negative && lastColumnIsDue(text, seg.start) ? "charge" : moneyKind(seg, f);
+    money.push({ id: `m-${money.length}`, label, amount, currency: f.currency, kind, evidence: evidenceFor(seg) });
+  });
   for (const r of findRates(text).slice(0, 8)) {
     const seg = segmentAt(segs, r.index);
     if (!seg || !/\b(apr|interest|rate|percent|annual|per annum|p\.a\.|increase|late)\b/i.test(seg.text)) continue;
@@ -199,8 +86,7 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
       evidence: evidenceFor(seg),
     });
   }
-  const dueItems = money.filter((m) => m.kind === "due" && m.currency !== "%");
-  const due = dueItems.length ? dueItems.reduce((a, b) => (b.amount > a.amount ? b : a)) : undefined;
+  const due = amountDue({ money });
 
   /* Risks */
   const risks: Risk[] = [...detectDuplicateCharges(text, segs), ...detectClauses(text, segs, docType)];
@@ -215,9 +101,7 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
   if (issuer) facts.push({ label: "From", value: issuer });
   if (docDate) facts.push({ label: "Dated", value: formatDate(docDate) });
   if (due) facts.push({ label: "Amount due", value: formatMoney(due.amount, due.currency) });
-  const today = todayIso(now);
-  const upcoming =
-    deadlines.find((d) => d.date >= today && d.severity === "high") ?? deadlines.find((d) => d.date >= today) ?? deadlines[0];
+  const upcoming = nextDeadline({ deadlines }, today) ?? deadlines[0];
   if (upcoming) facts.push({ label: "Next date", value: `${formatDate(upcoming.date)} · ${upcoming.label.replace(/ \(.*\)$/, "")}` });
 
   /* Actions and questions */
@@ -225,8 +109,7 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
   const questions = buildQuestions(docType, risks);
 
   /* Summary */
-  const words = text.split(/\s+/).filter(Boolean).length;
-  const { summary, bottomLine } = buildSummary({ docType, issuer, due, deadlines: deadlines, risks, scam, upcoming });
+  const { summary, bottomLine } = buildSummary({ docType, issuer, due, deadlines, risks, scam, upcoming });
 
   return {
     docType,
