@@ -42,7 +42,7 @@ flowchart LR
 Sources: `src/components/analyzer/workspace.tsx`, `src/app/api/analyze/route.ts`, `src/lib/llm/provider.ts`, `src/lib/llm/enhance.ts`, `src/lib/sarvam.ts`, `src/lib/scam-graph.ts`, `src/app/api/compute/route.ts`.
 
 - **Browser.** Reads PDFs with unpdf and photos with tesseract.js (`src/lib/client/ingest.ts`), masks personal data (`src/lib/analysis/redact.ts`), and keeps reports in `sessionStorage` and saved documents in `localStorage`. If the server call fails, the same rules engine runs in the browser (`src/components/analyzer/workspace.tsx`, `analyzeText`).
-- **Rules engine.** Deterministic and tested. Classifies the document, finds dates (including "within 30 days of the notice date"), amounts and their kind, 29 clause rules, duplicate charges and 20 scam signals, and keeps the exact quote and offsets for each finding (`src/lib/analysis/engine.ts`, `extract.ts`, `risks.ts`, `scam.ts`).
+- **Rules engine.** Deterministic and tested. Classifies the document, finds dates (including "within 30 days of the notice date"), amounts and their kind, 29 clause rules, duplicate charges and 51 scam warning signs, and keeps the exact quote and offsets for each finding (`src/lib/analysis/engine.ts`, `extract.ts`, `risks.ts`, `scam.ts`).
 - **AI layer.** Optional. Rewrites the title, summary, bottom line, actions and questions in the reader's language and reading level, rewrites flag wording, and adds flags the rules missed (`src/lib/llm/enhance.ts`). It cannot remove a rules finding. An added flag is kept only if its quote appears in the document word for word, and any AI field that mentions a number found in neither the document nor the rules findings is replaced by the rules text (`guardNumbers`, `src/lib/llm/numbers.ts`).
 - **Providers.** `getProvider` (`src/lib/llm/provider.ts:24`) picks Claude through the Anthropic SDK, then any OpenAI-compatible endpoint, then Sarvam's `sarvam-105b`, depending on which keys are set and `LLM_PROVIDER`.
 
@@ -107,6 +107,7 @@ sequenceDiagram
   R->>B: Drop a PDF, photo or text
   B->>B: Read text (unpdf or tesseract.js)
   B->>B: Mask personal data
+  B->>B: analyzeWithRules, save, open /report/id
   B->>A: Masked text, language, reading level, today
   A->>A: Rate limit, validate with zod, mask again
   A->>E: analyzeWithRules
@@ -117,12 +118,25 @@ sequenceDiagram
     A->>A: Keep flags whose quote is in the text, replace fields with unknown numbers
   end
   A-->>B: Analysis and masked text
-  B->>B: Save in sessionStorage, open /report/id
+  B->>B: Swap the AI wording into the open report
 ```
 
 Sources: `src/components/analyzer/workspace.tsx`, `src/app/api/analyze/route.ts`, `src/lib/llm/enhance.ts`, `src/lib/client/report-store.ts`.
 
-If the AI call fails, the route returns the rules result with a warning. If the route cannot be reached, the browser runs `analyzeWithRules` itself and says so in a toast.
+The report is on screen before the request is sent. If the AI call fails, or the route cannot be reached, the report stays as it is and shows a banner with **Try AI again**.
+
+The AI gives a second opinion on scams (`secondOpinion` in `src/lib/llm/enhance.ts`). It can raise the verdict by one step when it quotes the message word for word. It can never lower it.
+
+## Practice
+
+`src/lib/rehearse.ts` turns a report into a phone call: who is on the other end, the points worth raising, and what the other side says next. It runs in the browser. When an AI key is set, `POST /api/rehearse` may reword the scripted line so that it answers what the caller said. The scripted line is used if the model is slow, fails, or writes a number that is not in the conversation. `src/lib/drill.ts` holds the messages for "Real or scam?".
+
+## Sharing and offline use
+
+`public/sw.js` is registered in production only. It does two jobs:
+
+- **Sharing.** The web app manifest names `/share` as a share target. The service worker receives that request on the device, keeps the text or files in a local cache, and opens `/app`, which reads them once and deletes them. If the worker is not running, `src/app/share/route.ts` answers without reading the body and asks the reader to add the document again.
+- **Offline.** Pages are fetched from the network first and kept for later. A report address with no connection falls back to the static `/report` page, which reads the report from the browser.
 
 ## Data model
 

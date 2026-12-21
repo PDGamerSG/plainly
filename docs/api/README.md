@@ -12,6 +12,7 @@ Each route keeps a per-IP count in memory (`src/lib/server/rate-limit.ts`). Over
 | --- | --- |
 | `/api/analyze` | 30 per 10 minutes |
 | `/api/ask` | 40 per 10 minutes |
+| `/api/rehearse` | 60 per 10 minutes |
 | `/api/letter` | 20 per 10 minutes |
 | `/api/compute` | 40 per 10 minutes |
 | `/api/translate` | 30 per 10 minutes |
@@ -45,6 +46,10 @@ curl -X POST https://plainly.pallabdas.me/api/analyze \
 ### `POST /api/ask`
 
 Answers a question from the document. `{ text, question, history?, language?, findings? }`, where `findings` is up to 12 strings describing flags already found. Returns `{ answer, quotes, inDocument, source }`; `source` is `ai` or `rules`. Only quotes that appear in the text word for word are returned.
+
+### `POST /api/rehearse`
+
+Rewords one line of a practice call so it answers what the caller said. `{ role, org?, scripted, history, said, language? }`, where `scripted` is the line the script chose and `history` is up to 24 `{ who: "them" | "you", text }` turns. Returns `{ reply, source }`. `source` is `script` when there is no AI key, the model failed, or its reply held a number that was not in the conversation.
 
 ### `POST /api/letter`
 
