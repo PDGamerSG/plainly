@@ -314,11 +314,15 @@ function parseAmount(raw: string): number {
   return Number(raw.replace(/,/g, ""));
 }
 
+const SYMBOL = "US\\$|C\\$|A\\$|\\$|₹|€|£|(?<![A-Za-z])(?:Rs\\.?|INR|USD|EUR|GBP|CAD|AUD)";
+const SCALE: Record<string, number> = { lakh: 1e5, lac: 1e5, crore: 1e7, million: 1e6, billion: 1e9 };
+const CURRENCY_WORD: Record<string, string> = { dollar: "USD", rupee: "INR", euro: "EUR" };
+
 export function findMoney(text: string): FoundMoney[] {
   const out: FoundMoney[] = [];
   const re = new RegExp(
-    `(\\(|-|−)?(\\s?)(?:US\\$|C\\$|A\\$|\\$|₹|€|£|(?<![A-Za-z])(?:Rs\\.?|INR|USD|EUR|GBP|CAD|AUD))\\s?(-)?\\s?(${AMOUNT})(\\))?` +
-      `|(?<![\\d.,/-])(${AMOUNT})\\s?(USD|INR|EUR|GBP|CAD|AUD|€)(?![A-Za-z])`,
+    `(\\(|-|−)?(\\s?)(?:${SYMBOL})\\s?(-)?\\s?(${AMOUNT})(?:\\s?(lakh|lac|crore|million|billion)s?\\b)?(\\))?` +
+      `|(?<![\\d.,/-])(${AMOUNT})\\s?(?:(USD|INR|EUR|GBP|CAD|AUD|€)(?![A-Za-z])|(dollar|rupee|euro)s?\\b)`,
     "g",
   );
   for (const m of text.matchAll(re)) {
@@ -328,7 +332,7 @@ export function findMoney(text: string): FoundMoney[] {
       const dash = m[1] === "-" || m[1] === "−";
       const punctuation = dash && m[2] !== "" && /\S ?$/.test(text.slice(Math.max(0, m.index - 2), m.index));
       out.push({
-        amount: parseAmount(m[4]),
+        amount: parseAmount(m[4]) * (SCALE[m[5]] ?? 1),
         currency: CURRENCY_SYMBOL[sym] ?? "USD",
         // The match can start on the space or line break before the symbol.
         index: m.index + (m[0].length - m[0].trimStart().length),
@@ -336,10 +340,44 @@ export function findMoney(text: string): FoundMoney[] {
         negative: Boolean(m[3]) || (dash && !punctuation),
       });
     } else {
-      out.push({ amount: parseAmount(m[6]), currency: m[7] === "€" ? "EUR" : m[7].toUpperCase(), index: m.index, raw: m[0], negative: false });
+      const currency = m[9] ? CURRENCY_WORD[m[9]] : m[8] === "€" ? "EUR" : m[8];
+      out.push({ amount: parseAmount(m[7]), currency, index: m.index, raw: m[0], negative: false });
     }
   }
-  return out.filter((x) => Number.isFinite(x.amount));
+  const money = out.filter((x) => Number.isFinite(x.amount));
+  return [...money, ...findBareAmounts(text, money)].sort((a, b) => a.index - b.index);
+}
+
+const COLUMN_CURRENCY = new RegExp(`\\((?:in )?(${SYMBOL})\\)|\\b(?:amounts?|figures|values|prices)(?: are)?(?: shown)? in (${SYMBOL})`);
+
+/**
+ * Tables often name the currency once and then print plain figures: "Tuition    900.00".
+ * A figure that ends a labelled line counts when the text uses only one currency.
+ * Without a column heading for the currency it also needs two decimals.
+ */
+function findBareAmounts(text: string, money: FoundMoney[]): FoundMoney[] {
+  const heading = COLUMN_CURRENCY.exec(text);
+  const currencies = new Set(money.map((m) => m.currency));
+  if (heading) currencies.add(CURRENCY_SYMBOL[(heading[1] ?? heading[2]).toLowerCase()]);
+  if (currencies.size !== 1) return [];
+  const [currency] = currencies;
+  const figure = heading ? "\\d{1,3}(?:,\\d{2,3}){1,4}(?:\\.\\d{2})?|\\d{1,9}(?:\\.\\d{2})?" : "(?:\\d{1,3}(?:,\\d{2,3}){1,4}|\\d{1,9})\\.\\d{2}";
+  const re = new RegExp(`(?<=[\\s:])(\\(|[-−]\\s?)?(${figure})(\\))?(\\s?(?:CR|Cr)\\b)?(?:/-)?\\s*$`);
+  const out: FoundMoney[] = [];
+  let next = 0;
+  for (const line of text.matchAll(/[^\n]+/g)) {
+    const end = line.index + line[0].length;
+    while (next < money.length && money[next].index < line.index) next++;
+    if (next < money.length && money[next].index < end) continue;
+    const tail = line[0].slice(-40);
+    const m = re.exec(tail);
+    if (!m || !/\p{L}{2}/u.test(line[0].slice(0, line[0].length - tail.length + m.index))) continue;
+    // "Bill month: Dec 2026" ends in a year, not an amount.
+    if (/^(?:19|20)\d\d$/.test(m[2])) continue;
+    out.push({ amount: parseAmount(m[2]), currency, index: end - tail.length + m.index, raw: m[0].trim(), negative: Boolean(m[1] || m[4]) });
+    if (out.length >= 400) break;
+  }
+  return out;
 }
 
 export function formatMoney(amount: number, currency: string): string {

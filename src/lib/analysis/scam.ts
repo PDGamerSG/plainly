@@ -6,6 +6,11 @@ import { evidenceFor, segmentAt, type Segment } from "./extract";
  * relative in trouble). The ask is what the sender wants you to do. Genuine
  * messages often have one or the other. Scams need both, so a hook and an ask
  * together count for more than their sum.
+ *
+ * Polite scams avoid the classic words, so some signals describe the shape of the
+ * story instead: a reason you cannot check who is writing, a fee before you get
+ * something, money that has to pass through you. On their own these are ordinary,
+ * so each one counts only next to the hook or ask it belongs with ("needs").
  */
 type Role = "hook" | "ask" | "tone";
 
@@ -19,11 +24,18 @@ interface SignalRule {
   skipAdvice?: boolean;
   /** Only counts when one of these signals is also present. */
   needs?: string[];
+  /** Left out when one of these is present, because it says the same thing more exactly. */
+  unless?: string[];
 }
 
-const MONEY = "(?:[$₹£€]|Rs\\.?|INR|USD|GBP)\\s?\\d[\\d,.]{0,14}";
+const MONEY = "(?:(?:[$₹£€]|Rs\\.?|INR|USD|GBP)\\s?\\d[\\d,.]{0,14}|\\b\\d[\\d,.]{0,12} ?(?:dollars|pounds|euros|rupees|quid|btc|usdt)\\b)";
+const GIFT = "(?:gift|store|shopping|prepaid|steam|google play|itunes|apple|amazon)[ -]?(?:gift )?(?:cards?|vouchers?)(?![^.\\n]{0,40}\\b(?:birthday|christmas|wedding|leaving|anniversary|present)\\b)";
+const TRADING = "(?:trad(?:e|es|ing)|invest(?:ing|ments?)?|crypto(?:currency)?|forex|bitcoin|gold)";
+/** Asks that hand money, codes or access to the sender. */
+const HANDS_OVER = ["personal_ask", "p2p_payment", "unusual_payment", "gift_card_codes", "bank_change", "upfront_fee", "overpayment", "move_money", "move_savings", "unseen_deposit", "pass_through", "read_code", "fake_check"];
+const ANY_MONEY_ASK = ["money_ask", ...HANDS_OVER];
 const SECRET =
-  "(?:passwords?|passcodes?|(?:atm |upi |card |debit |mobile |m)?pins?|otps?|(?:one[- ]time|verification|security|login|sms|6[- ]digit|six[- ]digit) (?:code|password|passcode|pin)s?|cvv|card (?:number|details)|login details|bank(?:ing)? (?:details|login|password)|(?:seed|recovery|wallet) phrase|private key)";
+  "(?:passwords?|passcodes?|(?:atm |upi |card |debit |mobile |m)?pins?|otps?|(?:one[- ]time|verification|security|login|sms|6[- ]digit|six[- ]digit) (?:code|password|passcode|pin)s?|cvv|card (?:number|details)|login details|(?:three|3) digits on the back|(?<!\\bour )bank(?:ing)? (?:details|login|password)|(?:seed|recovery|wallet) phrase|private key)";
 const SMALL_FEE = "(?:registration|processing|clearance|release|advance|activation|notary|customs|admin(?:istration)?|insurance|transfer|courier|joining|verification|security|handling|refundable|tax)";
 
 /**
@@ -50,7 +62,7 @@ export const SIGNALS: SignalRule[] = [
     title: "Threat of arrest, police or legal trouble",
     weight: 22,
     role: "hook",
-    pattern: /\b(arrest(?:ed)?|warrant|police|deport(?:ation|ed)?|jail|prosecut(?:e|ion)|criminal (?:case|charges)|lawsuit will be filed|legal enforcement)\b/i,
+    pattern: /\b(arrest(?:ed)?|warrant|police|deport(?:ation|ed)?|jail|prosecut(?:e|ion)|criminal (?:case|charges)|lawsuit will be filed|legal enforcement|missed (?:your )?(?:jury (?:duty|service)|court (?:date|hearing))|failure to appear|avoid being (?:picked up|detained|charged))\b/i,
   },
   {
     id: "unusual_payment",
@@ -58,7 +70,10 @@ export const SIGNALS: SignalRule[] = [
     weight: 28,
     role: "ask",
     skipAdvice: true,
-    pattern: /\b(?:(?:pay(?:ment|ing|able)?|paid|settle|donate|send|using|via|by|in|with|deposit|need|convert|(?:you|please|go|must|to) (?:to )?(?:buy|purchase|pick up|get))\b[^.\n]{0,60}\b(?:gift ?cards?|itunes cards?|google play cards?|steam cards?|bitcoin|btc|usdt|ethereum|crypto(?:currency)?|western union|moneygram)\b|wire (?:the |me |us )?(?:money|funds|transfer)\b|bitcoin atm\b|(?:gift ?card|voucher) codes?\b)/i,
+    pattern: new RegExp(
+      String.raw`\b(?:(?:pay(?:ment|ing|able)?|paid|settle|donate|send|using|via|by|in|with|deposit|need|convert|(?:you|please|go|must|to) (?:to )?(?:buy|purchase|pick up|get))\b[^.\n]{0,60}\b(?:${GIFT}|bitcoin|btc|usdt|ethereum|crypto(?:currency)?|western union|moneygram)\b|wire (?:the |me |us )?(?:money|funds|transfer)\b|bitcoin atm\b|(?:gift ?card|voucher) codes?\b)`,
+      "i",
+    ),
   },
   {
     id: "gift_card_codes",
@@ -66,7 +81,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 26,
     role: "ask",
     skipAdvice: true,
-    pattern: /\b(?:(?:gift|steam|google play|itunes|apple) cards?\b[^\n]{0,120}\b(?:scratch|codes?|photos? of|pictures? of)|(?:scratch|send|text|email|photos?|pictures?)\b[^\n]{0,60}\b(?:card codes?|codes? on the back|back of the cards?))\b/i,
+    pattern: /\b(?:(?:gift|steam|google play|itunes|apple|prepaid|amazon) (?:cards?|vouchers?)\b[^\n]{0,160}\b(?:scratch|codes?|photos? of|pictures? of)|(?:scratch|send|text|email|photos?|pictures?)\b[^\n]{0,60}\b(?:card codes?|codes? on the back|back of the cards?))\b/i,
   },
   {
     id: "credentials",
@@ -78,6 +93,14 @@ export const SIGNALS: SignalRule[] = [
       `\\b(?:(?:share|send|tell|give|provide|enter|submit|confirm|verify|reply with|forward|read out|text|email|type|update|need|including|require)\\b[^.\\n]{0,60}?\\b${SECRET}|${SECRET}\\b[^.\\n]{0,25}\\b(?:ready|to (?:us|me|our|the (?:agent|officer)))|(?:sign|log) ?in with your[^.\\n]{0,40}\\bpassword|(?:confirm|verify) your (?:identity|account|payment|card|bank|details)(?: details)?)\\b`,
       "i",
     ),
+  },
+  {
+    id: "secret_by_reply",
+    title: "Wants a password or PIN sent back in a message",
+    weight: 32,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(?:reply|respond|write back|text back|email (?:us|me)|send (?:us|me)|message (?:us|me))\b[^.\n]{0,40}\b(?:passwords?|passcodes?|(?:upi |atm |card )?pins?\b(?! ?code)|cvv|otps?)\b|\b(?:passwords?|cvv|card number|digits on the back)\b[^.\n]{0,60}\bby (?:reply|return|text|email)\b/i,
   },
   {
     id: "pin_to_receive",
@@ -93,7 +116,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 22,
     role: "ask",
     skipAdvice: true,
-    needs: ["prize", "refund_bait", "inheritance", "task_job", "account_threat", "legal_threat", "delivery_bait", "id_suspended", "fake_check", "recovery"],
+    needs: ["prize", "refund_bait", "inheritance", "task_job", "easy_income", "account_threat", "legal_threat", "delivery_bait", "id_suspended", "fake_check", "recovery"],
     pattern: /\b(?:(?:send|provide|confirm|have ready|enter|share|reply with|submit|give|need)\b[^.\n]{0,90}\b(?:passport|national insurance number|social security number|ssn|aadhaar|pan card|debit card|credit card|card (?:number|details)|bank (?:details|account|you use)|full names?|date of birth))\b/i,
   },
   {
@@ -102,7 +125,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 26,
     role: "ask",
     skipAdvice: true,
-    pattern: /\b(anydesk|any desk|teamviewer|team viewer|rustdesk|quick ?support|remote (?:access|desktop)|screen ?shar(?:e|ing)|connect to your (?:computer|device|phone))\b/i,
+    pattern: /\b(anydesk|any desk|teamviewer|team viewer|rustdesk|quick ?support|remote (?:access|desktop)|screen ?shar(?:e|ing)|connect to your (?:computer|device|phone|screen|pc|laptop))\b/i,
   },
   {
     id: "app_file",
@@ -133,7 +156,22 @@ export const SIGNALS: SignalRule[] = [
     title: "Large sum from a stranger or a late relative",
     weight: 32,
     role: "hook",
-    pattern: /\b(next of kin|late (?:client|customer|husband)[^.\n]{0,80}\b(?:sum|fund|deposit|estate|leaving)|(?:sum|fund|inheritance|estate) of (?:us)?[$£€]?\s?\d[\d.,]{0,12}\s?(?:million|m\b|billion)|unclaimed (?:inheritance|estate)|same (?:surname|last name) (?:with|as) you|transfer (?:of )?the (?:fund|sum) (?:out|into))\b/i,
+    pattern: /\b(next of kin|(?:act|stand|sign|present you) as (?:the |his |her )?(?:\w+ )?(?:relative|kin|heir|beneficiary)|late (?:client|customer|husband)[^.\n]{0,80}\b(?:sum|fund|deposit|estate|leaving)|(?:sum|fund|inheritance|estate) of (?:us)?[$£€]?\s?\d[\d.,]{0,12}\s?(?:million|m\b|billion)|unclaimed (?:inheritance|estate)|same (?:surname|last name) (?:with|as) you|transfer (?:of )?the (?:fund|sum) (?:out|into))\b/i,
+  },
+  {
+    id: "windfall",
+    title: "A stranger offers you a large sum",
+    weight: 24,
+    role: "hook",
+    pattern: /\b(?:(?:had|has|with|bears?|shares?) your (?:surname|last name|family name)|unclaimed (?:deposit|account|balance|policy)|share the (?:funds?|money|sum|proceeds)|(?:widow|dying|terminally ill|little time left)\b[^\n]{0,200}\b(?:donate|give away|entrust)\b[^\n]{0,60}\b(?:you|someone|somebody|a person)|(?:million|billion)\b[^\n]{0,120}\b(?:beneficiary|(?:\d{1,2} ?%|percent) (?:for|to|is yours)|on your behalf|your account))\b/i,
+  },
+  {
+    id: "contact_stranger",
+    title: "Asks you to write back to a stranger about money",
+    weight: 16,
+    role: "ask",
+    needs: ["windfall"],
+    pattern: /\b(?:(?:write|reply|respond|contact|email|message|call|get back) (?:back )?(?:to )?(?:me|us|him|her|my|this|with)|kindly (?:reply|respond))\b/i,
   },
   {
     id: "refund_bait",
@@ -157,14 +195,14 @@ export const SIGNALS: SignalRule[] = [
     weight: 16,
     role: "tone",
     // "Do not share this code with anyone" is advice, and is left out below.
-    pattern: /\b((?:do not|don['’]?t|never) (?:tell|inform|discuss (?:this|it))\b(?! (?:them |anyone )?(?:your|the|any) (?:pin|otp|password|code|cvv))|(?:do not|don['’]?t) share this (?:message|matter|offer|chat|information|with)|keep (?:this|it) (?:confidential|secret|private|quiet|between us)|between (?:you and me|us only))/i,
+    pattern: /\b((?:do not|don['’]?t|never) (?:tell|inform|discuss (?:this|it))\b(?! (?:them |anyone )?(?:your|the|any) (?:pin|otp|password|code|cvv))|in (?:strict )?confidence|stay between us|(?:do not|don['’]?t) share this (?:message|matter|offer|chat|information|with)|keep (?:this|it) (?:confidential|secret|private|quiet|between us)|between (?:you and me|us only))/i,
   },
   {
     id: "overpayment",
     title: "Overpayment or refund that needs sending back",
     weight: 22,
     role: "ask",
-    pattern: /\b(refund (?:the )?(?:difference|excess)|send (?:back |me back )?(?:the )?(?:difference|extra|excess|balance|rest)|return the (?:extra|excess|difference)|sent (?:you )?(?:too much|extra)(?: money)?|sent (?:it |money |this )?(?:to you )?by mistake)\b/i,
+    pattern: /\b(refund (?:the )?(?:difference|excess)|send (?:back |me back )?(?:the )?(?:difference|extra|excess|balance|rest)|return the (?:extra|excess|difference)|sent (?:you )?(?:too much|extra)(?: money)?|sent (?:it |money |this )?(?:to you )?by mistake|(?:extra|additional|on top|overpaid|surplus)\b[^\n]{0,120}\b(?:forward|pass|send|give|hand|transfer) (?:that|it|this|the (?:rest|part|extra)|him|her|them)|(?:forward|pass|send|hand) (?:that|the (?:rest|other|extra)) (?:part |bit |amount )?(?:on )?to (?:the|him|her|my|them))\b/i,
   },
   {
     id: "fake_check",
@@ -172,7 +210,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 40,
     role: "ask",
     skipAdvice: true,
-    pattern: /\b(?:deposit|cash)\b[^\n]{0,140}\b(?:keep|forward|send|wire|return|transfer)\b[^.\n]{0,60}\b(?:balance|remainder|rest|difference|remaining)\b/i,
+    pattern: /\b(?:deposit|cash)\b[^\n]{0,140}\b(?:keep|forward|send|wire|return|transfer)\b[^.\n]{0,60}\b(?:balance|remainder|rest|difference|remaining)\b|\b(?:check|cheque)\b[^.\n]{0,60}\b(?:to|and) (?:buy|purchase|pay (?:for|our))\b/i,
     needs: ["check_sent"],
   },
   {
@@ -182,10 +220,10 @@ export const SIGNALS: SignalRule[] = [
     role: "ask",
     skipAdvice: true,
     pattern: new RegExp(
-      `\\b(?:advance fee|security deposit (?:for|to) (?:the )?job|pay (?:a )?(?:small )?fee to (?:receive|claim|release)|${SMALL_FEE} (?:fee|charge|tax|deposit)s?\\b[^\\n]{0,90}\\b(?:refundable|to (?:receive|claim|release|reactivate|unlock|start|activate|confirm|process)|first\\b|before (?:we|the|your|any))|(?:pay|paying|paid|handle|send|settle|cover)\\b[^.\\n]{0,40}\\b${SMALL_FEE} (?:fee|charge|tax|deposit)|${MONEY}[^.\\n]{0,20}\\b(?:fully )?refundable)\\b`,
+      `\\b(?:advance fee|security deposit (?:for|to) (?:the )?job|pay (?:a )?(?:small )?fee to (?:receive|claim|release)|${SMALL_FEE} (?:fee|charge|tax|deposit)s?\\b[^\\n]{0,90}\\b(?:refundable|to (?:receive|claim|release|reactivate|unlock|start|activate|confirm|process)|first\\b|before (?:we|the|your|any))|(?:pay|paying|paid|handle|send|settle|cover)\\b[^.\\n]{0,40}\\b${SMALL_FEE} (?:fee|charge|tax|deposit)|${MONEY}[^.\\n]{0,20}\\b(?:fully )?refundable|(?:once|until|after|when|as soon as|before)\\b[^.\\n]{0,40}\\b(?:fee|charge|tax|duty|deposit|bond|costs?)\\b[^.\\n]{0,30}\\b(?:paid|covered|settled|cleared|received)|(?:fee|charge|tax|duty|levy|commission|bond)s?\\b[^.\\n]{0,30}\\b(?:must|has to|have to|needs? to|should) be (?:paid|settled|covered|cleared|sent)|(?:deposit|fee|payment|top[- ]?up)\\b[^.\\n]{0,40}\\b(?:is|are|will be|gets?) (?:returned|refunded|given back|paid back|added)|${SMALL_FEE} (?:fee|charge|tax|deposit)\\b[^.\\n]{0,20}${MONEY})\\b`,
       "i",
     ),
-    needs: ["prize", "inheritance", "task_job", "investment_promise", "recovery", "account_threat", "loan_offer", "legal_threat", "refund_bait", "wrong_number", "delivery_bait", "pet_or_goods"],
+    needs: ["prize", "inheritance", "task_job", "investment_promise", "recovery", "account_threat", "loan_offer", "legal_threat", "refund_bait", "wrong_number", "delivery_bait", "pet_or_goods", "easy_income", "held", "cannot_check"],
   },
   {
     id: "loan_offer",
@@ -193,7 +231,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 22,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:instant|guaranteed|pre-?approved|urgent)\b[^.\n]{0,25}\bloans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?:fee|charge|deposit))\b/i,
+    pattern: /\b(?:(?:instant|guaranteed|pre-?approved|urgent)\b[^.\n]{0,25}\bloans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?<!\bno )(?:fee|charge|deposit))\b/i,
   },
   {
     id: "pet_or_goods",
@@ -201,7 +239,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 18,
     role: "hook",
     pattern: /\b(?:puppy|puppies|kitten|parrot|crate|animal|vehicle|car|sofa|bike)\b[^\n]{0,160}\b(?:courier|shipping|airline|airport|agent|delivery|quarantine|army|crate)\b/i,
-    needs: ["unusual_payment", "p2p_payment", "pin_to_receive"],
+    needs: ["unusual_payment", "p2p_payment", "pin_to_receive", "overpayment"],
   },
   {
     id: "delivery_bait",
@@ -232,7 +270,7 @@ export const SIGNALS: SignalRule[] = [
     title: "Friendly 'wrong number' opener from a stranger",
     weight: 14,
     role: "hook",
-    pattern: /\b(is this [A-Z][a-z]+\?|sorry,? (?:wrong number|i (?:think i )?(?:have|got) the wrong number)|did we meet at|long time no see,? (?:how are you|remember me)|got your (?:number|contact) from)/i,
+    pattern: /\b(is this [A-Z][a-z]+\?|sorry,? (?:wrong number|i (?:think i )?(?:have|got) the wrong number)|(?:saved|typed|dialled|dialed|texted|messaged|gave me) (?:down )?the wrong (?:number|person|contact)|you (?:seem|sound) (?:like a )?(?:kind|nice|friendly|lovely)|(?:would you like to|can we|let['’]s|could we) be friends|did we meet at|long time no see,? (?:how are you|remember me)|got your (?:number|contact) from)/i,
   },
   {
     id: "investment_promise",
@@ -248,8 +286,8 @@ export const SIGNALS: SignalRule[] = [
     weight: 18,
     role: "ask",
     skipAdvice: true,
-    needs: ["investment_promise", "wrong_number"],
-    pattern: /\b(?:deposit (?:min(?:imum)?|just|only|to|as little|at least|[$₹£€])|(?:download|install) (?:the|our|my) (?:\w+ )?app|join (?:our|my|the)[^.\n]{0,30}(?:group|channel)|invest (?:just|only|[$₹£€]))/i,
+    needs: ["investment_promise", "wrong_number", "invest_talk"],
+    pattern: /\b(?:deposit (?:min(?:imum)?|just|only|to|as little|at least|[$₹£€])|(?:download|install) (?:the|our|my) (?:\w+ )?app|join (?:our|my|the)[^.\n]{0,30}(?:group|channel)|(?:invest|start|begin)(?: with)? (?:just|only|as little as|[$₹£€]))/i,
   },
   {
     id: "recovery",
@@ -288,7 +326,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 30,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:mum|mom|mummy|mommy|dad|daddy|papa|gran|grandma|grandpa|nan|nana|aunt|uncle)\b[^\n]{0,100}\b(?:new (?:number|mobile number)|number (?:has )?changed|(?:lost|broke|broken|dropped|smashed|changed) (?:my )?(?:phone|mobile|number)|different (?:number|phone)|friend['’]?s phone)|(?:we|i) have (?:kidnapped )?your (?:daughter|son|child|wife|husband|brother|sister|mother|father)|(?:kidnapped|ransom)|your (?:daughter|son|grandson|granddaughter|child|husband|wife|brother|sister|nephew|niece)\b[^.\n]{0,80}\b(?:accident|arrested|jail|custody|hospital|bail|kidnapped|trouble)|(?:it['’]?s me|this is your (?:grandson|granddaughter|son|daughter|nephew|niece))\b[^\n]{0,120}\b(?:accident|arrested|jail|bail|trouble|stranded))\b/i,
+    pattern: /\b(?:(?:mum|mom|mummy|mommy|dad|daddy|papa|gran|grandma|grandpa|nan|nana|aunt|uncle)\b[^\n]{0,100}\b(?:new (?:number|mobile number)|number (?:has )?changed|(?:lost|broke|broken|dropped|smashed|changed) (?:my )?(?:phone|mobile|number)|different (?:number|phone)|friend['’]?s phone)|(?:we|i) have (?:kidnapped )?your (?:daughter|son|child|wife|husband|brother|sister|mother|father)|(?:kidnapped|ransom)|your (?:daughter|son|grandson|granddaughter|child|husband|wife|brother|sister|nephew|niece)\b[^.\n]{0,80}\b(?:accident|arrested|jail|custody|hospital|bail|kidnapped|trouble)|\bi(?:['’]m| am| was| got| have been)? (?:\w+ )?(?:hit (?:a|an|some\w*|the)\b[^.\n]{0,20}\b(?:car|man|woman|person|cyclist|child)|crashed|arrested|in (?:jail|custody|a cell|trouble with the police))|(?:it['’]?s me|this is your (?:grandson|granddaughter|son|daughter|nephew|niece))\b[^\n]{0,120}\b(?:accident|arrested|jail|bail|trouble|stranded))\b/i,
   },
   {
     id: "p2p_payment",
@@ -296,7 +334,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 20,
     role: "ask",
     skipAdvice: true,
-    needs: ["family_emergency", "contact_shaming", "digital_arrest", "legal_threat", "prize", "inheritance", "task_job", "wrong_number", "pet_or_goods", "fake_check", "boss", "id_suspended", "check_sent", "investment_promise", "account_threat"],
+    needs: ["family_emergency", "contact_shaming", "digital_arrest", "legal_threat", "prize", "inheritance", "task_job", "wrong_number", "pet_or_goods", "fake_check", "boss", "id_suspended", "check_sent", "investment_promise", "account_threat", "cannot_check", "outside_platform"],
     pattern: new RegExp(
       `\\b(?:(?:send|transfer|lend|wire|borrow|need)\\b[^.\\n]{0,50}(?:${MONEY}|\\b\\d{3,6}\\b(?! ?(?:am|pm|digit|items?|people))|\\b(?:the )?(?:money|bail|ransom|cash)\\b)|(?:via|by|on|through|using|with|to this|to the) (?:zelle|venmo|cash ?app|paypal friends|upi(?: id)?|google pay|gpay|phonepe|paytm|bank transfer)|zelle|venmo|cash ?app)`,
       "i",
@@ -307,7 +345,7 @@ export const SIGNALS: SignalRule[] = [
     title: "Sends you a cheque before you have done anything",
     weight: 14,
     role: "hook",
-    pattern: /\b(?:cashier['’]?s|certified|bank|company) (?:check|cheque)\b[^\n]{0,160}\bdeposit\b|\b(?:mail|send|courier)\b[^.\n]{0,30}\byou\b[^.\n]{0,20}\b(?:check|cheque)\b/i,
+    pattern: /\b(?:cashier['’]?s|certified|bank|company) (?:check|cheque)\b[^\n]{0,160}\bdeposit\b|\b(?:mail|send|courier|post)\b[^.\n]{0,30}\byou\b[^.\n]{0,20}\b(?:check|cheque)\b/i,
     needs: ["fake_check", "overpayment"],
   },
   {
@@ -315,7 +353,7 @@ export const SIGNALS: SignalRule[] = [
     title: "Someone senior asking for a quiet favour",
     weight: 14,
     role: "hook",
-    pattern: /\b(?:are you (?:available|free|at your desk|in the office|busy)|i(?:['’]m| am) (?:in|stuck in|going into) a (?:meeting|conference)|can['’]?t (?:talk|take calls)|need (?:a|you to do me a) (?:quick )?(?:favou?r|task))\b/i,
+    pattern: /\b(?:are you (?:available|free|at your desk|in the office|busy)|i(?:['’]m| am) (?:in|stuck in|going into) a (?:\w+ )?(?:meeting|conference)|can['’]?t (?:talk|take calls)|need (?:a|you to do me a) (?:quick )?(?:favou?r|task))\b/i,
     needs: ["unusual_payment", "gift_card_codes", "bank_change"],
   },
   {
@@ -323,7 +361,8 @@ export const SIGNALS: SignalRule[] = [
     title: "Asks to change the bank account that money is paid into",
     weight: 30,
     role: "ask",
-    pattern: /\b(?:(?:changed|switched|updated|new|different) (?:our |my |the )?(?:banks?|bank(?:ing)? (?:account|details|information)|account details)\b[^\n]{0,200}\b(?:direct deposit|payroll|salary|payments?|invoices?|remit|transfer)|(?:direct deposit|payroll|salary|payments?|invoices?|remittance)\b[^\n]{0,120}\b(?:new (?:bank )?account|new bank(?:ing)? details|changed (?:our|my) bank))\b/i,
+    skipAdvice: true,
+    pattern: /\b(?:(?:changed|switched|updated|new|different) (?:our |my |the |its |their )?(?:banks?|bank(?:ing)? (?:account|details|information)|account details)\b[^\n]{0,200}\b(?:direct deposit|payroll|salary|payments?|invoices?|remit|transfer)|(?:direct deposit|payroll|salary|payments?|invoices?|remittance)\b[^\n]{0,120}\b(?:(?<!\byour )new (?:bank )?account|new bank(?:ing)? details|changed (?:our|my) bank)|(?:bank(?:ing)?|account|payment) details (?:have|has) (?!not|never)(?:\w+ )?(?:changed|been (?:changed|updated))|(?:account|details)\b[^.\n]{0,40}\binstead of the (?:usual|old|previous|normal)|no longer use (?:the|our) (?:old|usual|previous) account)\b/i,
   },
   {
     id: "surprise_charge",
@@ -357,7 +396,7 @@ export const SIGNALS: SignalRule[] = [
     role: "ask",
     skipAdvice: true,
     needs: ["service_cut", "account_threat", "id_suspended", "legal_threat", "digital_arrest", "tech_support", "prize"],
-    pattern: /\b(?:(?:call|contact|dial|ring|whatsapp|speak to|reach)\b[^\n]{0,40}\b(?:officer|executive|technician|engineer|agent|manager|support|immediately|lineman)\b[^\n]{0,40}(?:\[PHONE\]|\+\d[\d ]{8,14}|\b\d{10}\b)|press (?:1|one)\b|call (?:support|us|back|the number)\b)/i,
+    pattern: /\b(?:(?:call|contact|dial|ring|whatsapp|speak to|reach)\b[^\n]{0,40}\b(?:officer|executive|technician|engineer|agent|manager|support|immediately|lineman)\b[^\n]{0,40}(?:\[PHONE\]|\+\d[\d ]{8,14}|\b\d{10}\b|\bon (?:the |this |his |her )?(?:number|mobile)\b)|press (?:1|one)\b|call (?:support|us|back|the number)\b)/i,
   },
   {
     id: "tech_support",
@@ -365,7 +404,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 24,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:computer|pc|device|phone|laptop|system|windows)\b[^.\n]{0,40}\b(?:infected|hacked|compromised|at risk|locked|virus(?:es)?)|virus(?:es)? (?:detected|found)|(?:microsoft|windows|apple|norton|mcafee) (?:security |support |defender )?(?:alert|warning|technician))\b/i,
+    pattern: /\b(?:(?:computer|pc|device|phone|laptop|system|windows)\b[^.\n]{0,40}\b(?:expired|lapsed|infected|hacked|hackers?|malware|compromised|at risk|locked|virus(?:es)?|sending (?:out )?(?:errors?|warnings?|spam))|virus(?:es)? (?:detected|found)|(?:microsoft|windows|apple|norton|mcafee) (?:security |support |defender )?(?:alert|warning|technician))\b/i,
   },
   {
     id: "off_platform",
@@ -373,8 +412,8 @@ export const SIGNALS: SignalRule[] = [
     weight: 16,
     role: "ask",
     skipAdvice: true,
-    needs: ["task_job", "prize", "investment_promise", "wrong_number", "recovery", "inheritance", "loan_offer", "digital_arrest"],
-    pattern: /\b(?:(?:contact|message|text|add|chat|talk|reach|reply|join|connect|write|click|ping|dm|hr)\b[^\n]{0,60}\b(?:whatsapp|telegram|signal app|wechat|line app)|(?:whatsapp|telegram)(?: only| number| id| me| us)?\s?[:@+]|(?:whatsapp|telegram) (?:only|me|us|our|at|on|to))/i,
+    needs: ["task_job", "easy_income", "prize", "investment_promise", "invest_talk", "wrong_number", "recovery", "inheritance", "loan_offer", "digital_arrest"],
+    pattern: /\b(?:(?:contact|message|text|add|chat|talk|reach|reply|join|connect|write|click|ping|dm|hr|guide|show|teach|help|find|move|continue)\b[^\n]{0,60}\b(?:whatsapp|telegram|signal app|wechat|line app)|(?:whatsapp|telegram)(?: only| number| id| me| us)?\s?[:@+]|(?:whatsapp|telegram) (?:only|me|us|our|at|on|to))/i,
   },
   {
     id: "solicitation",
@@ -397,7 +436,253 @@ export const SIGNALS: SignalRule[] = [
     role: "hook",
     pattern: /\b((?:bank|card) fraud (?:alert|department|team)|fraud (?:alert|department|team)|did you (?:attempt|authori[sz]e|make) (?:a |this )?(?:purchase|transaction|payment)|reply (?:yes|y) or (?:no|n)|new (?:payee|device)\b[^.\n]{0,40}\b(?:added|registered|signed in)|suspicious (?:transaction|activity|payment) (?:on|in|from) your (?:account|card))\b/i,
   },
+  {
+    id: "cannot_check",
+    title: "Explains why you cannot call, meet or check first",
+    weight: 20,
+    role: "hook",
+    needs: ANY_MONEY_ASK,
+    pattern: new RegExp(
+      String.raw`\b(?:(?:can(?:no|['’]?)t|can not|unable to|not able to) (?:\w+ ){0,3}(?:talk|speak|call|phone|meet|show (?:it|you)|pick up|answer|access my|use my|log ?in|get into my)` +
+        String.raw`|(?:phones?|phone lines?|mobile|microphone|mic|camera|sim)\b[^.\n]{0,30}\b(?:broken?|broke|not working|down|being repaired|fell|smashed|lost|stolen|died|dead|cracked|damaged|water)` +
+        String.raw`|(?:temporary|friend['’]?s|borrowed) (?:number|phone)|(?:this is|it['’]?s|saved?|use) my new (?:number|mobile)` +
+        String.raw`|(?:['’]m|am|is|are|currently|working|living|stuck|stranded|deployed|relocated|moved|posted) (?:\w+ ){0,3}(?:abroad|overseas|offshore|out of (?:the )?(?:country|town)|at sea|on (?:a|an) (?:\w+ )?(?:ship|rig|mission|vessel))` +
+        String.raw`|(?:reply|respond|write|contact (?:me|us)|reach (?:me|us)) (?:\w+ ){0,4}(?:only|email only)|only (?:reply|respond|by|via|through) (?:to )?(?:this )?(?:email|text|message|chat)` +
+        String.raw`|(?:do(?:n['’]?t| not)|no) need to (?:see|view|inspect|meet)|without (?:a )?(?:viewing|seeing it)|(?:no|never do|(?:do|can)(?:n['’]t| not) (?:do|offer|arrange)) (?:\w+ )?viewings?|(?:email|text|message|chat|whatsapp) only` +
+        String.raw`|my (?:bank )?(?:cards?|account|bank app)\b[^.\n]{0,20}\b(?:(?:do(?:es)?n['’]?t|do(?:es)? not|won['’]t|not) work(?:ing)?|blocked|frozen)` +
+        String.raw`|(?:bank|account)\b[^.\n]{0,30}\b(?:under (?:audit|review|maintenance)|(?:being|is) (?:audited|reviewed|upgraded)))\b`,
+      "i",
+    ),
+  },
+  {
+    id: "personal_ask",
+    title: "Asks you to send money to someone personally",
+    weight: 22,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["cannot_check", "held", "coaching", "family_emergency"],
+    pattern: new RegExp(
+      `\\b(?:(?:could|can|would|will|please|kindly|need|want|help)\\b[^.\\n]{0,30}\\b(?:send|transfer|lend|loan|wire|cover)\\b[^.\\n]{0,40}(?:${MONEY}|\\b(?:money|funds|cash|the (?:rest|bill|amount|payment))\\b)|(?:send|lend|loan|wire) me\\b[^.\\n]{0,40}(?:${MONEY}|\\bmoney\\b)|(?:they|he|she|i|(?:the|my|a) (?:lawyer|solicitor|doctor|hospital|clinic|police|court|agent|officer|garage|embassy|hotel))(?: \\w+)? (?:need|want|ask|demand)s?(?:ing)?\\b[^.\\n]{0,20}${MONEY}|and want ${MONEY}|(?:pay|settle|cover|buy|sort)\\b[^.\\n]{0,40}\\b(?:for me|on my behalf)\\b)`,
+      "i",
+    ),
+  },
+  {
+    id: "pay_back",
+    title: "Promises to pay you back soon",
+    weight: 12,
+    role: "tone",
+    needs: ["personal_ask", "unusual_payment", "gift_card_codes"],
+    pattern: /\b(?:(?:pay|give|send|transfer) (?:it|you|that|this|every\w{1,5})(?: all)? back|(?:be|get|you['’]?re|are) (?:paid back|reimbursed|refunded)|reimburse you|repay you)\b/i,
+  },
+  {
+    id: "coaching",
+    title: "Tells you what to say, or who not to tell",
+    weight: 28,
+    role: "hook",
+    needs: ANY_MONEY_ASK,
+    pattern:
+      /\b(?:tell (?:the|your|any) (?:bank|cashier|teller|staff|branch|clerk|shop)\b[^.\n]{0,40}\b(?:it|that|you|this|for)|if (?:the (?:bank|cashier|teller|staff|shop)|anyone|anybody|staff|they) asks?\b(?! (?:you )?for\b)|(?:do not|don['’]?t|avoid) (?:discuss|mention|say|tell|inform|involve)\w{0,3}\b(?! (?:anyone |them )?(?:your|the) (?:pin|otp|password|code))[^.\n]{0,40}\b(?:bank|staff|cashier|branch|anyone|family|mum|mom|dad|parents|police|husband|wife|teller|colleagues|others))\b/i,
+  },
+  {
+    id: "move_savings",
+    title: "Asks you to move your savings to an account they set up",
+    weight: 30,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["coaching", "bank_impersonation", "says_official", "digital_arrest", "legal_threat", "id_suspended"],
+    pattern:
+      /\b(?:(?:move|transfer|shift|withdraw|take out)\b[^.\n]{0,20}\b(?:balance|savings|funds|money|everything|cash)|(?:opened|set up|created|prepared) (?:a|an) (?:\w+ )?account (?:in your name|for you))\b/i,
+  },
+  {
+    id: "says_official",
+    title: "A caller who says they are from your bank or an authority",
+    weight: 14,
+    role: "hook",
+    needs: ["move_savings", "move_money", "read_code", "remote_access", "unusual_payment", "pass_through", "coaching"],
+    pattern: /\b(?:this is|i['’]?m|i am|my name is|calling|speaking|writing)\b[^.\n]{0,40}\b(?:from|with|at) (?:the |your )?[^.\n]{0,30}\b(?:bank|security|fraud|police|revenue|tax|customs|cyber|microsoft|government|court|support)\b/i,
+  },
+  {
+    id: "held",
+    title: "Money, goods or a person held until someone pays",
+    weight: 24,
+    role: "hook",
+    needs: ["personal_ask", "upfront_fee", "unusual_payment"],
+    pattern:
+      /\b(?:(?:customs|immigration|airport|police|hospital|border|hotel|embassy|court|shipping|broker|airline)\b[^.\n]{0,50}\b(?:hold(?:ing)?|detain\w{0,3}|refus\w{1,3}|seized|stopped|kept|won['’]?t (?:let|release|give))\b[^.\n]{0,20}\b(?:me|my|him|his|her|us|our)\b|(?:payment|transfer)\b[^.\n]{0,20}\b(?:pending|on hold|held|blocked)\b[^.\n]{0,20}\buntil you|before they (?:will )?(?:let|release|give|allow)|(?:let|release) (?:me|him|her|us|them|it|the \w+) (?:go|out|until|unless|once|when)|(?:funds?|money|winnings|profits?|account|consignment) (?:is|are|will be|can be|has been) (?:released|unlocked|held|frozen|on hold)|(?:release|unlock|withdraw) (?:your|the|my) (?:\w+ )?(?:funds?|money|winnings|profits?|balance|consignment))\b/i,
+  },
+  {
+    id: "affection",
+    title: "Plays on trust or affection",
+    weight: 14,
+    role: "hook",
+    needs: ["cannot_check", "held", "invest_talk"],
+    pattern: /\b(?:my (?:dear(?:est)?|love|darling|sweetheart|angel)|(?:only (?:one|person)|no one else|nobody else)\b[^.\n]{0,20}\b(?:trust|turn to|ask|rely)|(?:finally|soon) (?:meet|be together|be with you|see you in person)|i trust you|you can trust me)\b/i,
+  },
+  {
+    id: "invest_talk",
+    title: "A stranger who wants to show you how to invest",
+    weight: 22,
+    role: "hook",
+    needs: ["wrong_number", "off_platform", "deposit_to_invest", "affection"],
+    pattern: new RegExp(
+      `\\b(?:(?:teach|taught|show|guid|help|introduc|learn|mentor)\\w{0,4}\\b[^.\\n]{0,50}\\b${TRADING}|${TRADING}\\b[^\\n]{0,80}\\b(?:changed my life|profits?|returns?|mentor|uncle|aunt|analyst|signals?|members|doubled|earn\\w{0,3}|made me|doing (?:very )?well))\\b`,
+      "i",
+    ),
+  },
+  {
+    id: "easy_income",
+    title: "Work with little effort and no checks",
+    weight: 20,
+    role: "hook",
+    skipAdvice: true,
+    needs: ["upfront_fee", "off_platform", "personal_details", "pass_through", "deposit_to_invest", "fake_check"],
+    pattern:
+      /\b(?:no (?:interview|experience|skills?|qualifications?)\b[^.\n]{0,20}\b(?:needed|required|necessary)|without (?:an |any )?(?:interview|experience)|\d{1,2}(?:\s?-\s?\d{1,2})? (?:minutes|mins|hours?) (?:a|per|each) day|payments? (?:agent|processor|assistant)|(?:payments?|money|funds) (?:in)?to your (?:own |personal )?(?:bank )?account|from (?:your )?(?:home|phone)\b[^\n]{0,80}\b(?:earn|paid|income|salary|commission))\b/i,
+  },
+  {
+    id: "pass_through",
+    title: "Wants money or parcels to pass through you",
+    weight: 34,
+    role: "ask",
+    skipAdvice: true,
+    pattern: new RegExp(
+      `\\b(?:keep(?:ing)? (?:back )?(?:\\d{1,2} ?(?:%|percent)|${MONEY}|your (?:commission|share|cut))[^\\n]{0,120}\\b(?:rest|remainder|remaining|forward|send|transfer|buy|balance)|(?:receive|accept|collect)\\b[^.\\n]{0,60}\\b(?:payments?|funds|money|transfers|parcels|packages)\\b[^\\n]{0,120}\\b(?:you keep|commission|re-?ship|re-?label|forward (?:it|them)))\\b`,
+      "i",
+    ),
+  },
+  {
+    id: "unseen_deposit",
+    title: "Wants a deposit for something you have not seen",
+    weight: 26,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["cannot_check"],
+    pattern:
+      /\b(?:deposit|first month|month['’]?s rent|holding fee|half (?:now|up front|upfront)|advance)\b[^\n]{0,140}\b(?:(?:post|mail|send|courier|ship|deliver)\b[^.\n]{0,30}\b(?:keys?|it|them|contract|item|to you)|(?:hold|reserve|secure|take)\b[^.\n]{0,20}\b(?:it|for you|the (?:\w+ )?(?:flat|place|room|apartment|house|car|property)))\b/i,
+  },
+  {
+    id: "read_code",
+    title: "Asks you to read out or pass on a code",
+    weight: 28,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["code_by_mistake", "remote_access", "tech_support", "bank_impersonation", "says_official"],
+    pattern: /\b(?:(?:read|give|send|tell|forward|text|pass|share)\b[^.\n]{0,25}\b(?:code|digits?|number)|(?:send|forward|pass|text|read) it (?:back |on |over |out )?to me)\b/i,
+  },
+  {
+    id: "code_by_mistake",
+    title: "Says a code was sent to you by mistake",
+    weight: 26,
+    role: "hook",
+    needs: ["read_code", "credentials"],
+    pattern: /\b(?:(?:code|sms|text)\b[^\n]{0,80}\b(?:by (?:mistake|accident)|accidentally|instead of (?:mine|my)|to your (?:number|phone))|(?:by (?:mistake|accident)|accidentally)\b[^\n]{0,80}\bcode)\b/i,
+  },
+  {
+    id: "open_banking",
+    title: "Wants you to open your bank account while they watch",
+    weight: 26,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["remote_access"],
+    pattern: /\b(?:open|log ?in ?to|sign in ?to|go to|bring up|access) your (?:online |internet |mobile |net )?bank(?:ing)?\b/i,
+  },
+  {
+    id: "outside_platform",
+    title: "Asks you to pay outside the site you met on",
+    weight: 20,
+    role: "hook",
+    skipAdvice: true,
+    needs: ["p2p_payment", "unusual_payment", "unseen_deposit"],
+    pattern: /\b(?:outside(?: of)?|off|without|avoid(?:ing)?) (?:the )?(?:platform|site|website|app|airbnb|booking\.com|ebay|(?:platform|site['’]?s|service|booking) fees?)\b/i,
+  },
 ];
+
+/**
+ * Broad and weak on purpose. A request for money next to one of these is ordinary
+ * life. Next to two or more it is the outline of a scam, whatever words it uses.
+ * Only for short messages that give no independent way to check the sender.
+ */
+const OUTLINE: SignalRule[] = [
+  {
+    id: "money_ask",
+    title: "Wants money from you",
+    weight: 12,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["crisis", "easy_gain", "pay_first", "personal_route", "hard_to_reach", "stranger", "soft_pressure"],
+    unless: HANDS_OVER,
+    pattern: new RegExp(
+      `\\b(?:send|wire|transfer|pays?|cover|settle|lend|deposit|hand|top up|needs?|wants?|charge is|drop it for)\\b[^.\\n]{0,50}(?:${MONEY}|\\b(?:money|cash|rent|fee|insurance|deposit|bail|funds|friends and family)\\b)`,
+      "i",
+    ),
+  },
+  {
+    id: "crisis",
+    title: "A crisis that needs your money",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    unless: ["family_emergency", "held"],
+    pattern: /\b(?:stolen|robbed|mugged|locked out|stranded|accident|in a fight|police station|at the station|custody|surgery|operation|visa|consulate|embassy|lawyer|bail|funeral|ticket home|fly (?:home|to you)|emergency)\b/i,
+  },
+  {
+    id: "easy_gain",
+    title: "Promises money or work you did not look for",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    unless: ["prize", "task_job", "easy_income", "refund_bait", "windfall", "inheritance", "investment_promise", "invest_talk", "loan_offer"],
+    pattern: /\b(?:congratulations|grant|unclaimed|split (?:it|the)|equal(?:ly)? (?:share|split)|(?:saw|found|reviewed) your (?:cv|resume|profile)|(?:first|weekly|daily) (?:wage|pay|commission)|paid (?:each|every) (?:day|evening|week)|you have been (?:chosen|picked|approved)|bonus|profit|reward)\b/i,
+  },
+  {
+    id: "pay_first",
+    title: "You pay first and get something later",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    unless: ["upfront_fee", "pay_back"],
+    pattern: /\b(?:pays?\b[^.\n]{0,40}\bfirst|first,? (?:pay|send|you)|before (?:we|i) (?:can )?(?:send|release|post|ship|start|deliver|book)|(?:have|get|receive) (?:it|this|that) back|return (?:it|this) (?:the|when|once|on|as)|(?:pending|blocked|on hold) until you|(?:it|that|this) will (?:release|unlock|activate))\b/i,
+  },
+  {
+    id: "personal_route",
+    title: "The money goes to a person, not a company",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    pattern: /\b(?:my (?:wife|husband|son|daughter|brother|sister|friend|cousin|partner|driver|courier|agent|assistant|colleague|personal)(?:['’]s)?(?: bank)? (?:account|will (?:collect|come|pick))|(?:my|the) delivery agent|friends and family|wallet (?:below|address)|(?:text|send|message) (?:you )?(?:the|my) (?:account|bank|payment)? ?details|text it over)\b/i,
+  },
+  {
+    id: "hard_to_reach",
+    title: "Hard to call back or check",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    unless: ["cannot_check", "coaching", "secrecy", "boss"],
+    pattern: /\b(?:(?:do not|don['’]?t|please don['’]?t|no need to) (?:call|ring|phone)|travelling|traveling|(?:closed|away) (?:till|until)|(?:do not|don['’]?t) do (?:collection|viewings|calls)|no (?:collection|calls)|discre(?:et|tion)|quietly)\b/i,
+  },
+  {
+    id: "stranger",
+    title: "A stranger who found or was given your number",
+    weight: 10,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    unless: ["wrong_number", "affection"],
+    pattern: /\b(?:gave me (?:this|your) (?:number|contact|email)|(?:got|found) your (?:number|contact|email|profile)|you don['’]?t know me|(?:hello|hi|hey|my) dear|dear friend|gentleman|(?:good|kind) person)\b/i,
+  },
+  {
+    id: "soft_pressure",
+    title: "Pushes you to decide quickly",
+    weight: 8,
+    role: "tone",
+    needs: ANY_MONEY_ASK,
+    unless: ["urgency"],
+    pattern: /\b(?:today|tonight|right now|quickly|hurry|gets it|(?:lots|plenty|many) (?:of )?(?:people|others|interest)|hate to ask|all i have|please help|(?:end of|this) (?:the day|afternoon|morning|evening)|before (?:\d|noon|lunch))\b/i,
+  },
+];
+
+/** Points to a way of checking that the sender does not control. */
+const CHECKABLE =
+  /\b(?:number (?:on|in) (?:the back|your|our)|number you (?:already )?have|in the app|at (?:the|our|any|your local) (?:branch|desk|office|counter|surgery|shop|store|reception|school)|in (?:person|store|branch)|on our website|visit (?:us|the|your|our)|collect the (?:car|keys)|invoice (?:no|number|#|\d)|order (?:no|number|#|\d))\b/i;
 
 const SHORTENERS = /^(?:bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|cutt\.ly|ow\.ly|shorturl\.at|tiny\.cc|goo\.su|t\.ly|rebrand\.ly|s\.id)$/i;
 const RISKY_TLD = /\.(xyz|top|click|zip|mov|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd|club|pw|bond|lat)$/i;
@@ -485,7 +770,7 @@ export function findLinks(text: string): FoundLink[] {
 const PROTECTS_SENTENCE =
   /\b(?:never|not|won['’]?t|don['’]?t|doesn['’]?t|no one|nobody|no (?:bank|staff|employee|official|officer|genuine|real|legitimate)[^.\n]{0,40}(?:will|would)?)(?: ever| going to| will)?(?: call(?: you)?(?: to| and)?| contact you(?: to)?| text you(?: to)?| email you(?: to)?)? (?:ever )?(?:ask|request|demand|require|need)/i;
 const WARNING_SENTENCE = /\b(?:beware|be wary|be careful of|watch out|scammers?|fraudsters?|criminals|report(?:ed)? (?:it|scams?|any)|signs of (?:a )?(?:scam|fraud)|how to spot|avoid scams?)\b/i;
-const NEGATED_VERB = /\b(?:never|do not|don['’]?t|please don['’]?t|should not|shouldn['’]?t|must not|cannot|can['’]?t|will not|won['’]?t|no|without|not|need not|avoid)\b(?!\s+(?:ignore|delay|worry|hang up|miss|hesitate|wait)\b)(?:\s+[\w'’/-]+){0,5}\s*$/i;
+const NEGATED_VERB = /\b(?:never|do not|don['’]?t|please don['’]?t|should not|shouldn['’]?t|must not|cannot|can['’]?t|will not|won['’]?t|no|without|not|need not|(?<!\bto )avoid)\b(?!\s+(?:ignore|delay|worry|hang up|miss|hesitate|wait)\b)(?:\s+[\w'’/-]+){0,5}\s*$/i;
 
 /**
  * Is this match part of safety advice? "Never share your OTP", "we will not ask
@@ -509,21 +794,21 @@ function isAdvice(text: string, segs: Segment[], index: number): boolean {
 const DELIVERS_CODE = /\b(?:otp|code|passcode|pin)\b[^.\n]{0,60}\b\d{4,8}\b|\b\d{4,8}\b[^.\n]{0,60}\b(?:otp|code|passcode)\b/i;
 
 export function assessScam(text: string, segs: Segment[], opts: { isMessage: boolean }): ScamAssessment {
-  const candidates: (ScamSignal & { role: Role; needs?: string[] })[] = [];
-  const push = (id: string, title: string, weight: number, index: number, role: Role, needs?: string[]) => {
+  const candidates: (ScamSignal & { role: Role; needs?: string[]; unless?: string[] })[] = [];
+  const push = (id: string, title: string, weight: number, index: number, role: Role, needs?: string[], unless?: string[]) => {
     const seg = segmentAt(segs, index);
     if (!seg || candidates.some((s) => s.id === id)) return;
-    candidates.push({ id, title, weight, role, needs, evidence: evidenceFor(seg) });
+    candidates.push({ id, title, weight, role, needs, unless, evidence: evidenceFor(seg) });
   };
 
-  for (const s of SIGNALS) {
+  for (const s of opts.isMessage && !CHECKABLE.test(text) ? [...SIGNALS, ...OUTLINE] : SIGNALS) {
     if (s.id === "secrecy" && DELIVERS_CODE.test(text)) continue;
     let tries = 0;
     for (const m of text.matchAll(new RegExp(s.pattern.source, s.pattern.flags.includes("g") ? s.pattern.flags : `${s.pattern.flags}g`))) {
       if (++tries > 25) break;
       // Test where the match ends as well as where it starts: "send money. We never ask for your PIN".
       if (s.skipAdvice && (isAdvice(text, segs, m.index) || (s.role === "ask" && isAdvice(text, segs, m.index + m[0].length - 1)))) continue;
-      push(s.id, s.title, s.weight, m.index + (m[0].length - m[0].trimStart().length), s.role, s.needs);
+      push(s.id, s.title, s.weight, m.index + (m[0].length - m[0].trimStart().length), s.role, s.needs, s.unless);
       break;
     }
   }
@@ -549,13 +834,17 @@ export function assessScam(text: string, segs: Segment[], opts: { isMessage: boo
   }
 
   // Drop signals that only mean something next to another one. Repeat, because one can depend on the next.
-  let kept = candidates;
-  for (;;) {
-    const ids = new Set(kept.map((s) => s.id));
-    const next = kept.filter((s) => !s.needs || s.needs.some((n) => ids.has(n)));
-    if (next.length === kept.length) break;
-    kept = next;
-  }
+  const supported = (list: typeof candidates) => {
+    let kept = list;
+    for (;;) {
+      const ids = new Set(kept.map((s) => s.id));
+      const next = kept.filter((s) => !s.needs || s.needs.some((n) => ids.has(n)));
+      if (next.length === kept.length) return kept;
+      kept = next;
+    }
+  };
+  const first = supported(candidates);
+  const kept = supported(first.filter((s) => !s.unless?.some((u) => first.some((o) => o.id === u))));
 
   let score = kept.reduce((a, s) => a + s.weight, 0);
   const strongest = (role: Role) => Math.max(0, ...kept.filter((s) => s.role === role).map((s) => s.weight));
