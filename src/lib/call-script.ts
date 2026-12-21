@@ -5,6 +5,7 @@
  */
 
 import type { Analysis } from "@/lib/analysis";
+import { amountDue } from "@/lib/analysis/headline";
 import { formatMoney } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 
@@ -60,7 +61,7 @@ export function callScript(a: Analysis, lang: "en" | "hi" = "en"): ScriptStep[] 
   }
   for (const q of a.questions.slice(0, 2)) steps.push({ kind: "ask", text: q });
 
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const due = amountDue(a);
   if (due) {
     steps.push({ kind: "ask", text: L.hold });
     steps.push({ kind: "ask", text: L.plan(formatMoney(due.amount, due.currency)) });

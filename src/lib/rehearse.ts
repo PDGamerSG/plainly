@@ -9,6 +9,7 @@
  */
 
 import { formatMoney, type Analysis } from "@/lib/analysis";
+import { amountDue as dueItem } from "@/lib/analysis/headline";
 
 export type Lang = "en" | "hi";
 type Text = Record<Lang, string>;
@@ -167,7 +168,7 @@ export function chargeName(quote: string): string {
 }
 
 export function amountDue(a: Analysis): string | null {
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const due = dueItem(a);
   return due ? formatMoney(due.amount, due.currency) : null;
 }
 
@@ -186,7 +187,7 @@ export function buildScenario(a: Analysis): Scenario {
     };
   }
   const role = ROLE[a.docType] ?? { en: "Customer service", hi: "ग्राहक सेवा" };
-  const due = amountDue(a);
+  const due = dueItem(a);
   const dup = a.risks.find((r) => r.rule === "duplicate_charge");
   const top = a.risks.find((r) => r.severity === "high" && r !== dup) ?? a.risks.find((r) => r !== dup);
 
@@ -287,7 +288,7 @@ export function respond(a: Analysis, s: Scenario, state: CallState, line: string
   // Once the caller raises a real point, the representative pushes back one time. Holding firm is the practice.
   const point = fresh.find((g) => !["about", "writing", "record"].includes(g.id));
   if (point && !state.pushed) {
-    const due = amountDue(a);
+    const due = dueItem(a);
     return { state: { ...next, pushed: true }, reply: `${REPLY[point.id][lang]} ${(due ? PUSH.due(due) : PUSH.plain(""))[lang]}`, scripted: true };
   }
   const done = s.goals.every((g) => next.met.includes(g.id));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { amountDue } from "@/lib/analysis/headline";
 import { Banknote, CalendarClock, Check, ShieldAlert, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { daysBetween, formatMoney, todayIso, type Analysis, type ActionItem, type Severity } from "@/lib/analysis";
@@ -32,7 +33,7 @@ const OV = {
 export function AtAGlance({ a }: { a: Analysis }) {
   const L = OV[useUiLang()];
   const today = todayIso();
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const due = amountDue(a);
   const upcoming = a.deadlines.filter((d) => d.date >= today);
   const next = upcoming.find((d) => d.severity === "high") ?? upcoming[0];
   const days = next ? daysBetween(today, next.date) : null;

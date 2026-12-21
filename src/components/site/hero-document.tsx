@@ -30,7 +30,7 @@ const C = {
     flagsVal: "2 of 4",
     flagsSub: "Read these first",
     scam: "Scam risk",
-    scamSub: "Looks normal",
+    scamSub: "No signs found",
     charges: "Charges",
     cols: ["Line", "Billed", "Check"],
     rows: [
@@ -58,7 +58,7 @@ const C = {
     flagsVal: "4 में से 2",
     flagsSub: "पहले इन्हें पढ़ें",
     scam: "धोखाधड़ी का जोखिम",
-    scamSub: "सामान्य",
+    scamSub: "संकेत नहीं मिले",
     charges: "शुल्क",
     cols: ["लाइन", "बिल", "जाँच"],
     rows: [

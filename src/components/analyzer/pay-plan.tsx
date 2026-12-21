@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { amountDue } from "@/lib/analysis/headline";
 import { CalendarRange, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -49,7 +50,7 @@ const PP = {
 
 /** The amount due and the rate the document mentions, if any. */
 function defaults(a: Analysis) {
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const due = amountDue(a);
   const rate = a.money.find((m) => m.currency === "%" && /\b(apr|interest|annual|per annum|p\.a\.)\b/i.test(m.evidence.quote));
   return { due, apr: rate && rate.amount < 100 ? rate.amount : 0 };
 }

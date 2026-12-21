@@ -1,5 +1,6 @@
 import type { Analysis, DocType } from "@/lib/analysis/types";
 import { formatMoney } from "@/lib/analysis/extract";
+import { amountDue } from "@/lib/analysis/headline";
 
 export const LETTER_KINDS = [
   { id: "itemized_bill", label: "Request an itemized bill", for: ["medical_bill", "utility_bill", "other"] },
@@ -32,7 +33,7 @@ export interface LetterDetails {
 /** Offline letter templates, filled from the analysis. */
 export function templateLetter(kind: LetterKind, a: Analysis, d: LetterDetails = {}): { subject: string; body: string } {
   const from = a.facts.find((f) => f.label === "From")?.value ?? "[Organisation name]";
-  const due = a.money.find((m) => m.kind === "due");
+  const due = amountDue(a);
   const dueText = due ? formatMoney(due.amount, due.currency) : "[amount]";
   const ref = "[account or reference number]";
   const name = d.yourName?.trim() || "[Your name]";

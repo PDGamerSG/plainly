@@ -6,6 +6,7 @@ import { LANGUAGES } from "@/lib/analysis/request";
 import type { LlmProvider } from "./provider";
 import { allowedNumbers, unsupportedNumbers } from "./numbers";
 import { findDates, formatDate } from "@/lib/analysis/extract";
+import { SCAM_THRESHOLDS } from "@/lib/analysis/scam";
 
 const Sev = z.enum(["high", "medium", "low"]);
 
@@ -30,6 +31,8 @@ export const AiAnalysisSchema = z.object({
     z.object({ id: z.string(), title: z.string(), explanation: z.string(), suggestion: z.string() }),
   ),
   deadlineLabels: z.array(z.object({ id: z.string(), label: z.string() })),
+  /** A scam the rules did not recognise. Null when the message looks genuine. */
+  scamConcern: z.object({ reason: z.string(), quote: z.string() }).nullable(),
 });
 type AiAnalysis = z.infer<typeof AiAnalysisSchema>;
 
@@ -52,6 +55,7 @@ Your job:
 4. Add risks the rules missed, if any, but ONLY when you can quote the exact supporting text from the document, copied character for character. If you cannot quote it exactly, leave it out.
 5. Rewrite the rules engine's risk titles, explanations and suggestions in the reader's language and reading level, keeping each id.
 6. Rewrite deadline labels in the reader's language, keeping each id.
+7. Judge for yourself whether this is a scam. The rules engine knows common patterns and misses new ones. If you believe the message is an attempt to defraud the reader, set "scamConcern" with a short reason (under 12 words) and the exact phrase that gives it away, copied character for character. A genuine bill, notice, reminder or code is not a scam because it is urgent, mentions money or has a link. If you are not fairly sure, use null.
 
 Rules: Be accurate and calm. Do not give legal, medical or tax advice beyond explaining what the document says and sensible next steps. Never invent amounts, dates, names, phone numbers or websites. If the document looks like a scam, say so plainly and tell the reader not to click, call, reply or pay.`;
 
@@ -87,7 +91,7 @@ Return JSON with this shape:
 {"docType": one of ${DOC_TYPES.join("|")}, "title": string, "summary": string, "bottomLine": string,
  "actions": [{"text": string, "priority": "high"|"medium"|"low", "dueDate": "YYYY-MM-DD"|null}],
  "questions": [string], "additionalRisks": [{"title","explanation","suggestion","severity","quote"}],
- "riskRewrites": [{"id","title","explanation","suggestion"}], "deadlineLabels": [{"id","label"}]}
+ "riskRewrites": [{"id","title","explanation","suggestion"}], "deadlineLabels": [{"id","label"}], "scamConcern": {"reason","quote"}|null}
 
 <document>
 ${text}
@@ -99,6 +103,7 @@ ${text}
 
 /** Stand-ins for an AI-found flag whose own words failed the number check. Its quote is still exact. */
 const FLAG_TITLE = "Worth a closer look";
+const SCAM_REASON = "This part is worded the way scams often are";
 const FLAG_EXPLANATION = "This part of the document may matter to you. Read it closely and ask the sender what it means.";
 
 /**
@@ -180,8 +185,14 @@ async function guardNumbers(out: Analysis, rules: Analysis, text: string, opts: 
     }),
   );
 
+  const scam = {
+    ...out.scam,
+    signals: await Promise.all(out.scam.signals.map(async (s) => (s.id === "ai" && bad(s.title) ? { ...s, title: await fallback(SCAM_REASON) } : s))),
+  };
+
   const result: Analysis = {
     ...out,
+    scam,
     title: await keep("title", out.title, rules.title),
     summary: await keep("summary", out.summary, rules.summary),
     bottomLine: await keep("bottomLine", out.bottomLine, rules.bottomLine),
@@ -194,6 +205,25 @@ async function guardNumbers(out: Analysis, rules: Analysis, text: string, opts: 
   };
   if (replaced.length) console.warn(`AI text replaced after number check: ${replaced.join(", ")}`);
   return result;
+}
+
+/**
+ * The model may raise the scam verdict by one step, never lower it, and only
+ * with a phrase that is really in the message. One step means the model alone
+ * cannot call a document a scam: with nothing from the rules it says "be careful".
+ */
+export function secondOpinion(text: string, rules: Analysis["scam"], concern: AiAnalysis["scamConcern"]): Analysis["scam"] {
+  if (!concern || rules.verdict === "likely_scam") return rules;
+  const quote = concern.quote.trim();
+  const reason = concern.reason.trim();
+  const start = text.indexOf(quote);
+  if (quote.length < 4 || start < 0 || !reason) return rules;
+  const verdict = rules.verdict === "be_careful" ? "likely_scam" : "be_careful";
+  return {
+    score: Math.max(rules.score, SCAM_THRESHOLDS[verdict]),
+    verdict,
+    signals: [...rules.signals, { id: "ai", title: reason, weight: SCAM_THRESHOLDS[verdict] - rules.score, evidence: { quote, start, end: start + quote.length } }],
+  };
 }
 
 function merge(
@@ -229,6 +259,8 @@ function merge(
   const rank = { high: 0, medium: 1, low: 2 } as const;
   risks.sort((a, b) => rank[a.severity] - rank[b.severity]);
 
+  const scam = secondOpinion(text, rules.scam, ai.scamConcern);
+
   const labels = new Map(ai.deadlineLabels.map((d) => [d.id, d.label]));
 
   // A scam verdict from the rules stays the headline even if the model is less alarmed.
@@ -250,6 +282,7 @@ function merge(
       : rules.actions,
     questions: ai.questions.length ? ai.questions.slice(0, 6) : rules.questions,
     risks,
+    scam,
     deadlines: rules.deadlines.map((d) => ({ ...d, label: labels.get(d.id) || d.label })),
     sources: ["rules", "ai"],
     model: provider.model,
