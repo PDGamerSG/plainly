@@ -8,11 +8,12 @@ import { ProcessingView, type Step } from "./processing-view";
 import { Report } from "./report";
 import { DocumentView } from "./document-view";
 import type { Analysis, Evidence, Redaction } from "@/lib/analysis";
-import { getSample } from "@/lib/samples";
+import { getSample, sampleText } from "@/lib/samples";
 import { getScam } from "@/lib/scam-library";
 import { ingestFile, ingestFiles, type IngestProgress, type OcrLang } from "@/lib/client/ingest";
 import { VaultSaveError, saveToVault } from "@/lib/client/vault";
 import { readUiLang } from "@/lib/i18n";
+import { todayIso } from "@/lib/analysis";
 import { MAX_CHARS } from "@/lib/analysis/request";
 import { saveReport } from "@/lib/client/report-store";
 import { takeShared } from "@/lib/client/shared";
@@ -121,6 +122,8 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
         setStep("read", "done");
         setStep("mask", "active");
       }
+      if ((raw.match(/\p{L}/gu)?.length ?? 0) < 12)
+        throw new Error(hi() ? "इसमें पढ़ने लायक टेक्स्ट नहीं मिला। साफ़ फ़ोटो लें या टेक्स्ट पेस्ट करें।" : "We found almost no text to read. Try a sharper photo, or paste the text.");
       if (raw.trim().length > MAX_CHARS) throw new Error(hi() ? "यह दस्तावेज़ बहुत लंबा है। कृपया एक हिस्सा चुनें।" : "That document is too long. Try one section of it.");
       const session = analyzeOnDevice(raw, input.options, fileName);
       if (embedded) {
@@ -169,7 +172,8 @@ export function Workspace({ embedded = false }: { embedded?: boolean } = {}) {
     const scam = getScam(params.get("scam"));
     const id = params.get("sample") ?? (scam ? `scam:${scam.id}` : null);
     if (!id || ran.current === id) return;
-    const sample = scam ? { text: scam.example, title: scam.title.en } : getSample(id);
+    const doc = getSample(id);
+    const sample = scam ? { text: scam.example, title: scam.title.en } : doc && { text: sampleText(doc, todayIso()), title: doc.title };
     if (!sample) return;
     const t = setTimeout(() => {
       ran.current = id;

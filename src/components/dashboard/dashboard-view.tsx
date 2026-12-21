@@ -34,20 +34,8 @@ import { summarizeDoc, totalAsked, type DocSummary, type Progress } from "@/lib/
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
 import { useUiLang } from "@/lib/i18n";
+import { DOC_TYPE_HI } from "@/lib/hindi";
 
-const DOC_TYPE_HI: Record<DocType, string> = {
-  medical_bill: "मेडिकल बिल",
-  insurance: "बीमा",
-  lease: "किराया अनुबंध",
-  loan_credit: "लोन या क्रेडिट",
-  utility_bill: "बिल (बिजली, फ़ोन…)",
-  tax_government: "टैक्स या सरकारी",
-  employment: "नौकरी",
-  subscription_contract: "सदस्यता अनुबंध",
-  legal_notice: "कानूनी नोटिस",
-  message: "मैसेज या ईमेल",
-  other: "दस्तावेज़",
-};
 
 const T = {
   en: {

@@ -1,6 +1,7 @@
 import type { Analysis, DocType } from "@/lib/analysis/types";
-import { formatMoney } from "@/lib/analysis/extract";
+import { formatDate, formatMoney } from "@/lib/analysis/extract";
 import { amountDue } from "@/lib/analysis/headline";
+import type { CallLogEntry } from "@/lib/call-script";
 
 export const LETTER_KINDS = [
   { id: "itemized_bill", label: "Request an itemized bill", for: ["medical_bill", "utility_bill", "other"] },
@@ -28,6 +29,32 @@ export function suggestedLetters(a: Analysis): LetterKind[] {
 export interface LetterDetails {
   yourName?: string;
   notes?: string;
+}
+
+/**
+ * A short letter that puts a phone call in writing. It repeats only what the reader
+ * noted, so it is written on the device and never passed to an AI model.
+ */
+export function callConfirmation(a: Analysis, call: Pick<CallLogEntry, "date" | "who" | "reference" | "notes">, yourName = ""): { subject: string; body: string } {
+  const from = a.facts.find((f) => f.label === "From")?.value ?? "[Organisation name]";
+  const day = formatDate(call.date);
+  const ref = call.reference.trim();
+  const who = call.who.trim();
+  const said = call.notes
+    .split(/\n+/)
+    .map((l) => l.replace(/^[-•]\s*/, "").trim())
+    .filter(Boolean);
+  return {
+    subject: `Our phone call on ${day}${ref ? `, reference ${ref}` : ""}`,
+    body: `To: ${from}\n\nHello,\n\nI am writing to confirm our phone call on ${day}${who ? `, when I spoke with ${who}` : ""}.${ref ? ` The reference number I was given is ${ref}.` : ""} The call was about: ${a.title}.\n\nThis is what I understood from the call:\n\n${(said.length ? said : ["[what was agreed]"]).map((l) => `- ${l}`).join("\n")}\n\nIf any of this does not match your records, please tell me in writing. Otherwise, please keep this message with my account and confirm that you have received it.\n\nThank you,\n\n${yourName.trim() || "[Your name]"}\n[Account number]\n[Phone or email]\n`,
+  };
+}
+
+/** When US law gives rights only to a dispute sent in writing, a call is not enough. */
+export function writtenDisputeRule(a: Analysis): "credit_card" | "debt" | undefined {
+  if (a.docType === "legal_notice" && a.risks.some((r) => r.rule === "collections")) return "debt";
+  if (a.docType === "loan_credit" && a.facts.concat({ label: "", value: a.title }).some((f) => /credit card|card statement/i.test(f.value))) return "credit_card";
+  return undefined;
 }
 
 /** Offline letter templates, filled from the analysis. */

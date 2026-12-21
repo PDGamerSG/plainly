@@ -19,11 +19,11 @@ Copy each section into the matching Devpost field.
 
 ## Inspiration
 
-Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported a record $15.9 billion in fraud losses in 2025, according to the FTC; about ₹22,495 crore in cyber fraud losses was reported in India the same year; and in a 2022 KFF survey, 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
+Plainly reads a bill, lease or official letter, tells you what to do first, and then lets you rehearse the phone call.
 
-People with lawyers, accountants or a relative who "reads this stuff" are protected. Everyone else guesses. We wanted to give everyone that friend.
+The call is the part people skip. In a US study, 73.7% of people who contacted a billing office about a suspected mistake got it corrected, but 86.1% of those who contacted no one did not think it would make a difference (JAMA Health Forum, 2024). In a 2022 KFF survey, 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
 
-One finding shaped the practice call. In a US study, 73.7% of people who contacted a billing office about a suspected mistake got it corrected, and 86.1% of those who contacted no one did not think it would make a difference (JAMA Health Forum, 2024). So explaining the document is only half the job. Plainly also helps you make the call.
+People with a lawyer, an accountant or a relative who "reads this stuff" are protected. Everyone else guesses, and scams copy the look of real paperwork: US consumers reported a record $15.9 billion in fraud losses in 2025 (FTC), and about ₹22,495 crore in cyber fraud losses was reported in India the same year. We wanted to give everyone that friend.
 
 ## Who it is for
 
@@ -47,6 +47,9 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A fu
 
 **It helps you act**
 
+- After the real call, turns your notes into a message that confirms what was agreed.
+- Prints one large-print page for the fridge: the amount, the date, three steps, and what to say.
+- Asks you to say back the amount, the date and the first step, to check that we explained it well.
 - Drafts ten kinds of reply: dispute, itemized bill, payment plan, appeal, cancellation, debt validation and more.
 - Checks whether a US hospital bill may qualify for financial assistance, and points to free official help where you live.
 - Compares a lease with its renewal, or a medical bill with the insurance statement, line by line.
@@ -54,13 +57,14 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A fu
 
 **It watches for scams**
 
+- Puts three ways out under a scam verdict: do not reply, decide tomorrow, or ask someone you trust. In a UK experiment with a simulated banking app, fraudulent payments fell from 22% with no warning to 4% with risk-matched warnings and buttons like these (University of Nottingham, 2023).
 - Shows why a message looks like a scam, including fake tolls, task jobs and India's "digital arrest" calls.
 - Checks links and phone numbers against scams other people reported, in a Neo4j graph.
 - Takes a message shared straight from another app on Android, and works with no connection.
 
 The whole interface also works in Hindi. A vault keeps every document and date in your browser, with an encrypted backup.
 
-Every analysis opens as its own report page with every section visible: at-a-glance tiles (amount due, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money breakdown, a to-do checklist, a phone call script and a call log. Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
+Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
 
 ## How it differs from what exists
 
@@ -93,6 +97,7 @@ We scored the rules on 120 labelled texts and held half of them back, unread whi
 
 - **Dates are messy.** "March 14", "14/03/2027", "within thirty (30) days of the notice date" and "sixty (60) days' written notice before the end of the term" all need different handling. Ledger rows like "11/18/2026 Insurance payment" look like deadlines but are history.
 - **Redaction without breaking meaning.** Masking too little leaks data; masking too much hides the amounts and dates people need. Checksums and context labels solved most false positives.
+- **Our own advice.** A full test of the app found a practice scam call that praised people who gave in, and a report that said "you owe" on a page headed "This is not a bill". We fixed both and wrote tests for them.
 - **Our own results.** The rules looked almost perfect on the texts we wrote them for, and much weaker on the half we had held back. We kept both numbers in the repository and changed the design: a second opinion from the AI, and "No scam signs found" where the app used to say "Looks normal".
 - **Waiting.** The AI took about 15 seconds on a hospital bill. Moving the rules into the browser cut the wait for a full report to about one second.
 - **Trusting AI output.** We made the rules engine the source of truth and required exact quotes for anything the model adds.
@@ -142,6 +147,7 @@ Live and free to use at https://plainly.pallabdas.me, with no account. Everythin
 | `docs/images/practice-call.gif` | Rehearse the call before you make it. The billing office pushes back, and the checklist fills in. |
 | `docs/images/report.png` | One page says what you owe, by when, and what looks wrong, with the sentence it came from. |
 | `docs/images/hero.png` | Paste a message on the home page. The verdict appears as you type, and nothing is sent. |
+| `docs/images/one-page.png` | One large-print page to keep on the fridge: the amount, the date, three steps, what to say. |
 | `docs/images/drill.png` | Real or scam? The words that gave it away are marked. |
 | `docs/images/overview.png` | Every document, deadline and total in one place, stored only in your browser. |
 | `docs/images/compare.png` | A lease and its renewal: eight clauses changed, and the numbers got worse. |
@@ -149,17 +155,14 @@ Live and free to use at https://plainly.pallabdas.me, with no account. Everythin
 
 ---
 
-## Demo video script (about 2 minutes 50 seconds)
+## Demo video (2 minutes 56 seconds)
 
-1. **0:00** Landing page. "This is a hospital bill. Do you know what's wrong with it?"
-2. **0:10** Click *Try a sample medical bill*. Show the processing steps, point out masking on the device.
-3. **0:25** Bottom line: "Don't pay yet." Flags tab: duplicate CT scan; click the quote and show the highlight in the document.
-4. **0:45** Check the math: the items add up, and removing the duplicate saves $2,310.
-5. **1:00** Reply letter: generate the dispute letter, copy it.
-6. **1:10** Dates tab: export to calendar.
-7. **1:20** New document: the suspicious email sample. Scam score, signals, "Do not reply, click, call or pay."
-8. **1:35** Lease sample: auto-renewal, arbitration, last day to give notice computed from the term end.
-9. **1:50** Compare: lease vs. renewal, "8 clauses changed, all worse for you".
-10. **2:05** Bank KYC text: scam score 100, "reported by other people", report it. Switch to Hindi and press Listen.
-11. **2:20** Practice call from the hospital bill: say the CT scan is listed twice, hold firm when asked for a card, show the checklist.
-12. **2:40** Vault timeline. Close on the privacy promise.
+1. **0:00** The problem: a hospital bill, and what goes wrong when nobody reads it.
+2. **0:32** One bill read: the bottom line, the amount, the date and the duplicate CT scan.
+3. **0:54** Personal details are masked on the device, then how the rules and the AI share the work.
+4. **1:16** Every finding opens the sentence it came from, and the dispute letter is ready.
+5. **1:30** The practice call: raise the double charge, hold firm when asked for a card, see what was missed. The voices are text-to-speech.
+6. **1:49** Dates go to the calendar.
+7. **2:07** A bank text is checked for scam signs.
+8. **2:31** The same report in Hindi, read aloud.
+9. **2:41** Try it yourself, with no sign-up.

@@ -2,6 +2,7 @@ import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { sarvamEnabled, toSarvamCode, translate } from "@/lib/sarvam";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { redact } from "@/lib/analysis";
 import { AnalysisSchema } from "@/lib/analysis/types";
 import { LANGUAGES } from "@/lib/analysis/request";
 import { getProvider } from "@/lib/llm/provider";
@@ -23,7 +24,9 @@ export async function POST(req: Request) {
   if (!rateLimit(req, "letter", 20, 10 * 60_000)) return tooMany();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  const { kind, analysis, yourName, notes, language } = parsed.data;
+  const { kind, analysis, yourName, language } = parsed.data;
+  // The browser masks the note already. This covers other clients of the API.
+  const notes = parsed.data.notes && redact(parsed.data.notes).text;
   const template = templateLetter(kind, analysis, { yourName, notes });
   const provider = getProvider();
   if (!provider) return NextResponse.json({ ...template, source: "template" });

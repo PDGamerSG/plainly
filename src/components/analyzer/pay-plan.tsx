@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { amountDue } from "@/lib/analysis/headline";
 import { CalendarRange, Copy } from "lucide-react";
 import { toast } from "sonner";
+import { readNumber } from "@/lib/read-number";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
@@ -65,25 +66,26 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
   const currency = d.due?.currency ?? "USD";
   const start = useMemo(() => addDays(todayIso(), 30).slice(0, 8) + "01", []);
 
+  const owed = readNumber(balance) ?? 0;
+
   const plan = useMemo(() => {
-    const b = Number(balance);
-    const v = Number(value);
-    if (!(b > 0) || !(v > 0)) return null;
+    const v = readNumber(value) ?? 0;
+    if (!(owed > 0) || !(v > 0)) return null;
     return planPayments({
-      balance: b,
-      apr: Math.max(0, Number(apr) || 0),
+      balance: owed,
+      apr: readNumber(apr) ?? 0,
       ...(mode === "monthly" ? { monthly: v } : { months: Math.min(Math.round(v), 120) }),
       start,
     });
-  }, [balance, apr, mode, value, start]);
+  }, [owed, apr, mode, value, start]);
 
   if (!d.due) return null;
   const money = (n: number) => formatMoney(n, currency);
-  const max = plan?.balances.length ? Number(balance) : 1;
+  const max = plan?.balances.length ? owed : 1;
 
   const proposal =
     plan?.ok &&
-    `I would like to set up a payment plan for the balance of ${money(Number(balance))}. I can pay ${money(plan.monthly)} per month for ${plan.months} months, starting ${formatDate(start)}. Please confirm in writing that no further late fees will be added and that the account will not be sent to collections while I keep to this plan.`;
+    `I would like to set up a payment plan for the balance of ${money(owed)}. I can pay ${money(plan.monthly)} per month for ${plan.months} months, starting ${formatDate(start)}. Please confirm in writing that no further late fees will be added and that the account will not be sent to collections while I keep to this plan.`;
 
   return (
     <section className="space-y-3 rounded-xl border border-border bg-card p-4">
@@ -104,7 +106,7 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
             value={mode}
             onValueChange={(m) => {
               setMode(m);
-              setValue(m === "months" ? "6" : String(Math.ceil(Number(balance) / 6) || ""));
+              setValue(m === "months" ? "6" : String(Math.ceil(owed / 6) || ""));
             }}
             className="flex gap-1 text-muted-foreground"
             aria-label={L.planBy}

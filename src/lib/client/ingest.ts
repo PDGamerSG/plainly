@@ -79,7 +79,13 @@ export async function ingestFile(
   if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
     report({ stage: "reading", progress: 0.2, message: "Reading PDF text" });
     const { extractText, getDocumentProxy } = await import("unpdf");
-    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer())).catch((e: Error) => {
+      throw new Error(
+        /password/i.test(`${e.name} ${e.message}`)
+          ? "This PDF is locked with a password. Open it, save a copy without the password, or take a screenshot of the page."
+          : "This PDF is damaged and could not be opened. Download it again, or take a photo or screenshot of the page.",
+      );
+    });
     const { text, totalPages } = await extractText(pdf, { mergePages: true });
     await pdf.loadingTask.destroy();
     if (text.replace(/\s/g, "").length < 40) {
@@ -104,7 +110,8 @@ export async function ingestFile(
     try {
       const { data } = await worker.recognize(file);
       const text = data.text.trim();
-      if (text.length < 20) throw new Error("We could not read text in this image. Try a sharper, well-lit photo.");
+      // Below this, Tesseract is mostly guessing, and a report on guesses would mislead.
+      if (text.length < 20 || data.confidence < 35) throw new Error("We could not read text in this image. Try a sharper, well-lit photo.");
       report({ stage: "done", progress: 1, message: "Text recognised" });
       return { text, source: "image", fileName: file.name };
     } finally {

@@ -1,10 +1,10 @@
 import { rateLimit, tooMany } from "@/lib/server/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { redact } from "@/lib/analysis";
+import { analyzeWithRules, redact, todayIso } from "@/lib/analysis";
 import { MAX_CHARS, LANGUAGES } from "@/lib/analysis/request";
 import { getProvider } from "@/lib/llm/provider";
-import { MAX_QUESTION, retrieve } from "@/lib/ask";
+import { answerFromReport, MAX_QUESTION, retrieve } from "@/lib/ask";
 
 export const maxDuration = 60;
 
@@ -39,6 +39,8 @@ export async function POST(req: Request) {
 
   const provider = getProvider();
   const offline = () => {
+    const known = answerFromReport(analyzeWithRules(text), question, todayIso());
+    if (known) return { answer: known.answer, quotes: [known.quote], inDocument: true, source: "rules" as const };
     const quotes = retrieve(text, question);
     return {
       answer: quotes.length

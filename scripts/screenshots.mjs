@@ -45,6 +45,11 @@ try {
   await report(page);
   await shot(page, "report");
 
+  page = await open({}, "/app?sample=medical-bill");
+  await report(page);
+  await page.getByRole("button", { name: "One-page sheet" }).click();
+  await shot(page, "one-page");
+
   page = await open({}, "/dashboard");
   await page.getByRole("button", { name: "Load example documents" }).click();
   await page.waitForTimeout(6000);

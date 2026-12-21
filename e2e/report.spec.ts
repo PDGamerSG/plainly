@@ -66,3 +66,37 @@ test("a report survives a reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Wording from the AI.").first()).toBeVisible();
 });
+
+test("the one-page sheet and a written record of a call", async ({ page }) => {
+  await page.route("**/api/analyze", (route) => route.abort());
+  await page.goto("/app?sample=medical-bill");
+  await expect(page).toHaveURL(/\/report\//);
+  await page.getByRole("button", { name: "One-page sheet" }).click();
+  const sheet = page.getByRole("region", { name: "One page for the fridge" });
+  await expect(sheet.getByText("$3,768.00", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByPlaceholder("Who you spoke to").fill("Dana");
+  await page.getByPlaceholder("What they said or agreed").fill("No late fees while they check");
+  await page.getByRole("button", { name: "Add to log" }).click();
+  await page.getByRole("button", { name: "Put it in writing" }).click();
+  await expect(page.getByLabel("Your message")).toHaveValue(/I spoke with Dana[\s\S]*- No late fees while they check/);
+});
+
+test("a scam report offers ways out before any detail", async ({ page }) => {
+  await page.route("**/api/analyze", (route) => route.abort());
+  await page.goto("/app?sample=kyc-sms");
+  await expect(page).toHaveURL(/\/report\//);
+  await page.getByRole("button", { name: "I won't reply or pay" }).click();
+  await expect(page.getByText(/never the one in the message/)).toBeVisible();
+  await page.getByRole("button", { name: "Ask someone I trust" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("the reader can say back what a bill asks", async ({ page }) => {
+  await page.route("**/api/analyze", (route) => route.abort());
+  await page.goto("/app?sample=medical-bill");
+  await expect(page).toHaveURL(/\/report\//);
+  await page.getByRole("group", { name: "How much are they asking for?" }).getByRole("button", { name: "Nothing right now" }).click();
+  await expect(page.getByText("Not quite. It is: $3,768.00")).toBeVisible();
+});

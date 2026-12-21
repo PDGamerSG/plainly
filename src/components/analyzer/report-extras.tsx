@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, Check, Copy, Download, Loader2, MessageCircleQuestion, PenLine, Quote, Send, Sparkles, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
+import { redact, todayIso } from "@/lib/analysis";
 import { ReportSection } from "./report-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { buildMathChecks } from "@/lib/mathchecks";
 import { LETTER_KINDS, suggestedLetters, templateLetter, type LetterKind } from "@/lib/letters";
-import { MAX_QUESTION, retrieve } from "@/lib/ask";
+import { answerFromReport, MAX_QUESTION, retrieve } from "@/lib/ask";
 import { starterQuestions } from "@/lib/starters";
 import { downloadFile } from "@/lib/ics";
 import type { AnalysisSession } from "./workspace";
@@ -117,12 +118,13 @@ function AskPanel({ session, status }: { session: AnalysisSession; status: Statu
       const data = await res.json();
       setTurns([...next, { role: "assistant", content: data.answer, quotes: data.quotes }]);
     } catch {
-      const quotes = retrieve(session.text, question);
+      const known = answerFromReport(session.analysis, question, todayIso());
+      const quotes = known ? [known.quote] : retrieve(session.text, question);
       setTurns([
         ...next,
         {
           role: "assistant",
-          content: quotes.length ? t("ask.related") : t("ask.notFound"),
+          content: known ? known.answer : quotes.length ? t("ask.related") : t("ask.notFound"),
           quotes,
         },
       ]);
@@ -210,14 +212,18 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
 
   const draft = async () => {
     setBusy(true);
+    // The name never leaves the device, and the note is masked first. Both go into the letter here.
+    const masked = redact(notes);
+    const fill = (s: string) => masked.redactions.reduce((out, r) => out.replace(r.replacement, () => r.original), name.trim() ? s.replaceAll("[Your name]", name.trim()) : s);
     try {
       const res = await fetch("/api/letter", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ kind, analysis: a, yourName: name, notes, language: session.options.language }),
+        body: JSON.stringify({ kind, analysis: a, notes: masked.text, language: session.options.language }),
       });
       if (!res.ok) throw new Error();
-      setLetter(await res.json());
+      const got: { subject: string; body: string; source?: string } = await res.json();
+      setLetter({ ...got, subject: fill(got.subject), body: fill(got.body) });
     } catch {
       setLetter({ ...templateLetter(kind, a, { yourName: name, notes }), source: "template" });
     } finally {
@@ -310,7 +316,8 @@ function LetterPanel({ session }: { session: AnalysisSession }) {
 
 function MathPanel({ session, status }: { session: AnalysisSession; status: Status | null }) {
   const t = useT();
-  const checks = useMemo(() => buildMathChecks(session.analysis), [session.analysis]);
+  const lang = useUiLang();
+  const checks = useMemo(() => buildMathChecks(session.analysis, undefined, lang), [session.analysis, lang]);
   const [verified, setVerified] = useState<Record<string, { result?: string; error?: string; busy?: boolean }>>({});
 
   const verify = async (id: string, query: string) => {

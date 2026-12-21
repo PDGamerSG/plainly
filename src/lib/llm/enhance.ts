@@ -7,6 +7,7 @@ import type { LlmProvider } from "./provider";
 import { allowedNumbers, unsupportedNumbers } from "./numbers";
 import { findDates, formatDate } from "@/lib/analysis/extract";
 import { SCAM_THRESHOLDS } from "@/lib/analysis/scam";
+import { SCAM_BOTTOM_LINE } from "@/lib/analysis/engine";
 
 const Sev = z.enum(["high", "medium", "low"]);
 
@@ -261,6 +262,10 @@ function merge(
 
   const scam = secondOpinion(text, rules.scam, ai.scamConcern);
 
+  // As in the rules: a scam has no real deadline, amount due or terms to act on.
+  const isScam = scam.verdict === "likely_scam";
+  const raised = isScam && rules.scam.verdict !== "likely_scam";
+
   const labels = new Map(ai.deadlineLabels.map((d) => [d.id, d.label]));
 
   // A scam verdict from the rules stays the headline even if the model is less alarmed.
@@ -271,7 +276,7 @@ function merge(
     docType: rules.docType === "other" ? ai.docType : rules.docType,
     title: ai.title || rules.title,
     summary: keepRulesHeadline ? rules.summary : ai.summary || rules.summary,
-    bottomLine: keepRulesHeadline ? rules.bottomLine : ai.bottomLine || rules.bottomLine,
+    bottomLine: keepRulesHeadline ? rules.bottomLine : raised && opts.language === "en" ? SCAM_BOTTOM_LINE : ai.bottomLine || rules.bottomLine,
     actions: ai.actions.length
       ? ai.actions.map((a, i) => ({
           id: `a-${i}`,
@@ -281,9 +286,11 @@ function merge(
         }))
       : rules.actions,
     questions: ai.questions.length ? ai.questions.slice(0, 6) : rules.questions,
-    risks,
+    risks: isScam ? risks.filter((r) => r.rule === "loan_app_harassment") : risks,
     scam,
-    deadlines: rules.deadlines.map((d) => ({ ...d, label: labels.get(d.id) || d.label })),
+    money: isScam ? rules.money.map((m) => (m.kind === "due" ? { ...m, kind: "other" as const } : m)) : rules.money,
+    facts: isScam ? rules.facts.filter((f) => !["Amount due", "Next date"].includes(f.label)) : rules.facts,
+    deadlines: isScam ? [] : rules.deadlines.map((d) => ({ ...d, label: labels.get(d.id) || d.label })),
     sources: ["rules", "ai"],
     model: provider.model,
     language: opts.language,

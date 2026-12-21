@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HandHeart } from "lucide-react";
+import { readNumber } from "@/lib/read-number";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { FPL_YEAR, assistanceTier, percentOfPoverty, povertyGuideline } from "@/lib/fpl";
@@ -42,8 +43,8 @@ export function AssistanceCheck() {
   const [size, setSize] = useState("2");
   const [income, setIncome] = useState("");
   const n = Math.max(1, Math.round(Number(size) || 1));
-  const inc = Number(income.replace(/[,$\s]/g, ""));
-  const pct = inc > 0 ? percentOfPoverty(inc, n) : null;
+  const inc = readNumber(income);
+  const pct = inc === null ? null : percentOfPoverty(inc, n);
   const tier = pct === null ? null : assistanceTier(pct);
 
   return (

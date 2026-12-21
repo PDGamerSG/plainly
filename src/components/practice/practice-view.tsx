@@ -5,8 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { Phone, Target } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeading } from "@/components/app-shell/app-sidebar";
-import { analyzeWithRules, redact } from "@/lib/analysis";
-import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
+import { analyzeWithRules, redact, todayIso } from "@/lib/analysis";
+import { SAMPLES, SAMPLE_HI, sampleText } from "@/lib/samples";
 import { cn } from "@/lib/utils";
 import { useUiLang } from "@/lib/i18n";
 import { Drill } from "./drill";
@@ -48,11 +48,11 @@ export function PracticeView() {
     <div>
       <PageHeading kicker={c.kicker} icon={Target} title={c.title} subtitle={c.intro} />
       <Tabs key={tab} defaultValue={tab}>
-        <TabsList className="h-10! p-1">
-          <TabsTrigger value="drill" className="px-4">
+        <TabsList className="h-auto! max-w-full flex-wrap p-1">
+          <TabsTrigger value="drill" className="min-h-8 px-3 sm:px-4">
             <Target aria-hidden /> {c.drill}
           </TabsTrigger>
-          <TabsTrigger value="call" className="px-4">
+          <TabsTrigger value="call" className="min-h-8 px-3 sm:px-4">
             <Phone aria-hidden /> {c.call}
           </TabsTrigger>
         </TabsList>
@@ -83,7 +83,7 @@ function CallTab() {
   const lang = useUiLang();
   const c = COPY[lang];
   const [id, setId] = useState(CALLS[0]);
-  const analysis = useMemo(() => analyzeWithRules(redact(SAMPLES.find((s) => s.id === id)!.text).text), [id]);
+  const analysis = useMemo(() => analyzeWithRules(redact(sampleText(SAMPLES.find((s) => s.id === id)!, todayIso())).text), [id]);
   return (
     <>
       <fieldset>

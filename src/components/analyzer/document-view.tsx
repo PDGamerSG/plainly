@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { EyeOff, X } from "lucide-react";
+import { ArrowUp, EyeOff, X } from "lucide-react";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,8 @@ export function DocumentView({
   const t = useT();
   const activeRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  /** Where the reader was in the report before a quote brought them here. */
+  const cameFrom = useRef<number | null>(null);
 
   const ranges = useMemo(() => highlightRanges(analysis, active), [analysis, active]);
   const shown = ranges.some((r) => overlaps(active, r));
@@ -40,7 +42,9 @@ export function DocumentView({
   }, [ranges, text]);
 
   useEffect(() => {
-    if (active && activeRef.current) activeRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!active || !activeRef.current) return;
+    cameFrom.current = window.scrollY;
+    activeRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [active]);
 
   // Show masked tokens as pills.
@@ -66,8 +70,20 @@ export function DocumentView({
             </p>
           </div>
           {shown && (
-            <button type="button" onClick={onClear} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted">
-              <X className="size-3" /> Clear highlight
+            <button
+              type="button"
+              onClick={() => {
+                onClear();
+                window.scrollTo({ top: cameFrom.current ?? 0, behavior: "smooth" });
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium hover:bg-muted xl:hidden"
+            >
+              <ArrowUp className="size-3" aria-hidden /> {t("doc.back")}
+            </button>
+          )}
+          {shown && (
+            <button type="button" onClick={onClear} className="hidden items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted xl:inline-flex">
+              <X className="size-3" /> {t("doc.clear")}
             </button>
           )}
         </div>

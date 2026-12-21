@@ -47,7 +47,7 @@ export function GuidesView() {
                 </li>
               ))}
             </ol>
-            <Link href={g.cta.href} className={cn(buttonVariants({ variant: "outline" }), "mt-5")}>
+            <Link href={g.cta.href} className={cn(buttonVariants({ variant: "outline" }), "mt-5 h-auto min-h-8 max-w-full py-1.5 whitespace-normal")}>
               {g.cta.label[lang]} <ArrowRight aria-hidden />
             </Link>
           </article>

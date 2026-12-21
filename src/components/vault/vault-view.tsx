@@ -7,7 +7,7 @@ import { Archive, ArchiveX, CalendarPlus, FileText, ShieldAlert, Trash2 } from "
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { removeFromVault, useVault, type VaultEntry } from "@/lib/client/vault";
+import { mergeIntoVault, removeFromVault, useVault, type VaultEntry } from "@/lib/client/vault";
 import { withVaultToast } from "@/lib/client/vault-toast";
 import { summarizeDoc, totalAsked } from "@/lib/doc-progress";
 import { loadExamples } from "@/lib/client/examples";
@@ -26,7 +26,7 @@ const VV = {
     exportAll: "Export all dates", add: "Add a document", empty: "Nothing saved yet",
     emptySub: "Analyze a document and press Save. Its deadlines will show up here as a single timeline.", sample: "Try a sample",
     coming: "Coming up", noUpcoming: "No upcoming dates.", day: "day", days: "days", docs: "Documents",
-    scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", remove: "Remove",
+    scam: "Likely scam", important: "important", saved: "Saved", removed: "Removed from vault", undo: "Undo", remove: "Remove",
     examples: "Load example documents", loaded: "Six example documents added. Remove them any time.", example: "example",
     statuses: { paid: "Paid", disputed: "Disputed", done: "Done" },
     owed: "Total asked for", soon: "Deadlines in 30 days", flags: "Important flags", scams: "Scams caught",
@@ -37,7 +37,7 @@ const VV = {
     exportAll: "सभी तारीखें कैलेंडर में", add: "दस्तावेज़ जोड़ें", empty: "अभी कुछ सेव नहीं है",
     emptySub: "कोई दस्तावेज़ समझें और “सेव करें” दबाएँ। उसकी सारी तारीखें यहाँ एक साथ दिखेंगी।", sample: "नमूना देखें",
     coming: "आने वाली तारीखें", noUpcoming: "आगे कोई तारीख नहीं।", day: "दिन", days: "दिन", docs: "दस्तावेज़",
-    scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", remove: "हटाएँ",
+    scam: "शायद धोखाधड़ी", important: "ज़रूरी", saved: "सेव", removed: "हटा दिया गया", undo: "वापस लाएँ", remove: "हटाएँ",
     examples: "उदाहरण दस्तावेज़ जोड़ें", loaded: "छह उदाहरण दस्तावेज़ जोड़े गए। जब चाहें हटा दें।", example: "उदाहरण",
     statuses: { paid: "भुगतान हुआ", disputed: "आपत्ति की", done: "पूरा" },
     owed: "कुल माँगी गई रकम", soon: "30 दिन में आख़िरी तारीखें", flags: "ज़रूरी चेतावनियाँ", scams: "पकड़े गए धोखे",
@@ -172,7 +172,8 @@ export function VaultView() {
                     </button>
                     <button
                       onClick={() => {
-                        if (withVaultToast(() => removeFromVault(e.id))) toast.success(L.removed);
+                        if (withVaultToast(() => removeFromVault(e.id)))
+                          toast.success(L.removed, { duration: 8000, action: { label: L.undo, onClick: () => void withVaultToast(() => mergeIntoVault([e])) } });
                       }}
                       className="absolute top-3 right-3 rounded p-1 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted hover:text-foreground focus:opacity-100 [@media(hover:none)]:opacity-100"
                       aria-label={`${L.remove} ${e.analysis.title}`}

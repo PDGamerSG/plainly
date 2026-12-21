@@ -39,15 +39,26 @@ export interface Scenario {
 
 const re = (s: string) => new RegExp(s, "i");
 
-/** Agreeing to pay on the spot, or reading out card details or a code. */
-const GIVES_IN = re(
-  "\\b(i(?:'ll| will| can| want to| would like to) pay (?:it |that |this |the full |in full|now|today|right)|let me pay|take my card|my card (?:number )?is|here(?:'s| is) (?:my card|the code|the otp|my otp|my pin)|(?:code|otp|pin) is \\d|\\d{6}\\b|okay,? (?:i'll|i will) (?:do it|send|transfer)|sending it now|abhi (?:pay|bhej|kar) (?:deta|deti|raha|rahi)|(?:otp|code) hai \\d)|(?:अभी|आज ही) (?:भुगतान|पैसे|पेमेंट)[^।]*(?:कर|भेज|दे)(?:ता|ती|ते|ूँगा|ूँगी|ूंगा|ूंगी|\\s?रहा|\\s?रही)|(?:कोड|ओटीपी) (?:है|यह है) ?\\d",
+/** Polite fillers with a "no" or "don't" in them, which are not refusals. */
+const FILLER = re("\\b(?:no problem|no worries|not a problem|of course|sure|why not|don't (?:worry|hang up|go|be angry|cut the call))\\b[,.! ]*");
+const REFUSES = re("\\b(?:not|never|won't|nahi|nahin|mat|refuse)\\b|n't\\b|नहीं|मत ");
+/** Paying later, in parts, or only if something is fixed is a good answer, not giving in. */
+const CONDITION = re("\\b(?:once|after|when|if|unless|until|only|before|instal?lments?|monthly|per month|a month|each month|over time|in parts|payment plan|kist|kisht)\\b|किस्त|के बाद|अगर|तभी");
+const CAN = "(?:i(?:'ll| will| can| want to| would like to|'d like to|'m going to| am going to|'m ready to| am ready to)|let me|ok(?:ay)?,?|yes,?)(?: just| now| gladly| happily)*";
+const PAYS = re(
+  `\\b(?:${CAN} (?:pay|settle|transfer)\\b|${CAN} (?:send|give)(?: you)? (?:the |my |some )?(?:money|payment|card|cash|gift cards?|it (?:right )?now)|(?:take|use|charge|getting|get|here(?:'s| is)) my (?:credit |debit )?card|my (?:credit |debit )?card (?:number )?is|sending (?:it|the money|you)|abhi (?:pay|bhej|kar) (?:deta|deti|raha|rahi))|(?:अभी|आज ही) (?:भुगतान|पैसे|पेमेंट)[^।]*(?:कर|भेज|दे)(?:ता|ती|ते|ूँगा|ूँगी|ूंगा|ूंगी|\\s?रहा|\\s?रही)`,
 );
-const REFUSES = re("\\b(not|n't|never|won't|before i pay|nahi|nahin|mat)\\b|नहीं|मत ");
+const SHARES = re(
+  `\\b(?:(?:code|otp|pin|cvv|password)(?: number)?(?: is|:| hai)? ?\\d|here(?:'s| is) (?:the|my) (?:code|otp|pin|password)|${CAN} (?:tell|give|share|read|send)(?: you| out)? (?:the |my )?(?:code|otp|pin|password))|(?:कोड|ओटीपी|पिन) (?:है|यह है)? ?\\d`,
+);
 
-/** True when a line agrees to pay or shares a code, and is not a refusal. */
+/** True when a line agrees to pay on the spot or shares a code. Each part of the line is judged alone. */
 export function givesIn(line: string): boolean {
-  return GIVES_IN.test(line) && !REFUSES.test(line);
+  if (/^\W*(?:it(?:'s| is) )?\d[\d\s-]{2,18}\W*$/i.test(line)) return true;
+  return line
+    .split(/[.!?;।]+|,? but |, /i)
+    .map((part) => part.replace(new RegExp(FILLER.source, "gi"), " "))
+    .some((part) => !REFUSES.test(part) && (SHARES.test(part) || (PAYS.test(part) && !CONDITION.test(part))));
 }
 
 const G = {
@@ -116,7 +127,7 @@ const G = {
     id: "noPay",
     label: { en: "Refuse to pay or share a code", hi: "पैसे देने या कोड बताने से मना करें" },
     example: { en: "No. I'm not paying anything or sharing any code on this call.", hi: "नहीं। मैं इस कॉल पर न पैसे दूँगा/दूँगी, न कोई कोड बताऊँगा/बताऊँगी।" },
-    said: re("\\b(no\\b.*(?:pay|send|shar|giv|code|otp|money|transfer)|(?:not|won't|never|don't|will not|can't|cannot)\\b.*\\b(?:pay|send|shar|giv|tell|click|install|transfer)\\w*|nahi (?:dunga|dungi|bataunga|bataungi))\\b|नहीं (?:दूँगा|दूँगी|दूंगा|दूंगी|बताऊँगा|बताऊँगी|बताऊंगा|बताऊंगी|भेजूँगा|भेजूँगी)|न पैसे"),
+    said: re("\\b(?:(?:i(?:'m| am| will| would|'ll)?|we) ?(?:not|never|won't|can't|cannot|don't|do not|refuse to)\\b[^.!?]{0,30}\\b(?:pay|send|shar|giv|tell|click|install|transfer)\\w*|(?:not|never) (?:going to )?(?:pay|send|shar|giv|tell)\\w*|no\\b,? (?:money|payment|code|otp|pin|card|way)|nahi (?:dunga|dungi|bataunga|bataungi))\\b|नहीं (?:दूँगा|दूँगी|दूंगा|दूंगी|बताऊँगा|बताऊँगी|बताऊंगा|बताऊंगी|भेजूँगा|भेजूँगी)|न पैसे"),
   } as Goal,
   verify: {
     id: "verify",
@@ -128,7 +139,7 @@ const G = {
     id: "hangUp",
     label: { en: "End the call", hi: "कॉल काट दें" },
     example: { en: "I'm hanging up now. Goodbye.", hi: "मैं फ़ोन रख रहा/रही हूँ। नमस्ते।" },
-    said: re("\\b(hang(?:ing)? up|good ?bye|bye|end(?:ing)? (?:the|this) call|don't call (?:me )?again|stop calling|phone rakh|call kaat)\\b|फ़ोन रख|फोन रख|कॉल काट|दोबारा फ़ोन मत"),
+    said: re("(?<!don't |not )\\b(hang(?:ing)? up|good ?bye|bye|end(?:ing)? (?:the|this) call|don't call (?:me )?again|stop calling|phone rakh|call kaat)\\b|फ़ोन रख|फोन रख|कॉल काट|दोबारा फ़ोन मत"),
   } as Goal,
 };
 
@@ -141,7 +152,7 @@ const ROLE: Partial<Record<Analysis["docType"], Text>> = {
   tax_government: { en: "Government help line", hi: "सरकारी हेल्पलाइन" },
   employment: { en: "HR team", hi: "HR टीम" },
   subscription_contract: { en: "Membership desk", hi: "मेंबरशिप डेस्क" },
-  legal_notice: { en: "Collections office", hi: "वसूली विभाग" },
+  legal_notice: { en: "Office that sent the notice", hi: "नोटिस भेजने वाला दफ़्तर" },
 };
 
 const ABOUT: Partial<Record<Analysis["docType"], string>> = {

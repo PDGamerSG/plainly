@@ -109,7 +109,7 @@ export function MoneyBreakdown({ a }: { a: Analysis }) {
   const currency = items[0]?.currency ?? "USD";
   const sum = (k: string[]) => items.filter((m) => k.includes(m.kind) && m.currency === currency).reduce((n, m) => n + Math.abs(m.amount), 0);
   const parts = [
-    { label: L.charges, v: sum(["charge", "other"]), tone: "bg-brand/70" },
+    { label: L.charges, v: sum(["charge"]), tone: "bg-brand/70" },
     { label: L.fees, v: sum(["fee"]), tone: "bg-risk-medium" },
     { label: L.credits, v: sum(["credit"]), tone: "bg-safe" },
   ].filter((p) => p.v > 0);
