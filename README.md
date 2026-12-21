@@ -140,16 +140,16 @@ Taken by `scripts/screenshots.mjs` from a production build with no API keys, in 
 
 ## Does it work?
 
-The rules engine was scored on 120 labelled texts: 40 scams, 40 genuine messages and 40 documents. Half were used while writing the rules. The other half was held back, and its texts were not read while the rules were written. These are the held-back results, for the rules alone:
+The rules were scored on 100 new texts: 30 scams, 30 genuine messages and 40 documents. They were written for this test, and whoever worked on the rules did not see them. The old and the new rules were each scored once, with no changes after. These are the rules alone, with no AI:
 
-| Measure | Before this work | Now |
+| Measure | Old rules | New rules |
 | --- | --- | --- |
-| Genuine messages and documents wrongly called scams | 0 of 40 | 0 of 40 |
-| Scams given a warning | 7 of 20 | 9 of 20 |
-| Next deadline exactly right | 15 of 25 | 20 of 25 |
-| Amount to pay exactly right | 5 of 17 | 5 of 17 |
+| Genuine messages and documents wrongly called scams | 0 of 70 | 0 of 70 |
+| Scams given a warning | 13 of 30 | 22 of 30 |
+| Amount to pay exactly right | 21 of 36 | 31 of 36 |
+| Next deadline exactly right | 37 of 42 | 37 of 42 |
 
-The rules do not raise false alarms here, but they gave no warning on 11 of the 20 held-back scams. That is why the AI now gives a second opinion, why the app says "No scam signs found" and not "safe", and why every finding shows its source. The AI layer has not been scored on this set yet. All the texts are synthetic, and [the accuracy page](docs/testing/accuracy.md) lists the other limits. Run it with `npm run eval`.
+Eight of the 30 scams still got no warning. That is why the AI gives a second opinion, why the app says "No scam signs found" and not "safe", and why every finding shows its source. All the texts are synthetic, and [the accuracy page](docs/testing/accuracy.md) lists the other limits. Run it with `npm run eval -- --set blind --split test`.
 
 ## Tech stack
 

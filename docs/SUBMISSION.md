@@ -75,14 +75,21 @@ Every finding links to the exact sentence it came from, highlighted in the docum
 
 ## Does it work?
 
-We scored the rules on 120 labelled texts and held half of them back, unread while we wrote the rules. On the held-back half the rules never called a genuine message or document a scam (0 of 40), found the next deadline in 20 of 25 texts, up from 15, and warned about 9 of 20 scams, up from 7. They got the exact amount in 5 of 17. The rules miss scams worded in new ways, so the AI now gives a second opinion: it can raise the scam verdict when it quotes the message, and never lower it. The set is synthetic and small, and the AI layer has not been scored on it yet. The method, the full table and the limits are in the repository.
+We wrote 100 new texts for a blind test and kept them away from whoever worked on the rules. The old and the new rules were each scored once.
+
+- **False alarms:** no genuine message or document was called a scam (0 of 70).
+- **Amounts:** the exact amount to pay was right in 31 of 36, up from 21.
+- **Deadlines:** the next date was right in 37 of 42, unchanged.
+- **Scams:** 22 of 30 got a warning, up from 13. Eight got none.
+
+Those eight are why the AI gives a second opinion: it can raise the scam verdict when it quotes the message, and never lower it. The set is synthetic and small. The texts, the method and the limits are in the repository.
 
 ## How we built it
 
 - **Next.js 16, React 19, TypeScript, Tailwind CSS 4**, with shadcn/ui components on Base UI and a custom paper-and-ink design.
 - **On-device reading:** unpdf (pdf.js) for PDFs and tesseract.js for photos, both in the browser.
 - **On-device redaction:** pattern rules with checksum validation (Luhn for cards, Verhoeff for Aadhaar) so ordinary numbers are not masked by mistake. The server masks again as a second layer.
-- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 29 clause rules, duplicate-charge detection and a weighted model of 51 scam warning signs. Every finding carries character offsets into the masked text.
+- **Rules engine:** deterministic extraction of dates (many formats, relative deadlines, notice periods), money, rates, document type, 29 clause rules, duplicate-charge detection and a weighted model of more than 70 scam warning signs. A small table of word weights, learned from our example texts, can add "be careful" when a message reads like known scams. Every finding carries character offsets into the masked text.
 - **Instant reports:** the same engine runs in the browser, so the report opens first and the AI wording replaces it in place. A failed AI call costs nothing but the nicer wording.
 - **Practice calls:** a script built from the findings decides what the other side says and which points were raised. The AI may only reword that line, and the script is used if it is slow or adds a number.
 - **Offline and share sheet:** a service worker keeps the pages on the device and receives shared files there, so a shared document is read and masked before any of its text is sent.
@@ -91,14 +98,14 @@ We scored the rules on 120 labelled texts and held half of them back, unread whi
 - **Sarvam AI** (sarvam-translate, Bulbul, Saaras) for Indian-language translation, speech and voice questions. Only masked text is sent.
 - **Neo4j** stores a community scam graph: reports link to the domains and hashed phone numbers they mention, so repeat offenders and related numbers surface. Phone numbers are hashed in the browser.
 - **Compare** pairs clauses between two versions with a similarity match and an LCS word diff, entirely in the browser.
-- **Tests:** 318 unit tests and 30 browser tests, including accessibility checks on ten pages at desktop and phone sizes. GitHub Actions runs them on every change.
+- **Tests:** 373 unit tests and 39 browser tests, including accessibility checks on ten pages at desktop and phone sizes. GitHub Actions runs them on every change.
 
 ## Challenges we ran into
 
 - **Dates are messy.** "March 14", "14/03/2027", "within thirty (30) days of the notice date" and "sixty (60) days' written notice before the end of the term" all need different handling. Ledger rows like "11/18/2026 Insurance payment" look like deadlines but are history.
 - **Redaction without breaking meaning.** Masking too little leaks data; masking too much hides the amounts and dates people need. Checksums and context labels solved most false positives.
 - **Our own advice.** A full test of the app found a practice scam call that praised people who gave in, and a report that said "you owe" on a page headed "This is not a bill". We fixed both and wrote tests for them.
-- **Our own results.** The rules looked almost perfect on the texts we wrote them for, and much weaker on the half we had held back. We kept both numbers in the repository and changed the design: a second opinion from the AI, and "No scam signs found" where the app used to say "Looks normal".
+- **Our own results.** The rules looked almost perfect on the texts we wrote them for, and much weaker on the half we had held back: 5 of 17 amounts. We rebuilt how they pick an amount and read a scam, tested them on texts nobody had tuned for, and published every number. We also changed the design: a second opinion from the AI, and "No scam signs found" where the app used to say "Looks normal".
 - **Waiting.** The AI took about 15 seconds on a hospital bill. Moving the rules into the browser cut the wait for a full report to about one second.
 - **Trusting AI output.** We made the rules engine the source of truth and required exact quotes for anything the model adds.
 

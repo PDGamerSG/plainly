@@ -1,0 +1,53 @@
+{
+  "today": "2026-12-22",
+  "splits": {
+    "test": {
+      "items": 100,
+      "scamRecall": {
+        "hit": 14,
+        "of": 30,
+        "rate": 0.467
+      },
+      "scamWarned": {
+        "hit": 22,
+        "of": 30,
+        "rate": 0.733
+      },
+      "falseAlarmGenuine": {
+        "hit": 0,
+        "of": 30,
+        "rate": 0
+      },
+      "falseAlarmDocument": {
+        "hit": 0,
+        "of": 40,
+        "rate": 0
+      },
+      "cautionOnReal": {
+        "hit": 1,
+        "of": 70,
+        "rate": 0.014
+      },
+      "amountExact": {
+        "hit": 31,
+        "of": 36,
+        "rate": 0.861
+      },
+      "noAmountSpecificity": {
+        "hit": 33,
+        "of": 34,
+        "rate": 0.971
+      },
+      "deadlineExact": {
+        "hit": 37,
+        "of": 42,
+        "rate": 0.881
+      },
+      "noDeadlineSpecificity": {
+        "hit": 24,
+        "of": 28,
+        "rate": 0.857
+      }
+    }
+  }
+}
