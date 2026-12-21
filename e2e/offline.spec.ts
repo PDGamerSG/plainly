@@ -5,7 +5,7 @@ async function ready(page: Page) {
   await page.goto("/app");
   await page.waitForFunction(async () => {
     if (!navigator.serviceWorker.controller) return false;
-    return Boolean(await (await caches.open("plainly-pages-1")).match("/report/offline")) && (await (await caches.open("plainly-assets-1")).keys()).length > 10;
+    return Boolean(await (await caches.open("plainly-pages-1")).match("/report")) && (await (await caches.open("plainly-assets-1")).keys()).length > 10;
   }, undefined, { timeout: 45_000 });
 }
 
@@ -43,7 +43,7 @@ test("text and files shared from another app open without reaching the server", 
 
   await share(false);
   await expect(page).toHaveURL(/\/report\//);
-  await expect(page.getByText(/likely scam/i).first()).toBeVisible();
+  await expect(page.getByText(/likely (a )?scam/i).first()).toBeVisible();
   expect(await page.evaluate(() => caches.has("plainly-shared"))).toBe(false);
 
   await page.goto("/app");

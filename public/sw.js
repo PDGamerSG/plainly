@@ -7,8 +7,8 @@
 const PAGES = "plainly-pages-1";
 const ASSETS = "plainly-assets-1";
 const SHARED = "plainly-shared";
-/** /report/offline is the empty report page; it reads the real id from the address. */
-const SHELL = ["/app", "/practice", "/vault", "/compare", "/scams", "/guides", "/report/offline"];
+/** /report is the report page without an id; it reads the real one from the address. */
+const SHELL = ["/app", "/practice", "/vault", "/compare", "/scams", "/guides", "/report"];
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -88,7 +88,7 @@ async function fromNetworkFirst(request, url) {
     return await fetch(request);
   } catch {
     const pages = await caches.open(PAGES);
-    const key = url.pathname.startsWith("/report/") ? "/report/offline" : url.pathname;
+    const key = url.pathname.startsWith("/report/") ? "/report" : url.pathname;
     return (await pages.match(key)) ?? (await pages.match("/app")) ?? Response.error();
   }
 }

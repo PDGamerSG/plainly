@@ -15,9 +15,9 @@ import { DocumentView } from "./document-view";
 import type { AnalysisSession } from "./workspace";
 
 export function ReportPage() {
-  const param = useParams<{ id: string }>().id;
-  // Without a connection the service worker answers with the page stored as /report/offline; the address has the real id.
-  const id = param === "offline" && typeof window !== "undefined" ? window.location.pathname.split("/")[2] : param;
+  const param = useParams<{ id?: string }>().id;
+  // Without a connection the service worker answers with the plain /report page; the address has the real id.
+  const id = param ?? (typeof window === "undefined" ? "" : (window.location.pathname.split("/")[2] ?? ""));
   // Opened from the vault: the tab may also hold its own copy of the report under the same id.
   const viaVault = useSearchParams().get("from") === "vault";
   const router = useRouter();

@@ -155,7 +155,7 @@ export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeK
                   <button
                     type="button"
                     onClick={() => writeLog(key, entries.filter((x) => x.id !== e.id))}
-                    className="rounded p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-muted focus:opacity-100"
+                    className="rounded p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-muted focus:opacity-100 [@media(hover:none)]:opacity-100"
                     aria-label="Delete"
                   >
                     <Trash2 className="size-3.5" />
