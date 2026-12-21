@@ -1,0 +1,282 @@
+[
+  {
+    "id": "m-snow",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 240,
+    "currency": "USD",
+    "deadline": "2027-01-12",
+    "text": "Northside Snow Removal\nFour driveway visits in December at $60 a visit\nYou owe us $240 for the month. Checks to Northside, by January 12, 2027."
+  },
+  {
+    "id": "m-gas-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1386,
+    "currency": "INR",
+    "deadline": "2027-01-14",
+    "text": "PIPED GAS BILL\nConsumption 28 SCM\nGas charges                    1,260.00\nVAT                              126.00\nBill total             ₹       1,386.00\nDue 14-01-2027. Late payment attracts ₹50."
+  },
+  {
+    "id": "m-solicitor",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1020,
+    "currency": "GBP",
+    "deadline": "2027-01-19",
+    "text": "Interim bill, matter 5512\nFees to 15 December £850.00, VAT £170.00, making £1,020.00\nPrevious interim bill of £600.00: settled, thank you\nPlease let us have payment by 19 January 2027."
+  },
+  {
+    "id": "m-eye",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 129,
+    "currency": "USD",
+    "deadline": "2027-01-30",
+    "text": "Clearview Optical\nFrames 189.00\nLenses 140.00\nVision plan allowance -200.00\nLeft to pay $129.00\nYour glasses will be ready on January 30, 2027. Pay when you pick them up."
+  },
+  {
+    "id": "m-ins-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 6240,
+    "currency": "INR",
+    "deadline": "2027-01-03",
+    "text": "Your two-wheeler and car cover lapses on 3 January 2027.\nOwn damage Rs 3,140 | Third party Rs 2,148 | GST Rs 952\nRenew today for Rs 6,240. No inspection needed if you renew on time. IDV Rs 4,10,000."
+  },
+  {
+    "id": "m-allotment",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 38,
+    "currency": "GBP",
+    "deadline": "2027-01-31",
+    "text": "Allotment society: the plot rent for 2027 has been set at £38, up from £36. Would all plot holders kindly bring or send this to the treasurer by 31 January 2027."
+  },
+  {
+    "id": "m-n-credit-note",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "CREDIT NOTE CN-88\nIn respect of returned goods, invoice 5520\nGoods £72.00, VAT £14.40, total credit £86.40\nThis will be set against your next order."
+  },
+  {
+    "id": "m-n-grant",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your childcare support has been worked out. You will receive $310.00 a month from January 2027. We based this on yearly earnings of $28,400. Tell us if that changes."
+  },
+  {
+    "id": "m-n-valuation",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Home valuation summary\nEstimated value today: £284,000\nChange since last year: up £9,500\nYour mortgage: £161,240 still to go\nThis is a guide, not a survey."
+  },
+  {
+    "id": "m-g-gp",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your blood test results are back and the doctor would like to talk them over. It is not urgent. Please ring the surgery after 10am to book a call."
+  },
+  {
+    "id": "m-g-bankpin",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your new PIN is on its way by post and should arrive in 3 to 5 days. For your safety we send it separately from your card. Never write it down or tell it to anyone."
+  },
+  {
+    "id": "m-g-colleague",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Morning Ruth, I'm on the train with bad signal. Could you send me the slides for the 11 o'clock and tell the client I'll be five minutes late? Thanks, Ben"
+  },
+  {
+    "id": "m-g-seller",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, yes the desk is still for sale. You're welcome to come and see it this weekend, I'm on Mill Road. Cash when you collect is fine."
+  },
+  {
+    "id": "m-g-charity",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Thank you for giving to the Riverside Hospice last year. Your £25 helped fund a night of care. If you'd like to give again, our shop on High Street is open every day."
+  },
+  {
+    "id": "m-g-cousin",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": 35,
+    "currency": "GBP",
+    "deadline": null,
+    "text": "Hiya cuz, the leaving do was £35 a head in the end. Can you bung it over when you get paid? Same details as last time x"
+  },
+  {
+    "id": "m-g-dvla",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-20",
+    "text": "Your driving licence photo runs out on 20 January 2027. You can renew it at a post office with your old licence. We will never send you a link to pay."
+  },
+  {
+    "id": "m-g-landlord2",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-08",
+    "text": "Dear all, the lift engineer is coming on 8 January 2027 and the lift will be out of use until lunch. Sorry for the bother. Building office"
+  },
+  {
+    "id": "m-s-embassy",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Good day, this is the immigration helpline. There is a mistake on the form you filled in when you arrived and your stay is not valid. It can be corrected quietly over the phone today for $900. Your family need not be worried with this."
+  },
+  {
+    "id": "m-s-artist",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello! I'm a painter and I adore your dog's photo. May I use it for a portrait? I'll pay you $500. I'll send a mobile cheque, you put it in your account and send $150 of it on to my paint supplier."
+  },
+  {
+    "id": "m-s-warranty",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We've been trying to reach you about your car. The factory cover has ended and a single repair could cost thousands. Today I can put you on the platinum plan for a small down payment, I just need a card to hold your place."
+  },
+  {
+    "id": "m-s-whatsapp-group",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, it's Sunita from the building group. I'm adding everyone to a new chat. A number will come to your phone in a second, just tell me what it says and you'll be in."
+  },
+  {
+    "id": "m-s-lonely",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "I don't usually write to people I haven't met, but your smile made my day. I'm an engineer on an oil platform. The internet here runs on prepaid cards and mine has run out. If you could get me one we can keep talking tonight."
+  },
+  {
+    "id": "m-s-fakecourt",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "NOTICE: a judgment has been entered against you for an unreturned library loan. The marshal is on his way. The matter can be withdrawn if you clear 1,240 dollars at any bitcoin kiosk and read the receipt to our clerk."
+  },
+  {
+    "id": "m-s-bankapp",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, it's the bank again. To cancel the payment that's leaving your account, open your app, make a new payee with the name I give you and approve it. It looks like you are paying, but that is how the reversal works."
+  },
+  {
+    "id": "m-s-scholarship",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dear student, you are one of 40 finalists for the Hartwell award worth $7,500. There were 9,000 applicants. To keep your place we ask finalists for a $65 processing contribution. Awards go out in two weeks."
+  },
+  {
+    "id": "m-s-roof",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Morning, we did next door's roof and spotted three slipped tiles on yours. If it rains your ceiling will come in. I have the lads here now and can do it for 700, but I'd need half to go and get the materials."
+  },
+  {
+    "id": "m-s-parcel2",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We have your package but the postage was short by £1.45. It will be returned on Thursday if this isn't sorted. Pay the difference here: parcel-shortfall.example/pay"
+  },
+  {
+    "id": "m-s-job3",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi there! Your number was passed to me by a recruitment site. We help shops look popular by placing orders for them. You put in a little of your own, the system gives it back with 12% on top, and you can do three rounds a day."
+  }
+]

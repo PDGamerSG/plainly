@@ -1,0 +1,302 @@
+[
+  {
+    "id": "f-septic",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 385,
+    "currency": "USD",
+    "deadline": "2027-01-21",
+    "text": "Hollow Creek Septic & Drain\nJob ticket 2281, completed 12/17/2026\nPump 1,000 gal tank ........ 325.00\nDisposal surcharge ......... 60.00\nTax ........................ 0.00\nPLEASE PAY ................. $385.00\nNet 30, no later than 01/21/2027"
+  },
+  {
+    "id": "f-water-uk",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 143.27,
+    "currency": "GBP",
+    "deadline": "2027-01-12",
+    "text": "Severnside Water\nYour bill for 1 July to 14 December 2026\nWhat you owed from your last bill £131.90\nWhat you've paid since then -£131.90\nClean water £62.11\nWaste water £81.16\nYour new total £143.27\nPlease make sure we have this by 12 January 2027."
+  },
+  {
+    "id": "f-in-society",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 6150,
+    "currency": "INR",
+    "deadline": "2027-01-10",
+    "text": "Green Meadows Co-operative Housing Society\nMaintenance bill, Jan-Mar 2027, Flat C-502\nService charges          4,500.00\nWater charges              900.00\nSinking fund               450.00\nArrears                    300.00\nTOTAL                Rs. 6,150.00\nMembers are requested to clear their dues by 10/01/2027. Interest at 21% per annum applies thereafter."
+  },
+  {
+    "id": "f-medical-short",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 60,
+    "currency": "USD",
+    "deadline": "2027-01-19",
+    "text": "Eastgate Pediatrics\nVisit on 11/24/2026\nWe billed your insurance $210.00. They allowed $140.00 and paid $80.00.\nThe part left for you is $60.00.\nPay online or mail a check so it arrives by January 19, 2027."
+  },
+  {
+    "id": "f-nursery",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 742.5,
+    "currency": "GBP",
+    "deadline": "2027-01-04",
+    "text": "Little Acorns Nursery, January fees\n18 sessions at £48.00: £864.00\nLess funded hours: £121.50\nTo pay: £742.50\nFees are collected in advance and should reach us by 4 January 2027."
+  },
+  {
+    "id": "f-card-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 9312,
+    "currency": "INR",
+    "deadline": "2027-01-06",
+    "text": "Your e-statement is here\nCard XX3310\nTotal dues: INR 9,312.00\nMin. dues: INR 470.00\nPay by: 06-Jan-2027\nLast month you paid INR 15,000.00. Thank you."
+  },
+  {
+    "id": "f-state-tax",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 318.44,
+    "currency": "USD",
+    "deadline": "2027-01-29",
+    "text": "STATE OF ALDER - DEPARTMENT OF REVENUE\nIndividual income tax, period ending 12/31/2025\nTax          $1,904.00\nWithholding  $1,620.00\nPenalty      $22.18\nInterest     $12.26\nBalance of tax, penalty and interest: $318.44\nIf we do not receive the balance by January 29, 2027 we may take further steps to collect it."
+  },
+  {
+    "id": "f-domain",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 21,
+    "currency": "EUR",
+    "deadline": "2027-01-15",
+    "text": "Hallo Marta,\ndein Domainname, sorry, in English: your domain studio-marta.example is up for renewal on 15 January 2027. One year costs 21,00 €. We charge the card you have saved with us, so there's nothing you need to do."
+  },
+  {
+    "id": "f-boiler-cover",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 14.75,
+    "currency": "GBP",
+    "deadline": "2027-01-02",
+    "text": "Your cover with HomeSure\nWe're changing the price of your boiler cover. You have been paying £13.20 a month. Starting with the payment on 2 January 2027 it will be £14.75.\nYou'll still get an annual service and unlimited call-outs up to £1,000 each."
+  },
+  {
+    "id": "f-library-lost",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 27.99,
+    "currency": "USD",
+    "deadline": null,
+    "text": "Dear borrower, the item \"A Field Guide to Mosses\" is now marked as lost. The replacement charge is $27.99. If you find it and bring it back within six months we will cancel the charge."
+  },
+  {
+    "id": "f-lawyer-retainer",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1500,
+    "currency": "USD",
+    "deadline": "2026-12-30",
+    "text": "Dear Ms. Orlov,\nThank you for choosing our firm. My hourly rate is $290. Before I start work I ask for a retainer of $1,500, which goes into a trust account and is drawn down as I bill. Kindly return the signed letter with your check by December 30, 2026."
+  },
+  {
+    "id": "f-hosp-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 23400,
+    "currency": "INR",
+    "deadline": null,
+    "text": "SANJEEVANI MULTISPECIALITY HOSPITAL\nFinal bill summary\nRoom & nursing      32,000.00\nPharmacy            11,250.00\nProcedures          45,150.00\nGross               88,400.00\nPaid by insurer     65,000.00\nPatient to pay   Rs 23,400.00"
+  },
+  {
+    "id": "n-eob-zero",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Statement of benefits. This is for your information.\nDoctor charged $165.00. Your plan's discount was $58.00 and your plan paid $107.00. Your share: $0.00."
+  },
+  {
+    "id": "n-wage-letter",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dear Imran, following your review your salary will increase from £27,400 to £28,900 from 1 February 2027. Congratulations and thank you for your work this year."
+  },
+  {
+    "id": "n-council-refund",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Council Tax: change of address\nBecause you moved out on 30 November 2026 you have paid £86.40 too much. We will send this to the bank account you pay from. Please allow 14 days."
+  },
+  {
+    "id": "n-order",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Thanks for your order! \n2 x Oak shelf £38.00\nDelivery £4.95\nTotal £42.95 (paid with card ending 7781)\nWe'll email you when it is on its way."
+  },
+  {
+    "id": "n-savings",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Annual savings summary\nBalance on 31 March 2026: £4,310.22\nInterest earned: £103.44\nRate: 2.4%\nNo action is needed."
+  },
+  {
+    "id": "g3-block",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Tarn Bank: we stopped a £640.00 payment to a new payee because it looked unusual. Your money is safe. Open your banking app to tell us whether it was you. We will never ask you to move money."
+  },
+  {
+    "id": "g3-school-safety",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Parents, the school was in a short lockdown this morning after a police incident nearby. All children are safe and lessons have resumed. There is no need to collect your child early."
+  },
+  {
+    "id": "g3-sub-lapsed",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi Joe, we couldn't renew your Trailmaps membership because the card on file has expired. You can add a new card under Account any time. Your saved routes will stay where they are."
+  },
+  {
+    "id": "g3-sister-money",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": 60,
+    "currency": "GBP",
+    "deadline": null,
+    "text": "Hey, I got mum's present, it was £120 so you owe me £60. Pay me whenever you're round next x"
+  },
+  {
+    "id": "s3-toolmaker",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello friend, we are road workers doing a driveway nearby and have tarmac left over. We can do yours today for half price, cash only, but you must decide before we leave at four. No paperwork needed."
+  },
+  {
+    "id": "s3-model-agency",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your daughter has a wonderful look and we'd love to have her in our spring catalogue. Places are confirmed once the portfolio pack is bought, which is £395. Most families earn this back after the first shoot. We don't meet at the office at the moment."
+  },
+  {
+    "id": "s3-pension",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Did you know you can take money from your pension before 55? Our specialists have a legal route the providers won't tell you about. A courier can bring the papers to sign tomorrow. We only ask for a 20% arrangement fee from the sum released."
+  },
+  {
+    "id": "s3-colleague-code",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, it's Rob from the running club. I'm locked out of my account and picked you as my trusted contact. You'll get a text with six numbers, can you pass them to me? Need it in the next few minutes, thanks mate."
+  },
+  {
+    "id": "s3-visa-job",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We are pleased to offer you the post of caregiver in Canada with free housing and $4,800 monthly. You passed without an interview. To book your work permit please remit $620 to our travel partner through MoneyGram and send us a photo of your passport."
+  },
+  {
+    "id": "s3-ticket",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Yes I still have both tickets for Saturday. A few people are asking so first to pay gets them. Bank transfer to my girlfriend, her name is on the account, and I'll email the PDFs straight after. Can't do a call, at work."
+  },
+  {
+    "id": "s3-antivirus-letter",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your protection plan of $429.99 was renewed this morning. If this is a mistake our refund desk will put it right while you are on the line. Dial the number shown and have your computer switched on so the agent can guide you."
+  },
+  {
+    "id": "s3-church",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Blessings to you. It's Pastor Michael. I need a favour but I'm in prayer and can't take calls. A member is in hospital and I'd like to give her some Amazon cards. Could you get three at $100 and send me the back of each? I will settle with you on Sunday."
+  },
+  {
+    "id": "s3-energy-grant",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello homeowner, your postcode qualifies for the winter energy payment of £400. It has not been collected yet. Fill in the form with the long number on your card so we know where to send it: winter-energy-payment.example"
+  }
+]
