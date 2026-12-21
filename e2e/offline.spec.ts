@@ -3,10 +3,17 @@ import { expect, test, type Page } from "@playwright/test";
 /** Waits until the service worker controls the page and has stored the main pages. */
 async function ready(page: Page) {
   await page.goto("/app");
-  await page.waitForFunction(async () => {
-    if (!navigator.serviceWorker.controller) return false;
-    return Boolean(await (await caches.open("plainly-pages-1")).match("/report")) && (await (await caches.open("plainly-assets-1")).keys()).length > 10;
-  }, undefined, { timeout: 45_000 });
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const page = await (await caches.open("plainly-pages-1")).match("/report");
+          const assets = await (await caches.open("plainly-assets-1")).keys();
+          return Boolean(navigator.serviceWorker.controller && page && assets.length > 10);
+        }),
+      { timeout: 45_000 },
+    )
+    .toBe(true);
 }
 
 test("a document can be explained with no connection", async ({ page, context }) => {

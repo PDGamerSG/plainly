@@ -209,7 +209,7 @@ export const SIGNALS: SignalRule[] = [
     weight: 26,
     role: "hook",
     skipAdvice: true,
-    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be delivered|couldn['’]?t be delivered|on hold|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|(?:held|stopped|waiting) (?:at|by|in) customs|re-?delivery (?:fee|charge))\b/i,
+    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be delivered|couldn['’]?t be delivered|on hold|(?:is|are|been|being) held|(?:customs|clearance|release|handling) (?:fee|charge)|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|(?:held|stopped|waiting) (?:at|by|in) customs|re-?delivery (?:fee|charge))\b/i,
     needs: ["web_link", "lookalike_link", "risky_tld", "short_link", "ip_link", "unusual_payment"],
   },
   {
