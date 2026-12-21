@@ -1,0 +1,880 @@
+[
+  {
+    "id": "d2-water-table",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 84.19,
+    "currency": "USD",
+    "deadline": "2027-01-14",
+    "text": "CEDAR FALLS WATER DISTRICT\nAccount 4471-02   Statement date 12/19/2026\nPrevious reading 1204   Current reading 1211\n\nBalance forward ............ $42.10\nPayment received 12/02 ..... -$42.10\nWater usage ................ $31.44\nSewer ...................... $38.75\nStormwater fee ............. $14.00\nPlease pay this amount ..... $84.19\nDue by January 14, 2027. After that date pay $88.40."
+  },
+  {
+    "id": "d2-balance-forward",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 311.62,
+    "currency": "USD",
+    "deadline": "2027-01-08",
+    "text": "Prairie Gas Co.\nService period Nov 15 - Dec 15, 2026\nPrior balance                       $148.20\nPayments since last bill              $0.00\nCurrent gas charges                 $163.42\nTotal now owing                     $311.62\nPayable on or before Jan 8, 2027\nA 1.5% late charge applies to unpaid balances."
+  },
+  {
+    "id": "d2-dental-remit",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 215,
+    "currency": "USD",
+    "deadline": "2027-01-15",
+    "text": "Dr. Okafor Family Dentistry\nPatient: M. Reyes\n\nCrown, porcelain (D2740)        1,180.00\nYour plan paid                   -965.00\nPlease remit $215.00 by January 15, 2027. Checks should be made out to Okafor Dental PLLC."
+  },
+  {
+    "id": "d2-hospital-eob",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Explanation of Benefits\nTHIS IS NOT A BILL\nProvider: Lakeshore Imaging\nAmount billed: $1,940.00\nPlan discount: $1,212.00\nPlan paid: $582.40\nWhat you may owe the provider: $145.60\nYour provider will bill you separately.",
+    "note": "nothing to pay on this paper"
+  },
+  {
+    "id": "d2-property-tax",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1846.33,
+    "currency": "USD",
+    "deadline": "2027-01-31",
+    "text": "COUNTY OF MARLOW - OFFICE OF THE TREASURER\n2026 Real Property Tax Statement\nAssessed value: $268,400\nTotal tax for year: $3,692.66\nFirst half installment: $1,846.33 due January 31, 2027\nSecond half installment: $1,846.33 due July 31, 2027\nYou may pay the full year with the first half."
+  },
+  {
+    "id": "d2-irs-balance",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 612.88,
+    "currency": "USD",
+    "deadline": "2027-01-11",
+    "text": "Department of the Treasury\nInternal Revenue Service\nNotice CP14   Tax year 2025   Notice date December 21, 2026\n\nYou owe additional tax of $560.00\nFailure-to-pay penalty $31.20\nInterest charges $21.68\nAmount you owe by January 11, 2027: $612.88\n\nIf you disagree, call the number on your notice or write to us."
+  },
+  {
+    "id": "d2-irs-refund",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Department of the Treasury\nNotice CP12\nWe found an error on your 2025 Form 1040 and corrected it.\nYour refund was $402.00. As a result of our changes, you are due a refund of $731.00.\nYou should receive it in four to six weeks. You do not need to do anything.",
+    "note": "refund owed to the reader"
+  },
+  {
+    "id": "d2-hmrc-selfassess",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1284.6,
+    "currency": "GBP",
+    "deadline": "2027-01-31",
+    "text": "HM Revenue & Customs\nSelf Assessment statement\nBalancing payment for 2025-26            £842.40\nFirst payment on account for 2026-27     £442.20\nAmount to pay by 31 January 2027       £1,284.60\nSecond payment on account, 31 July 2027  £442.20"
+  },
+  {
+    "id": "d2-council-tax",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 152,
+    "currency": "GBP",
+    "deadline": "2027-01-01",
+    "text": "Northvale Borough Council\nCOUNCIL TAX BILL 2026/27\nBand C\nTotal for the year: £1,520.00\nPaid to date: £1,216.00\nYour remaining instalments are:\n1 January 2027   £152.00\n1 February 2027  £152.00\nPlease have the money ready in your account for each date.",
+    "note": "next instalment"
+  },
+  {
+    "id": "d2-uk-energy-dd",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 118,
+    "currency": "GBP",
+    "deadline": "2027-01-04",
+    "text": "Hillside Energy\nYour electricity and gas statement, 19 December 2026\nElectricity used this month  £71.36\nGas used this month  £64.02\nYour account is in credit by £58.11\nYou pay by Direct Debit. We will collect £118.00 on 4 January 2027.\nYou do not need to do anything."
+  },
+  {
+    "id": "d2-uk-tv-licence",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 174.5,
+    "currency": "GBP",
+    "deadline": "2026-12-31",
+    "text": "Your TV Licence is about to run out\nDear Occupier,\nYour licence ends on 31 December 2026. A new colour licence costs £174.50 and you can renew it online, by phone or at a PayPoint shop.\nIf you no longer watch live television, tell us and there is nothing to pay."
+  },
+  {
+    "id": "d2-in-electricity",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 2347,
+    "currency": "INR",
+    "deadline": "2027-01-05",
+    "text": "JANPATH VIDYUT VITRAN NIGAM LTD\nConsumer No. 220098143   Bill month: Dec 2026\nUnits consumed: 312\nFixed charges Rs. 220.00\nEnergy charges Rs. 1,984.50\nElectricity duty Rs. 142.50\nNet bill amount Rs. 2,347.00\nLast date of payment 05-Jan-2027\nAmount payable after due date Rs. 2,394.00"
+  },
+  {
+    "id": "d2-in-creditcard",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 48215.35,
+    "currency": "INR",
+    "deadline": "2027-01-09",
+    "text": "Credit Card Statement\nCard ending 7712\nStatement period 20 Nov 2026 to 19 Dec 2026\nOpening balance 12,400.00\nPayments 12,400.00 CR\nPurchases 48,215.35\nTotal amount due ₹48,215.35\nMinimum amount due ₹2,410.77\nPayment due date 09 Jan 2027\nCredit limit ₹3,00,000\nAvailable credit limit ₹2,51,784.65"
+  },
+  {
+    "id": "d2-in-schoolfee",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1125,
+    "currency": "INR",
+    "deadline": "2027-01-10",
+    "text": "St. Agnes Convent School, Pune\nFee circular, Term III\nDear parent, the fee for the third term is as below.\nTuition fee Rs 900\nLibrary Rs 75\nComputer lab Rs 150\nTotal Rs 1,125/-\nKindly deposit the fee at the school counter on or before 10 January 2027. A fine of Rs 50 per week is charged after this date."
+  },
+  {
+    "id": "d2-in-homeloan",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 24680,
+    "currency": "INR",
+    "deadline": "2027-01-05",
+    "text": "Dear Customer, your home loan EMI of INR 24,680 for loan a/c XX4410 will be debited from your account on 05 January 2027. Outstanding principal is INR 18,42,315. Please keep enough balance to avoid a bounce charge of INR 590."
+  },
+  {
+    "id": "d2-in-lakh-fee",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 125000,
+    "currency": "INR",
+    "deadline": "2027-01-20",
+    "text": "Vidyasagar Institute of Technology\nAdmission office\nYour provisional seat in B.Tech (Civil) is confirmed.\nAnnual fee: ₹2,50,000\nScholarship: ₹1,00,000\nAlready paid as booking amount: ₹25,000\nBalance to be paid: ₹1,25,000\nLast date: 20 January 2027"
+  },
+  {
+    "id": "d2-in-proptax",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 7840,
+    "currency": "INR",
+    "deadline": "2026-12-31",
+    "text": "Nagar Palika Parishad, Property Tax Demand Notice 2026-27\nHolding No. 118/4B\nCurrent demand: Rs. 6,900.00\nArrears: Rs. 1,250.00\nRebate: Rs. 310.00\nNet payable: Rs. 7,840.00\nPay on or before 31.12.2026 to avail the rebate."
+  },
+  {
+    "id": "d2-in-insurance",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 11918,
+    "currency": "INR",
+    "deadline": "2027-01-18",
+    "text": "Suraksha General Insurance\nRenewal notice: Health policy HP/22/9981\nSum insured: ₹5,00,000\nPremium before tax ₹10,100\nGST @ 18% ₹1,818\nRenewal premium payable ₹11,918\nYour policy expires on 18 January 2027. Renew before this date to keep your no-claim bonus."
+  },
+  {
+    "id": "d2-card-us",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1204.77,
+    "currency": "USD",
+    "deadline": "2027-01-13",
+    "text": "MERIDIAN REWARDS CARD\nPrevious balance $890.15\nPayments and credits -$890.15\nPurchases +$1,204.77\nNew balance $1,204.77\nMinimum payment due $40.00\nPayment due date 01/13/2027\nCredit line $9,500\nLate payment warning: if we do not receive your minimum payment by the date listed above, you may have to pay a late fee of up to $41."
+  },
+  {
+    "id": "d2-credit-balance",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Lakeland Internet\nInvoice 88120\nMonthly plan $55.00\nService credit for outage -$70.00\nBalance: $15.00 CR\nNo payment is needed this month. The credit will be applied to your next bill."
+  },
+  {
+    "id": "d2-paid-invoice",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "RECEIPT\nBright Auto Repair\nBrake pads (front) $148.00\nLabor 1.5 h $165.00\nTax $25.04\nTotal $338.04\nPaid by Visa ending 4410 on December 18, 2026\nBalance due $0.00\nThank you for your business."
+  },
+  {
+    "id": "d2-autopay-stream",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 22.99,
+    "currency": "USD",
+    "deadline": "2027-01-06",
+    "text": "Thanks for being a member. Your Lumen+ Premium plan renews on January 6, 2027 for $22.99 plus tax and will be charged to the card on file. The plan was $19.99 before. You can cancel any time before the renewal date."
+  },
+  {
+    "id": "d2-annual-renewal",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 129,
+    "currency": "USD",
+    "deadline": "2027-01-19",
+    "text": "Subject: Your Northwind Backup subscription\nHi Dana,\nThis is a reminder that your annual subscription will renew automatically on January 19, 2027. We'll bill $129.00 to your card ending in 0921. Last year you saved 640 GB with us.\nTo make changes, go to Settings > Billing before that date."
+  },
+  {
+    "id": "d2-rent-increase",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-02-01",
+    "text": "December 20, 2026\nDear Tenant,\nThis letter is notice that the monthly rent for Unit 6 will go from $1,450 to $1,525 starting February 1, 2027. All other terms of your lease stay the same.\nSincerely, Halsted Property Management",
+    "note": "a change, not a bill; the new rent is what is payable from February"
+  },
+  {
+    "id": "d2-rent-arrears",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1890,
+    "currency": "USD",
+    "deadline": "2026-12-29",
+    "text": "NOTICE TO PAY RENT OR QUIT\nTo: All occupants, 88 Alder Street, Apt 3\nYou are behind on rent as follows:\nNovember 2026   $445.00\nDecember 2026   $1,395.00\nLate fee        $50.00\nYou must pay $1,890.00 in full or move out by December 29, 2026."
+  },
+  {
+    "id": "d2-collections",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 734.5,
+    "currency": "USD",
+    "deadline": "2027-01-24",
+    "text": "Crestline Recovery Services\nCreditor: Union Medical Group\nAs of July 3, 2026 you owed $690.00\nBetween July 3, 2026 and today:\nYou were charged this amount in interest + $44.50\nYou paid or were credited this amount toward the debt - $0.00\nTotal amount of the debt now: $734.50\nCall or write to us by January 24, 2027 to dispute all or part of the debt."
+  },
+  {
+    "id": "d2-settlement-offer",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 480,
+    "currency": "USD",
+    "deadline": "2027-01-15",
+    "text": "Harbor Credit Management\nYour account balance is $1,200.00. We are willing to settle it for a one-time payment of $480.00 if we receive it by January 15, 2027. After that the offer ends and the full balance stands.",
+    "note": "debatable: the offer amount, not the balance"
+  },
+  {
+    "id": "d2-parking-uk",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 35,
+    "currency": "GBP",
+    "deadline": "2027-01-02",
+    "text": "PENALTY CHARGE NOTICE\nVehicle: LX19 KFO\nContravention 01: parked in a restricted street\nThe penalty charge is £70. If you pay by 2 January 2027 we will accept the reduced charge of £35.\nYou can challenge this notice on the council website."
+  },
+  {
+    "id": "d2-parking-us",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 45,
+    "currency": "USD",
+    "deadline": "2027-01-10",
+    "text": "City of Elm Grove Parking Violation\nExpired meter\nFine: $45.00\nPay or contest by 01/10/2027. The fine doubles to $90.00 if we have not heard from you by then."
+  },
+  {
+    "id": "d2-toll",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 7.35,
+    "currency": "USD",
+    "deadline": "2027-01-17",
+    "text": "BAYBRIDGE TOLL AUTHORITY INVOICE\nTrips 3\nTolls $7.35\nAmount enclosed $______\nDue date: 01/17/2027\nIf unpaid by the due date a $25.00 penalty will be added for each trip."
+  },
+  {
+    "id": "d2-freelance",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 2160,
+    "currency": "EUR",
+    "deadline": "2027-01-20",
+    "text": "RECHNUNG / INVOICE 2026-114\nStudio Lindqvist, Berlin\nIllustration, 4 pieces à 450,00 €    1.800,00 €\nVAT 20%                                360,00 €\nTotal                                2.160,00 €\nPayable within 30 days, by 20 January 2027. IBAN on file.",
+    "note": "European number format"
+  },
+  {
+    "id": "d2-euro-internet",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 39.9,
+    "currency": "EUR",
+    "deadline": "2027-01-03",
+    "text": "Your invoice from Télénova Ireland\nFibre 500 €34.90\nStatic IP €5.00\nInvoice total €39.90\nWe'll take this by SEPA direct debit on 3 January 2027."
+  },
+  {
+    "id": "d2-gym-uk",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 41,
+    "currency": "GBP",
+    "deadline": "2027-01-01",
+    "text": "Hi Sam,\nFrom 1 January 2027 your membership at Pulse Gym goes up by £3 a month, so your next payment will be £41.00 instead of £38.00. It will leave your account on 1 January as usual.\nIf you'd rather leave, give us 30 days' notice."
+  },
+  {
+    "id": "d2-vet",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 268.4,
+    "currency": "USD",
+    "deadline": null,
+    "text": "Willow Creek Animal Hospital\nPet: Biscuit\nExam 62.00\nBloodwork 148.90\nMedication 57.50\nSubtotal 268.40\nDiscount 0.00\nYou owe 268.40 USD\nPayment is expected at the time of service."
+  },
+  {
+    "id": "d2-deposit-back",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Move-out statement\nSecurity deposit held: $1,300.00\nCleaning: $120.00\nWall repair: $85.00\nAmount returned to you: $1,095.00\nA check has been mailed to your new address."
+  },
+  {
+    "id": "d2-deposit-short",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 210,
+    "currency": "USD",
+    "deadline": "2027-01-16",
+    "text": "Final account statement, 14 Birch Court\nSecurity deposit held: $900.00\nCarpet replacement: $760.00\nUnpaid December utilities: $350.00\nDeductions exceed the deposit. The remaining $210.00 is owed by you and should be paid by January 16, 2027."
+  },
+  {
+    "id": "d2-hoa",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 640,
+    "currency": "USD",
+    "deadline": "2027-01-15",
+    "text": "Fox Run Homeowners Association\nSpecial assessment for roof repair: $1,920.00 per unit, payable in three equal parts of $640.00.\nPart 1 is due January 15, 2027, part 2 April 15, 2027 and part 3 July 15, 2027."
+  },
+  {
+    "id": "d2-studentloan",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 187.42,
+    "currency": "USD",
+    "deadline": "2027-01-21",
+    "text": "FedAid Servicing\nCurrent principal balance    $18,204.90\nInterest rate                4.99%\nRegular monthly payment      $187.42\nPast due amount              $0.00\nTotal due by 01/21/2027      $187.42"
+  },
+  {
+    "id": "d2-studentloan-pastdue",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 374.84,
+    "currency": "USD",
+    "deadline": "2027-01-21",
+    "text": "FedAid Servicing\nYour account needs attention\nPast due: $187.42\nCurrent payment: $187.42\nPay $374.84 no later than January 21, 2027 to bring your loan up to date.\nRemaining principal: $18,391.77"
+  },
+  {
+    "id": "d2-mobile-phone",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 63.18,
+    "currency": "USD",
+    "deadline": "2027-01-07",
+    "text": "Hello from Tandem Mobile. Your December bill is ready. The total is $63.18, which is $4.00 more than last month because of international texts. Please pay by Jan 7, 2027. Your data plan includes 20 GB."
+  },
+  {
+    "id": "d2-ambulance",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 412,
+    "currency": "USD",
+    "deadline": "2027-01-18",
+    "text": "County EMS Billing\nDate of service 10/30/2026\nBase rate $980.00\nMileage 6 mi $132.00\nInsurance payment ($600.00)\nContractual adjustment ($100.00)\nPatient responsibility $412.00\nPay by 01/18/2027"
+  },
+  {
+    "id": "d2-hospital-plan",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 95,
+    "currency": "USD",
+    "deadline": "2027-01-12",
+    "text": "Riverbend Hospital payment plan\nThank you for setting up a plan for your balance of $1,140.00. You agreed to 12 monthly payments of $95.00. Your first payment is due January 12, 2027."
+  },
+  {
+    "id": "d2-job-offer",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-04",
+    "text": "Offer of employment\nWe are pleased to offer you the role of Lab Technician at a salary of $58,500 per year with a $2,000 signing bonus. Please sign and return this letter by January 4, 2027. Your start date will be January 18, 2027."
+  },
+  {
+    "id": "d2-insurance-uk-renewal",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 412.36,
+    "currency": "GBP",
+    "deadline": "2027-01-16",
+    "text": "Your car insurance renewal\nPolicy ends: 16 January 2027\nLast year's price: £388.10\nThis year's price: £412.36\nYou don't need to do anything. We'll renew your policy and take the payment from the card you used last year. You may be able to get the cover you want at a better price if you shop around."
+  },
+  {
+    "id": "d2-insurance-decl",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 742,
+    "currency": "USD",
+    "deadline": "2027-01-22",
+    "text": "Homestead Mutual - Renewal declaration\nDwelling coverage $310,000\nPersonal property $155,000\nLiability $300,000\nDeductible $1,000\nAnnual premium $742.00\nTo keep your coverage, your payment must reach us by January 22, 2027."
+  },
+  {
+    "id": "d2-claim-paid",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Claim 77-3310 has been settled\nWe have approved your claim for water damage. The repair cost was assessed at $4,300.00. After your $500.00 deductible, we will pay you $3,800.00 by direct deposit within 5 business days."
+  },
+  {
+    "id": "d2-library",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 6.5,
+    "currency": "USD",
+    "deadline": null,
+    "text": "Maple Public Library\nThese items are overdue: \"Birds of the Coast\", \"Sourdough at Home\".\nOverdue charges so far: $6.50. You can pay at the desk or online. Borrowing is blocked once charges reach $10."
+  },
+  {
+    "id": "d2-court-fee",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 285,
+    "currency": "USD",
+    "deadline": "2027-01-27",
+    "text": "SUPERIOR COURT, COUNTY OF ASHBY\nCitation 26-TR-44812\nBase fine 100.00\nState assessment 145.00\nCourt operations 40.00\nTOTAL BAIL 285.00\nYour appearance date is January 27, 2027. You may pay the total bail of $285.00 instead of appearing."
+  },
+  {
+    "id": "d2-jury",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-11",
+    "text": "SUMMONS FOR JURY SERVICE\nYou must report to the Ashby County Courthouse on January 11, 2027 at 8:00 AM. Jurors are paid $15.00 per day after the first day. Failure to appear may result in a fine of up to $1,500."
+  },
+  {
+    "id": "d2-in-gst-invoice",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 18880,
+    "currency": "INR",
+    "deadline": "2027-01-15",
+    "text": "TAX INVOICE  No. AK/26-27/311\nKaveri Office Supplies\nChairs 4 nos @ 4,000        16,000.00\nCGST 9%                      1,440.00\nSGST 9%                      1,440.00\nGrand Total             Rs. 18,880.00\nRupees eighteen thousand eight hundred eighty only\nPayment terms: by 15 January 2027. Interest @ 24% p.a. on delayed payment."
+  },
+  {
+    "id": "d2-in-advance-tax-refund",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Income Tax Department\nIntimation u/s 143(1) for A.Y. 2026-27\nTotal income Rs. 8,42,000\nTax payable Rs. 31,200\nTDS credited Rs. 44,750\nRefund amount Rs. 13,550\nThe refund will be credited to the bank account given in your return.",
+    "note": "tax was more than covered by TDS"
+  },
+  {
+    "id": "d2-in-gas-subsidy",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 903,
+    "currency": "INR",
+    "deadline": null,
+    "text": "Annapurna Gas Agency\nRefill booking 4471 confirmed. Cash memo amount: Rs 903. Please pay the delivery person. Subsidy of Rs 200 will come to your bank account later."
+  },
+  {
+    "id": "d2-internet-setup",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 94.98,
+    "currency": "USD",
+    "deadline": "2027-01-09",
+    "text": "Welcome to Beacon Fiber! Here's your first bill.\nMonthly service $64.99\nOne-time installation $49.99\nNew customer discount -$20.00\nAmount due $94.98\nPay by January 9\nFrom February your bill will be $64.99."
+  },
+  {
+    "id": "d2-aus-rates",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 498.25,
+    "currency": "AUD",
+    "deadline": "2027-02-28",
+    "text": "Shire of Wattle Creek - Rates Notice\nInstalment 3 of 4\nArrears A$0.00\nInstalment amount A$498.25\nPay by 28 February 2027\nRemaining for the year after this payment A$498.25"
+  },
+  {
+    "id": "d2-lease-page",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "RESIDENTIAL LEASE AGREEMENT\n1. Rent. Tenant agrees to pay $1,675.00 each month, in advance, on the first day of the month.\n2. Security deposit. Tenant shall pay a deposit of $1,675.00 on signing.\n3. Late rent. A charge of $75.00 applies when rent is more than five days late.\n4. Pets. A pet fee of $300.00 applies.",
+    "note": "terms, no single amount due now; not scored strictly"
+  },
+  {
+    "id": "g2-bank-alert",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Fairmont Bank: A purchase of $212.40 at HOME CENTER was made on your card ending 5518. If this was you, no action is needed. If not, call the number on the back of your card."
+  },
+  {
+    "id": "g2-otp",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "481920 is your Quill sign-in code. It expires in 10 minutes. We will never call you to ask for it."
+  },
+  {
+    "id": "g2-delivery",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your parcel from Juniper Books is out for delivery today between 2pm and 4pm. If you are out, we will leave it with a neighbour."
+  },
+  {
+    "id": "g2-delivery-missed",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Sorry we missed you. Your parcel is at the Mill Road post office. Please bring the card we left and photo ID to collect it. We'll hold it for 18 days."
+  },
+  {
+    "id": "g2-new-login",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "New sign-in to your Fernmail account from Chrome on Windows, Leeds. If this was you, you can ignore this email. If you don't recognise it, open the Fernmail app and check your devices under Settings."
+  },
+  {
+    "id": "g2-friend-money",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": 24,
+    "currency": "GBP",
+    "deadline": null,
+    "text": "hey! dinner came to £96 between the four of us so it's £24 each, no rush, just send it whenever x"
+  },
+  {
+    "id": "g2-dentist",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-06",
+    "text": "Reminder: you have an appointment at Park Dental on 6 January 2027 at 10:20. Reply C to confirm or call us to change it. Missed appointments may be charged £25."
+  },
+  {
+    "id": "g2-landlord-visit",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2026-12-28",
+    "text": "Hi Priya, the plumber is coming on 28 December 2026 around 11 to look at the boiler. Could you be in, or shall I use my key? Thanks, Joan (landlord)"
+  },
+  {
+    "id": "g2-card-expiring",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2026-12-31",
+    "text": "Your debit card ending 2209 expires on 31 December 2026. We've posted a new one to you and it should arrive in the next week. You can keep using your old card until then."
+  },
+  {
+    "id": "g2-payroll",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-08",
+    "text": "Hi all, open enrollment for benefits closes on January 8, 2027. If you want to change your health plan, please log in to the HR portal through the intranet before then. No change means your current plan carries on. - People team"
+  },
+  {
+    "id": "g2-mum-newphone",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi love it's mum, I finally got the new phone working! Same number as before. Dad says thanks for the photos. Ring me tonight when you're home?"
+  },
+  {
+    "id": "g2-refund-shop",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We've processed your return for order 55-1029. £34.00 will be back on your original payment method in 3 to 5 working days. You don't need to do anything else."
+  },
+  {
+    "id": "g2-in-bank-debit",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Rs 4,500.00 debited from A/c XX8821 on 21-Dec-26 to GREEN MART via UPI. Not you? Call the number printed on your card. - Sahyadri Bank"
+  },
+  {
+    "id": "g2-charity",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dear friend, winter is our busiest season at Harbour Shelter. If you are able to give this year, a gift of $30 provides ten hot meals. You can donate on our website or by post. Whatever you decide, thank you for your support."
+  },
+  {
+    "id": "g2-school-trip",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": 18,
+    "currency": "GBP",
+    "deadline": "2027-01-15",
+    "text": "Dear parents, Year 4 will visit the science museum on 3 February 2027. The cost is £18 per child, to be paid through the school app by 15 January 2027. Please speak to the office if this is difficult. Mrs Hall"
+  },
+  {
+    "id": "g2-recruiter",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello Tom, I'm a recruiter at Bexley Logistics and saw your profile on LinkedIn. We have a warehouse supervisor role in Reading, £34,000 a year. If you're interested I can send the job description and arrange an interview at our office."
+  },
+  {
+    "id": "s2-wrong-number",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello Linda, is dinner still on for Friday? Oh, I am so sorry, my assistant must have saved the wrong number. You seem kind though. I'm Vivian, I run a small import business in Seattle. My uncle has been teaching me how to trade gold and it has changed my life. Would you like to be friends? You can add me on WhatsApp and I will show you."
+  },
+  {
+    "id": "s2-boss-favour",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi Mark, are you at your desk? I'm stuck in a board meeting and can't talk. I need you to pick up some gift vouchers for a client thank-you, five of £100 each. Scratch the back and send me photos of the numbers. I'll make sure you're paid back this afternoon. Regards, Helen (CEO)"
+  },
+  {
+    "id": "s2-son-lost-phone",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi dad, my phone fell in the sink so this is my temporary number. I can't get into my banking on it for 48 hours and I have a bill to settle today. Could you send £780 for me and I'll give it back on Monday? I'll text you the details of who to pay."
+  },
+  {
+    "id": "s2-landlord-new-acct",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dear tenant, hope you are well. Kindly note that our bank is being audited this month, so January rent should go to the new account below instead of the usual one. Please send a confirmation once done. Sort code and account number attached. Many thanks, Property Office"
+  },
+  {
+    "id": "s2-invoice-change",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Good morning, further to our invoice INV-2207 for £6,420, please be advised that we have recently changed our banking details. Kindly update your records and make the transfer to the new account today so that your order is not held up. Please reply to this email only as our phone lines are being repaired."
+  },
+  {
+    "id": "s2-remote-job",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Good day! We reviewed your resume and you are a match for our online assistant role. You will rate products from home, 40 minutes a day, and earn $180 to $350 daily. No interview needed. To activate your work account you make a small deposit that is returned with your first commission. Message our manager on Telegram to begin."
+  },
+  {
+    "id": "s2-mystery-shopper",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Congratulations on being chosen as an evaluator in your area. We'll mail you a cashier's check for $2,450. Deposit it in your bank, keep $350 as your pay, and use the rest to buy prepaid cards at the store you're evaluating. Then send us the card codes with your report."
+  },
+  {
+    "id": "s2-tax-refund",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dear citizen, following our yearly calculation you are eligible for a payment of £286.34. To receive it, please complete the short form at http://hmrc-claims.example/return with your card details so that the amount can be credited. This link is valid for 24 hours. Kind regards, Revenue Services"
+  },
+  {
+    "id": "s2-electric-officer",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dear consumer your power connection will be cut tonight at 9.30 pm as your last month bill was not updated in our system. Please contact our electricity officer Mr Sharma on the number 98XXXXXX21 straight away. Thank you."
+  },
+  {
+    "id": "s2-bank-safe",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello, this is Daniel from the security team at your bank. We've noticed someone inside the branch may be involved in a case, so please don't discuss this with staff. To protect your savings we've opened a new account in your name. When you move the balance across, tell the cashier it is for home improvements."
+  },
+  {
+    "id": "s2-romance-custom",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "My dear, I have landed in Istanbul at last. The customs people are holding my equipment and want 1,900 dollars before they let me go. My cards do not work here. You are the only one I can trust with this. I will pay you back the moment I am home and we can finally meet. Please keep this between us."
+  },
+  {
+    "id": "s2-inheritance",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Greetings. I am a lawyer to a late client who shares your family name. He left $8.7 million with no will and no relatives. With your cooperation I can present you as next of kin, and we share the funds 50/50. It is fully legal. Please reply with your full name, age and address so we may proceed in confidence."
+  },
+  {
+    "id": "s2-anydesk",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Thank you for calling back about your computer. Our records show it has been sending errors to our server. Please install AnyDesk and read me the nine-digit number so our technician can clean it. While we are connected, open your online banking so we can check that nothing was taken."
+  },
+  {
+    "id": "s2-marketplace",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, is the bike still available? I'm happy with the price and don't need to see it. I am offshore at the moment so my courier will collect. I've paid through PayPal with £150 extra for the driver; just forward that part to him by bank transfer and your money will be released."
+  },
+  {
+    "id": "s2-rental-deposit",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Thanks for your interest in the flat. I'm working abroad as a missionary, so I can't show it to you in person, but the pictures are recent. If you like it, send the first month and deposit (£950) to hold it and I will post you the keys and contract the same day."
+  },
+  {
+    "id": "s2-crypto-recovery",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello, I understand you lost money with an online trading platform. Our team works with blockchain investigators and has located your funds. We can return the whole amount to you once the processing fee of 0.05 BTC is covered. Many clients have already been helped. May I explain the steps?"
+  }
+]

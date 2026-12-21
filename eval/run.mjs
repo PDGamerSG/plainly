@@ -5,6 +5,7 @@
  *   npm run eval -- --show            dev split, plus each dev item that missed
  *   npm run eval -- --split all       both splits, aggregates only
  *   npm run eval -- --split all --out eval/final.json
+ *   npm run eval -- --set dev2 --show another set in this folder, all of it open
  *
  * The test split is held out: this script never prints its items, only totals.
  * It runs the TypeScript sources directly (Node 22.18+ strips the types), so it
@@ -41,6 +42,7 @@ const NOW = new Date(2026, 11, 22, 12);
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const split = option("--split") ?? "dev";
+const set = option("--set") ?? "corpus";
 const out = option("--out");
 const show = args.includes("--show");
 if (!["dev", "test", "all"].includes(split)) throw new Error("--split must be dev, test or all");
@@ -83,7 +85,7 @@ function score(rows) {
   };
 }
 
-const corpus = JSON.parse(readFileSync(path.join(root, "eval/corpus.json"), "utf8"));
+const corpus = JSON.parse(readFileSync(path.join(root, "eval", `${set}.json`), "utf8"));
 const rows = corpus
   .filter((i) => split === "all" || i.split === split)
   .map((item) => {
