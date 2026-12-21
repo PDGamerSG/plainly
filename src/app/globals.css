@@ -226,3 +226,17 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The one-page sheet prints on its own. */
+@media print {
+  html[data-print="sheet"] body > :not(#print-sheet) {
+    display: none !important;
+  }
+  html[data-print="sheet"] #print-sheet {
+    display: block;
+    zoom: 1.2;
+  }
+  @page {
+    margin: 14mm;
+  }
+}

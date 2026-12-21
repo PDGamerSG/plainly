@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Copy, PhoneCall, Plus, Trash2 } from "lucide-react";
+import { Copy, FileText, Mail, PhoneCall, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { todayIso, type Analysis } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { callLogKey, callScript, formatLogForCopy, type CallLogEntry } from "@/lib/call-script";
+import { callConfirmation } from "@/lib/letters";
 import { useUiLang } from "@/lib/i18n";
 import { ReportSection } from "./report-section";
 import { Rehearsal } from "@/components/practice/rehearsal";
@@ -25,6 +26,7 @@ const CS = {
     copy: "Copy script", copied: "Script copied",
     log: "Call log", date: "Date", who: "Who you spoke to", ref: "Reference number", notes: "What they said or agreed",
     add: "Add to log", empty: "No calls logged yet.", copyLog: "Copy log", logCopied: "Log copied", stored: "Saved on this device only.",
+    write: "Put it in writing", writeWhy: "Send this the same day. It gives you a dated record of what was agreed.", subject: "Subject", letter: "Your message", email: "Open in email", copyLetter: "Copy", letterCopied: "Message copied", remove: "Delete",
   },
   hi: {
     title: "फ़ोन स्क्रिप्ट और कॉल रिकॉर्ड",
@@ -36,6 +38,7 @@ const CS = {
     copy: "स्क्रिप्ट कॉपी करें", copied: "स्क्रिप्ट कॉपी हो गई",
     log: "कॉल रिकॉर्ड", date: "तारीख", who: "किससे बात हुई", ref: "संदर्भ नंबर", notes: "उन्होंने क्या कहा या क्या तय हुआ",
     add: "रिकॉर्ड में जोड़ें", empty: "अभी कोई कॉल दर्ज नहीं।", copyLog: "रिकॉर्ड कॉपी करें", logCopied: "रिकॉर्ड कॉपी हो गया", stored: "सिर्फ़ इसी डिवाइस पर सेव।",
+    write: "लिखकर पक्का करें", writeWhy: "इसे उसी दिन भेजें। इससे तय हुई बात का तारीख के साथ सबूत रहता है। संदेश अंग्रेज़ी में है, ताकि कंपनी समझ सके।", subject: "विषय", letter: "आपका संदेश", email: "ईमेल में खोलें", copyLetter: "कॉपी करें", letterCopied: "संदेश कॉपी हो गया", remove: "हटाएँ",
   },
 };
 
@@ -156,17 +159,56 @@ export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeK
                     type="button"
                     onClick={() => writeLog(key, entries.filter((x) => x.id !== e.id))}
                     className="rounded p-1 text-muted-foreground opacity-0 group-hover:opacity-100 hover:bg-muted focus:opacity-100 [@media(hover:none)]:opacity-100"
-                    aria-label="Delete"
+                    aria-label={L.remove}
                   >
                     <Trash2 className="size-3.5" />
                   </button>
                 </div>
                 {e.notes && <p className="mt-1 whitespace-pre-line text-pretty">{e.notes}</p>}
+                <InWriting analysis={analysis} call={e} />
               </li>
             ))}
           </ul>
         )}
       </div>
     </ReportSection>
+  );
+}
+
+/** Turns a logged call into a short confirmation message, so there is a record of what was agreed. */
+function InWriting({ analysis, call }: { analysis: Analysis; call: CallLogEntry }) {
+  const L = CS[useUiLang()];
+  const [mail, setMail] = useState<{ subject: string; body: string }>();
+  if (!mail) {
+    return (
+      <Button variant="outline" size="sm" className="mt-3 print:hidden" onClick={() => setMail(callConfirmation(analysis, call))}>
+        <FileText aria-hidden /> {L.write}
+      </Button>
+    );
+  }
+  return (
+    <div className="mt-3 space-y-2 border-t border-border pt-3 print:hidden">
+      <p className="text-muted-foreground text-pretty">{L.writeWhy}</p>
+      <Input value={mail.subject} onChange={(e) => setMail({ ...mail, subject: e.target.value })} aria-label={L.subject} />
+      <Textarea value={mail.body} onChange={(e) => setMail({ ...mail, body: e.target.value })} aria-label={L.letter} className="min-h-64" />
+      <div className="flex flex-wrap gap-2">
+        <a
+          className={buttonVariants({ size: "sm" })}
+          href={`mailto:?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.body)}`}
+        >
+          <Mail aria-hidden /> {L.email}
+        </a>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            navigator.clipboard.writeText(`${mail.subject}\n\n${mail.body}`);
+            toast.success(L.letterCopied);
+          }}
+        >
+          <Copy aria-hidden /> {L.copyLetter}
+        </Button>
+      </div>
+    </div>
   );
 }

@@ -66,3 +66,19 @@ test("a report survives a reload", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Wording from the AI.").first()).toBeVisible();
 });
+
+test("the one-page sheet and a written record of a call", async ({ page }) => {
+  await page.route("**/api/analyze", (route) => route.abort());
+  await page.goto("/app?sample=medical-bill");
+  await expect(page).toHaveURL(/\/report\//);
+  await page.getByRole("button", { name: "One-page sheet" }).click();
+  const sheet = page.getByRole("region", { name: "One page for the fridge" });
+  await expect(sheet.getByText("$3,768.00", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByPlaceholder("Who you spoke to").fill("Dana");
+  await page.getByPlaceholder("What they said or agreed").fill("No late fees while they check");
+  await page.getByRole("button", { name: "Add to log" }).click();
+  await page.getByRole("button", { name: "Put it in writing" }).click();
+  await expect(page.getByLabel("Your message")).toHaveValue(/I spoke with Dana[\s\S]*- No late fees while they check/);
+});

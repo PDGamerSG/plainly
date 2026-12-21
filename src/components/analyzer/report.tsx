@@ -55,6 +55,7 @@ import { DateTimeline, MoneyBreakdown, ReadabilityNote } from "./report-visuals"
 import { CallSection } from "./call-section";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
+import { OnePageSheet } from "./one-page-sheet";
 import { TrustedCheck } from "./trusted-check";
 import { useT, useUiLang, type MsgKey } from "@/lib/i18n";
 
@@ -200,6 +201,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           <Button variant="outline" size="sm" onClick={share} title={t("r.share")}>
             <Share2 aria-hidden /> <span className={LBL}>{t("r.share")}</span>
           </Button>
+          <OnePageSheet analysis={a} />
           <Button variant="outline" size="sm" onClick={() => window.print()} title={t("r.print")}>
             <Printer aria-hidden /> <span className={LBL}>{t("r.print")}</span>
           </Button>
