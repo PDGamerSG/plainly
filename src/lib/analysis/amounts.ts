@@ -43,13 +43,14 @@ const STATED_DUE = new RegExp(
 const MISSED = /\b(?:missed|unpaid|overdue|outstanding)\b[^.$₹£€]{0,40}\b(?:payment|instal?lments?|rent|bill|fee|premium|charge|invoice)s?(?: of| is|:)?\s*$/i;
 /** "Net tax payable: Rs. 14,320", "Rent owed: $2,310": the word right before the figure. */
 const DUE_WORD_LAST = /\b(?:payable|due|owed|owing|outstanding|to pay)\W*$/i;
-const BALANCE_LAST = /(?<!\b(?:available|avl\.?|account|current|ledger|savings|minimum) )\bbalance\W*$/i;
+const BALANCE_LAST = /(?<!\b(?:available|avl\.?|account|current|ledger|savings|minimum) )\bbalance(?: of (?:the |your )?(?:tax|fees?|account|charges?|rent|bill|payment|invoice)\b[^$₹£€\d]{0,30})?\W*$/i;
 const BILLED_LAST = /(?<!\b(?:loan|maturity|insured|approved|sanctioned|billed|refund) )\b(?:premium|fare|bill|amount|instal?lment)(?: is|:)?\s*$/i;
 const PAY_THIS = /(?<!\b(?:gross|net|take-home|base|back|sick|holiday|your) )\b(?:pay|remit|transfer|settle|send us)(?: us)?(?: (?:the|this|a))?(?: (?:total|full|amount|balance|sum|bill|fee))*(?: of)?\s*$/i;
-const BARE_TOTAL = /(?<!\bsub[- ]?)\b(?:grand |invoice |final )?total\b(?<!subtotal)(?: amount| cost| charges?)?(?: \(?(?:incl|including|inc)\b[^$₹£€]*)?\W*$/i;
+/** "Total", "Total dues", "Total for this quarter", "Total (incl. VAT)". */
+const BARE_TOTAL = /(?<!\bsub[- ]?)\btotal\b(?<!subtotal)(?:[ (]{1,2}(?!paid\b)[\w&'’.,-]{1,15}\)?){0,4}\W*$/i;
 
 /** A money word and a state word in the same label, in either order: "charges now outstanding", "remaining fee". */
-const MONEY_NOUN = "(?:amount|amt|balance|total|sum|payment|bill|charges?|fees?|dues|rent|tax|premium|cost|instal?lment|deposit|fine|invoice|contribution|emi|fare|tolls?|tuition)";
+const MONEY_NOUN = "(?:amount|amt|balance|total|sum|part|share|portion|rest|payment|bill|charges?|fees?|dues|rent|tax|premium|cost|instal?lment|deposit|fine|invoice|contribution|emi|fare|tolls?|tuition)";
 const DUE_STATE = "(?:due|owed|owing|payable|outstanding|to pay|to be paid|required|requested|demanded|remaining|unpaid|pending|overdue|left)";
 const NAMED_DUE = new RegExp(`\\b(?:${MONEY_NOUN}\\b[^.$₹£€]{0,30}\\b${DUE_STATE}|${DUE_STATE}\\b[^.$₹£€]{0,25}\\b${MONEY_NOUN})\\b[^.$₹£€]{0,15}$`, "i");
 /** "Please pay the full bail of": an order to the reader, with up to five words before the figure. */
@@ -78,8 +79,8 @@ const THRESHOLD = /\b(?:reach\w{0,3}|exceed\w{0,3}|over|above|below|under|(?:mor
 const SHARE_AFTER = /^\W{0,3}(?:each\b(?! (?:month|week|year|day))|per (?:person|child|head|pupil|student|family|household|flat|unit)\b)/i;
 /** Figures that describe the reader, the cover or the account. Nobody asks for these. */
 const NOT_A_PRICE =
-  /\b(?:cover(?:age)?|insured|liability|property|dwelling|contents|deductible|excess|limit|line|principal|loan|assessed|assessment|market|valu\w{1,6}|income|salary|wages?|earn\w{0,4}|bonus|gross|net pay|sanctioned|saved?|savings|discount|rebate|allowance|held|refund\w{0,3}|billed|gift|donat\w{1,4}|purchase|spent|spend|worth|points|credit|available|approved|settled|paid|compensation|scholarship|adjustment|pay you)\b[^.$₹£€]{0,25}$/i;
-const CREDIT_LINE = /\b(?:credit|discount|rebate|paid|payments?|received|adjustments?|scholarship|waiver|refund|subsidy|deposit|advance|concession|less|TDS)\b/i;
+  /\b(?:cover(?:age)?|insured|liability|property|dwelling|contents|deductible|excess|limit|line|principal|loan|assessed|assessment|market|valu\w{1,6}|income|salary|wages?|earn\w{0,4}|bonus|gross|net pay|sanctioned|saved?|savings|discount|rebate|allowance|held|refund\w{0,3}|billed|gift|donat\w{1,4}|purchase|spent|spend|worth|points|credit|available|approved|settled|paid|compensation|scholarship|adjustment|allowed|rate|pay you)\b[^.$₹£€]{0,25}$/i;
+const CREDIT_LINE = /\b(?:credit|discount|rebate|paid|payments?|received|adjustments?|scholarship|waiver|refund|subsidy|deposit|advance|concession|less|TDS|with(?:holding|held))\b/i;
 const MINIMUM = /\bmin(?:imum|\.)?\b/i;
 const CONDITIONAL = /\b(?:if|unless|up to|would|could|estimated|for example|e\.g\.|avoid|save|instead of|limit|credit (?:line|limit)|deductible|maximum)\b/i;
 const PENALTY = /\b(?:late|returned|re-?connection|bounce|cancell?ation|termination|joining|overdue|dishonou?r)\b[^.$₹£€]{0,30}\b(?:fee|charge|fine|penalty|surcharge)s?\b/i;
@@ -107,12 +108,12 @@ const ASKS_FOR_PAYMENT = /\b(?:(?:please|kindly|must|need to|should) (?:\w+ )?(?
 
 /** Looser signs that the reader has something to pay. Only used once no amount is named. */
 const READER_PAYS =
-  /\b(?:pay|payable|paying|(?:re)?payments?|instal?lments?|(?:to be|not been|not yet|needs? to be|must be) (?:paid|settled|cleared)|paid by|due|owe[ds]?|owing|overdue|arrears|remit|deposit the|renew(?:al|ed|s)?|settle|direct debit|bank transfer|(?:receive|reach(?:ed)?|with) (?:it|this|us)|needed|send (?:it|me|us|your (?:share|half)))\b/i;
+  /\b(?:pay|payable|paying|repayments?|payments? (?:by|on|before|is|was|are|must|should|will|due|plan|slip|has|did)|(?:your|our|first|next|monthly|of|full|this|make|arrange) (?:\w+ )?payments?|instal?lments?|(?:charge|fee|fine|cost|bill) (?:is|for)|(?:we|i) (?:ask for|require|need)|(?:to be|not been|not yet|needs? to be|must be) (?:paid|settled|cleared)|paid by|due|owe[ds]?|owing|overdue|arrears|remit|deposit the|renew(?:al|ed|s)?|settle|direct debit|bank transfer|(?:receive|reach(?:ed)?|with) (?:it|this|us|the balance|(?:your |the )?payment)|needed|send (?:it|me|us|your (?:share|half)))\b/i;
 /** Texts that name prices without asking for them: quotes, payslips, loan offers, order updates, alerts about money already spent. */
 const NOT_A_DEMAND =
-  /\b(?:estimate|quotation|quote|loan offer|borrow|fixed deposit|matur(?:es|ity)|payslip|pay ?stub|salary|wages?|offer of employment|jur(?:y|ors?)|donat(?:e|ion)|if you are able to give|(?:order|booking) (?:\S+ )?(?:has |is |was |been ){0,2}(?:confirmed|shipped|dispatched|placed|delivered)|loan (?:has been |is )?(?:sanctioned|approved)|(?:purchase|transaction|withdrawal) of|(?:debited|withdrawn|spent|credited) (?:from|at|on|to)|a\/c)\b/i;
+  /\b(?:no action (?:is )?(?:needed|required)|estimate|quotation|quote|loan offer|borrow|fixed deposit|matur(?:es|ity)|payslip|pay ?stub|salary|wages?|offer of employment|jur(?:y|ors?)|donat(?:e|ion)|if you are able to give|(?:order|booking) (?:\S+ )?(?:has |is |was |been ){0,2}(?:confirmed|shipped|dispatched|placed|delivered)|loan (?:has been |is )?(?:sanctioned|approved)|(?:purchase|transaction|withdrawal) of|(?:debited|withdrawn|spent|credited) (?:from|at|on|to)|a\/c)\b/i;
 /** A bank statement ends in the reader's own money. */
-const BANK_STATEMENT = /\bmoney (?:in|out)\b|\bwithdrawals?\b/i;
+const BANK_STATEMENT = /\bmoney (?:in|out)\b|\bwithdrawals?\b|\binterest (?:earned|added|paid to you)\b/i;
 /** Money coming the other way. */
 const REFUND_TO_READER =
   /\b(?:(?:you (?:are|will be)|you['’]re) (?:due|owed|entitled to|getting|receiving) (?:a |an )?(?:tax )?(?:refund|rebate)|refund (?:amount|due|payable|approved|of)|we (?:will|have|owe|are)(?: now)? ?(?:pay|sen[dt]|refund(?:ed|ing)?|credit(?:ed)?|return(?:ed|ing)?|paid|paying|sending)? you\b|we(?:['’]ll|['’]ve) (?:pay|sen[dt]|refund(?:ed)?|credit(?:ed)?|return(?:ed)?|paid) you\b|(?:returned|refunded|credited|payable|paid) (?:back )?to you\b|processed your (?:return|refund)|get (?:it|this|your deposit) back|back (?:on|to|in|into) your (?:original |bank )?(?:payment method|account|card))/gi;
@@ -233,7 +234,7 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
     else if (asksForPayment && price && ONE_OF_SEVERAL.test(near)) consider(f, SCHEDULED - 5, dates[0]);
     else if (asksForPayment && BALANCE_LAST.test(label)) consider(f, PLAIN_TOTAL + 10);
     else if (asksForPayment && price && sums.has(f)) consider(f, SUM);
-    else if (asksForPayment && (BARE_TOTAL.test(label) || ADDS_UP_BEFORE.test(near) || ADDS_UP_AFTER.test(after))) consider(f, PLAIN_TOTAL);
+    else if (asksForPayment && ((price && BARE_TOTAL.test(label)) || ADDS_UP_BEFORE.test(near) || ADDS_UP_AFTER.test(after))) consider(f, PLAIN_TOTAL);
     else if (asksForPayment && BILLED_LAST.test(label)) consider(f, PLAIN_TOTAL - 10);
     else if (price) leftOver.push(f);
   }
