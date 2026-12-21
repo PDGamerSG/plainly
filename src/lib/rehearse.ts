@@ -288,7 +288,7 @@ export function respond(a: Analysis, s: Scenario, state: CallState, line: string
   // Once the caller raises a real point, the representative pushes back one time. Holding firm is the practice.
   const point = fresh.find((g) => !["about", "writing", "record"].includes(g.id));
   if (point && !state.pushed) {
-    const due = dueItem(a);
+    const due = amountDue(a);
     return { state: { ...next, pushed: true }, reply: `${REPLY[point.id][lang]} ${(due ? PUSH.due(due) : PUSH.plain(""))[lang]}`, scripted: true };
   }
   const done = s.goals.every((g) => next.met.includes(g.id));

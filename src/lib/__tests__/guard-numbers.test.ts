@@ -17,7 +17,7 @@ const run = (ai: Partial<Ai>, language = "en") =>
       name: "anthropic",
       model: "test",
       json: async () =>
-        ({ docType: "medical_bill", title: "Hospital bill", summary: "A bill.", bottomLine: "Ask first.", actions: [], questions: [], additionalRisks: [], riskRewrites: [], deadlineLabels: [], ...ai }) as never,
+        ({ docType: "medical_bill", title: "Hospital bill", summary: "A bill.", bottomLine: "Ask first.", actions: [], questions: [], additionalRisks: [], riskRewrites: [], deadlineLabels: [], scamConcern: null, ...ai }) as never,
     },
     text,
     rules,
