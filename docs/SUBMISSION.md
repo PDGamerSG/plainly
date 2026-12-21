@@ -19,11 +19,11 @@ Copy each section into the matching Devpost field.
 
 ## Inspiration
 
-Most people have signed a lease, paid a hospital bill or answered an official letter without fully understanding it. The cost shows up later: a charge billed twice, a contract that renewed itself, a late fee from a date buried on page three, an appeal window that closed. And scams copy the look of real paperwork. US consumers reported a record $15.9 billion in fraud losses in 2025, according to the FTC; about ₹22,495 crore in cyber fraud losses was reported in India the same year; and in a 2022 KFF survey, 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
+Plainly reads a bill, lease or official letter, tells you what to do first, and then lets you rehearse the phone call.
 
-People with lawyers, accountants or a relative who "reads this stuff" are protected. Everyone else guesses. We wanted to give everyone that friend.
+The call is the part people skip. In a US study, 73.7% of people who contacted a billing office about a suspected mistake got it corrected, but 86.1% of those who contacted no one did not think it would make a difference (JAMA Health Forum, 2024). In a 2022 KFF survey, 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
 
-One finding shaped the practice call. In a US study, 73.7% of people who contacted a billing office about a suspected mistake got it corrected, and 86.1% of those who contacted no one did not think it would make a difference (JAMA Health Forum, 2024). So explaining the document is only half the job. Plainly also helps you make the call.
+People with a lawyer, an accountant or a relative who "reads this stuff" are protected. Everyone else guesses, and scams copy the look of real paperwork: US consumers reported a record $15.9 billion in fraud losses in 2025 (FTC), and about ₹22,495 crore in cyber fraud losses was reported in India the same year. We wanted to give everyone that friend.
 
 ## Who it is for
 
@@ -64,7 +64,7 @@ You drop in a PDF, a phone photo of a letter, a screenshot, or pasted text. A fu
 
 The whole interface also works in Hindi. A vault keeps every document and date in your browser, with an encrypted backup.
 
-Every analysis opens as its own report page with every section visible: at-a-glance tiles (amount due, deadline countdown, flags, scam score), a readability score, a deadline timeline, a money breakdown, a to-do checklist, a phone call script and a call log. Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
+Every finding links to the exact sentence it came from, highlighted in the document, so you can check it yourself.
 
 ## How it differs from what exists
 
@@ -153,17 +153,14 @@ Live and free to use at https://plainly.pallabdas.me, with no account. Everythin
 
 ---
 
-## Demo video script (about 2 minutes 50 seconds)
+## Demo video (2 minutes 56 seconds)
 
-1. **0:00** Landing page. "This is a hospital bill. Do you know what's wrong with it?"
-2. **0:10** Click *Try a sample medical bill*. Show the processing steps, point out masking on the device.
-3. **0:25** Bottom line: "Don't pay yet." Flags tab: duplicate CT scan; click the quote and show the highlight in the document.
-4. **0:45** Check the math: the items add up, and removing the duplicate saves $2,310.
-5. **1:00** Reply letter: generate the dispute letter, copy it.
-6. **1:10** Dates tab: export to calendar.
-7. **1:20** New document: the suspicious email sample. Scam score, signals, "Do not reply, click, call or pay."
-8. **1:35** Lease sample: auto-renewal, arbitration, last day to give notice computed from the term end.
-9. **1:50** Compare: lease vs. renewal, "8 clauses changed, all worse for you".
-10. **2:05** Bank KYC text: scam score 100, "reported by other people", report it. Switch to Hindi and press Listen.
-11. **2:20** Practice call from the hospital bill: say the CT scan is listed twice, hold firm when asked for a card, show the checklist.
-12. **2:40** Vault timeline. Close on the privacy promise.
+1. **0:00** The problem: a hospital bill, and what goes wrong when nobody reads it.
+2. **0:32** One bill read: the bottom line, the amount, the date and the duplicate CT scan.
+3. **0:54** Personal details are masked on the device, then how the rules and the AI share the work.
+4. **1:16** Every finding opens the sentence it came from, and the dispute letter is ready.
+5. **1:30** The practice call: raise the double charge, hold firm when asked for a card, see what was missed. The voices are text-to-speech.
+6. **1:49** Dates go to the calendar.
+7. **2:07** A bank text is checked for scam signs.
+8. **2:31** The same report in Hindi, read aloud.
+9. **2:41** Try it yourself, with no sign-up.
