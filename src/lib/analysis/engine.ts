@@ -109,7 +109,7 @@ export function analyzeWithRules(text: string, opts: RulesOptions = {}): Analysi
   const questions = buildQuestions(docType, risks);
 
   /* Summary */
-  const { summary, bottomLine } = buildSummary({ docType, issuer, due, deadlines, risks, scam, upcoming });
+  const { summary, bottomLine } = buildSummary({ docType, issuer, due, deadlines, risks, scam, upcoming, today });
 
   return {
     docType,
@@ -212,6 +212,7 @@ function buildSummary(a: {
   risks: Risk[];
   scam: Analysis["scam"];
   upcoming?: Deadline;
+  today: string;
 }): { summary: string; bottomLine: string } {
   const typeLabel = DOC_TYPE_LABELS[a.docType].toLowerCase();
   if (a.scam.verdict === "likely_scam") {
@@ -250,6 +251,7 @@ function buildSummary(a: {
   // Warning signs come first: advice to pay by a date would be the wrong advice here.
   if (a.scam.score >= 40) bottomLine = "This has several warning signs of a scam. Do not pay, click or share anything until you have checked with the sender, using contact details you already trust.";
   else if (a.risks.some((r) => r.rule === "duplicate_charge")) bottomLine = "Don't pay yet. Ask for an itemized bill and question the duplicate charge first.";
+  else if (high.length && a.upcoming && a.upcoming.date < a.today) bottomLine = `The date in this document, ${formatDate(a.upcoming.date)}, has passed. Contact them now, and read the ${high.length} important flag${high.length === 1 ? "" : "s"} first.`;
   else if (high.length && a.upcoming) bottomLine = `Act before ${formatDate(a.upcoming.date)}. Read the ${high.length} important flag${high.length === 1 ? "" : "s"} first.`;
   else if (high.length) bottomLine = `Read the ${high.length} important flag${high.length === 1 ? "" : "s"} before you sign or pay.`;
   else if (a.scam.verdict === "be_careful") bottomLine = "Check that the sender is real before you act. Something here also appears in scams.";

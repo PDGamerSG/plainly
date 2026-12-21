@@ -177,7 +177,7 @@ export function findDeadlines(
     let { label, severity } = deadlineLabel(seg.text);
     if (anchor !== undefined && label === "Important date") [label, severity] = ["Respond by", "high"];
     const date = r.business ? addBusinessDays(from, r.days) : addDays(from, r.days);
-    add(date, `${label} (${r.raw.trim()} of ${named ? formatDate(named.iso) : from === today && !docDate ? "today" : "the document date"})`, severity, seg, true);
+    add(date, `${label} (${r.raw.trim().toLowerCase()} of ${named ? formatDate(named.iso) : from === today && !docDate ? "today" : "the document date"})`, severity, seg, true);
   }
 
   deadlines.sort((a, b) => a.date.localeCompare(b.date));
