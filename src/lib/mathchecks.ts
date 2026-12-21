@@ -1,4 +1,5 @@
-import type { Analysis } from "@/lib/analysis/types";
+import type { Analysis, MoneyItem } from "@/lib/analysis/types";
+import { amountDue, nextDeadline } from "@/lib/analysis/headline";
 import { daysBetween, formatDate, formatMoney, todayIso } from "@/lib/analysis/extract";
 
 export interface MathCheck {
@@ -14,15 +15,35 @@ export interface MathCheck {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+const sumOf = (items: MoneyItem[]) => round2(items.reduce((s, m) => s + m.amount, 0));
+
+/** Totals and account facts, which are not lines to add up. */
+const NOT_A_LINE = /\b(?:(?:sub)?total|gross|net|minimum|limit|available|estimated|previous|last (?:bill|month|statement)|if paid|after (?:the )?due|year to date|deductible|out-of-pocket|responsibility|balance|due|owe)\b/i;
+
+/**
+ * The lines that should add up to the amount due. Credits are subtracted
+ * whether the bill prints them as "-$100" or as "Insurance paid $100".
+ */
+function billLines(a: Analysis, due: MoneyItem, cur: string): { lineItems: MoneyItem[]; complete: boolean } {
+  const rows = a.money.filter((m) => m !== due && m.currency === cur && m.amount !== 0 && !NOT_A_LINE.test(m.label));
+  const signed = rows.map((m) => (m.kind === "credit" ? { ...m, amount: -Math.abs(m.amount) } : m));
+  const core = signed.filter((m) => m.kind === "charge" || m.kind === "credit");
+  // Taxes and fees are sometimes part of the total and sometimes only a warning ("a late fee of $35 applies").
+  const candidates = [core, signed.filter((m) => m.kind !== "limit"), signed.filter((m) => m.kind !== "limit" && m.kind !== "fee"), signed.filter((m) => m.kind !== "limit" && m.kind !== "other")];
+  const exact = candidates.find((c) => sumOf(c) === due.amount);
+  return { lineItems: exact ?? core, complete: !signed.some((m) => m.kind === "other" || m.kind === "fee") };
+}
+
 export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
   const checks: MathCheck[] = [];
   const cur = a.money.find((m) => m.currency !== "%")?.currency ?? "USD";
   const fmt = (n: number) => formatMoney(n, cur);
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
-  const lineItems = a.money.filter((m) => (m.kind === "charge" || m.kind === "credit") && m.currency === cur);
+  const due = amountDue(a);
+  const { lineItems, complete } = due ? billLines(a, due, cur) : { lineItems: [], complete: false };
 
-  if (due && lineItems.filter((m) => m.kind === "charge").length >= 2) {
-    const sum = round2(lineItems.reduce((s, m) => s + m.amount, 0));
+  // Only say the sum is wrong when every line was understood. Otherwise the gap may be ours, not theirs.
+  if (due && lineItems.filter((m) => m.amount > 0).length >= 2 && (complete || sumOf(lineItems) === due.amount)) {
+    const sum = sumOf(lineItems);
     const diff = round2(sum - due.amount);
     checks.push({
       id: "line-items",
@@ -83,8 +104,7 @@ export function buildMathChecks(a: Analysis, today = todayIso()): MathCheck[] {
     });
   }
 
-  const upcoming = a.deadlines.filter((d) => d.date >= today);
-  const next = upcoming.find((d) => d.severity === "high") ?? upcoming[0];
+  const next = nextDeadline(a, today);
   if (next) {
     const days = daysBetween(today, next.date);
     checks.push({

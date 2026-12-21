@@ -3,6 +3,7 @@ import { Geist_Mono, Onest } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import Script from "next/script";
 import { BOOT_SCRIPT } from "@/lib/boot-scripts";
+import { ServiceWorker } from "@/components/site/service-worker";
 import "./globals.css";
 
 const onest = Onest({ variable: "--font-onest", subsets: ["latin", "cyrillic"], display: "swap" });
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         {children}
         <Toaster position="bottom-right" />
+        <ServiceWorker />
       </body>
     </html>
   );

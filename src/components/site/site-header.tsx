@@ -7,50 +7,22 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { LangSwitch } from "./controls";
 import { TextSize } from "./text-size";
-import { setUiLang, useT, useUiLang, type MsgKey } from "@/lib/i18n";
+import { useT, type MsgKey } from "@/lib/i18n";
 
 const links: { href: string; key: MsgKey }[] = [
   { href: "/dashboard", key: "nav.overview" },
   { href: "/app", key: "nav.analyze" },
   { href: "/compare", key: "nav.compare" },
   { href: "/scams", key: "nav.scams" },
+  { href: "/practice", key: "nav.practice" },
   { href: "/guides", key: "nav.guides" },
   { href: "/vault", key: "nav.vault" },
 ];
 
-function LangSwitch() {
-  const lang = useUiLang();
-  return (
-    <div className="inline-flex rounded-lg border border-border bg-background p-0.5 text-xs" role="radiogroup" aria-label="Language / भाषा">
-      {(
-        [
-          ["en", "EN", "English"],
-          ["hi", "हि", "हिन्दी"],
-        ] as const
-      ).map(([code, short, name]) => (
-        <button
-          key={code}
-          type="button"
-          role="radio"
-          aria-checked={lang === code}
-          aria-label={name}
-          title={name}
-          onClick={() => setUiLang(code)}
-          className={cn(
-            "grid h-7 min-w-7 place-items-center rounded-md px-1.5 font-medium",
-            lang === code ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {short}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** Pages with the app sidebar, which already carries the navigation on large screens. */
-const APP_ROUTES = ["/app", "/dashboard", "/report", "/vault", "/compare", "/scams", "/guides"];
+const APP_ROUTES = ["/app", "/dashboard", "/report", "/vault", "/compare", "/scams", "/practice", "/guides"];
 
 /** The current path is runtime data, so it is read inside Suspense; the fallback is the same header without route-aware bits. */
 export function SiteHeader() {

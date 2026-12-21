@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { amountDue } from "@/lib/analysis/headline";
 import { Banknote, CalendarClock, Check, ShieldAlert, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { daysBetween, formatMoney, todayIso, type Analysis, type ActionItem, type Severity } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
+import { DONE_PREFIX } from "@/lib/doc-progress";
 import { useUiLang } from "@/lib/i18n";
 import { jumpTo } from "./report-section";
 
@@ -27,11 +29,11 @@ const OV = {
   },
 };
 
-/** Four tiles that answer: how much, by when, how risky, is it a scam. Each jumps to its section. */
+/** Four links that answer: how much, by when, how risky, is it a scam. Each jumps to its section. */
 export function AtAGlance({ a }: { a: Analysis }) {
   const L = OV[useUiLang()];
   const today = todayIso();
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const due = amountDue(a);
   const upcoming = a.deadlines.filter((d) => d.date >= today);
   const next = upcoming.find((d) => d.severity === "high") ?? upcoming[0];
   const days = next ? daysBetween(today, next.date) : null;
@@ -76,7 +78,7 @@ export function AtAGlance({ a }: { a: Analysis }) {
 
   return (
     <div className="@container">
-    <dl className="grid overflow-hidden rounded-2xl border border-border bg-card @2xl:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)]">
+    <div className="grid overflow-hidden rounded-2xl border border-border bg-card @2xl:grid-cols-[minmax(0,0.38fr)_minmax(0,1fr)]">
       <a
         href={lead.href}
         onClick={(e) => jumpTo(e, lead.href.slice(1))}
@@ -85,11 +87,11 @@ export function AtAGlance({ a }: { a: Analysis }) {
           risk ? "border-risk-high/25 bg-risk-high/[0.08]" : "border-brand/20 bg-brand/[0.07]",
         )}
       >
-        <dt className={cn("flex items-center gap-1.5 text-[13px] font-medium", risk ? "text-risk-high" : "text-brand")}>
+        <p className={cn("flex items-center gap-1.5 text-[13px] font-medium", risk ? "text-risk-high" : "text-brand")}>
           <lead.icon className="size-4" aria-hidden /> {lead.label}
-        </dt>
-        <dd className={cn("figure relative z-10 mt-3 text-[clamp(1.75rem,2.6vw,2.4rem)] leading-none whitespace-nowrap", lead.tone)}>{lead.value}</dd>
-        {lead.sub && <dd className={cn("relative z-10 mt-3 text-xs", risk ? "text-risk-high" : "text-brand")}>{lead.sub}</dd>}
+        </p>
+        <p className={cn("figure relative z-10 mt-3 text-[clamp(1.75rem,2.6vw,2.4rem)] leading-none whitespace-nowrap", lead.tone)}>{lead.value}</p>
+        {lead.sub && <p className={cn("relative z-10 mt-3 text-xs", risk ? "text-risk-high" : "text-brand")}>{lead.sub}</p>}
         <lead.icon className={cn("pointer-events-none absolute -right-3 -bottom-5 size-28 -rotate-12", risk ? "text-risk-high/10" : "text-brand/10")} aria-hidden />
       </a>
       <div className="grid @md:grid-cols-3">
@@ -100,20 +102,19 @@ export function AtAGlance({ a }: { a: Analysis }) {
             onClick={(e) => jumpTo(e, t.href.slice(1))}
             className="flex flex-col border-b border-border px-5 py-4 transition-colors last:border-b-0 hover:bg-accent @md:border-r @md:border-b-0 @md:py-5 @md:last:border-r-0"
           >
-            <dt className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
               <t.icon className="size-3.5" aria-hidden /> {t.label}
-            </dt>
-            <dd className={cn("figure mt-2 text-[clamp(1.2rem,1.6vw,1.5rem)] leading-tight", t.tone)}>{t.value}</dd>
-            {t.sub && <dd className="mt-1.5 text-xs text-muted-foreground">{t.sub}</dd>}
+            </p>
+            <p className={cn("figure mt-2 text-[clamp(1.2rem,1.6vw,1.5rem)] leading-tight", t.tone)}>{t.value}</p>
+            {t.sub && <p className="mt-1.5 text-xs text-muted-foreground">{t.sub}</p>}
           </a>
         ))}
       </div>
-    </dl>
+    </div>
     </div>
   );
 }
 
-const DONE_PREFIX = "plainly.done.";
 const subscribe = (cb: () => void) => {
   window.addEventListener("plainly:done", cb);
   window.addEventListener("storage", cb);

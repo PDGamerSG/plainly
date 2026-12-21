@@ -1,5 +1,18 @@
 import { segments } from "@/lib/analysis/extract";
 
+/** Longest question the ask API accepts. */
+export const MAX_QUESTION = 1000;
+/** Longest passage "Explain this" sends. With the wording around it, it stays under MAX_QUESTION. */
+export const MAX_PASSAGE = 600;
+
+const EXPLAIN = {
+  en: (q: string) => `Explain this part of the document in plain words, and say what it means for me: "${q}"`,
+  hi: (q: string) => `दस्तावेज़ के इस हिस्से को आसान शब्दों में समझाइए और बताइए कि मेरे लिए इसका क्या मतलब है: "${q}"`,
+};
+
+/** The question sent when someone selects a passage and asks what it means. */
+export const explainQuestion = (passage: string, lang: "en" | "hi") => EXPLAIN[lang](passage);
+
 const STOP = new Set(
   "a an the is are was were be to of and or in on at for by with what when how why who which do does did i me my we our you your it this that there can will would should could if about from as much many any".split(" "),
 );

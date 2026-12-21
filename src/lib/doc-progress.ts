@@ -1,6 +1,7 @@
 import { daysBetween, type Analysis } from "@/lib/analysis";
 
-export type DocStatus = "open" | "paid" | "disputed" | "done";
+export const DOC_STATUSES = ["open", "paid", "disputed", "done"] as const;
+export type DocStatus = (typeof DOC_STATUSES)[number];
 
 /** What a saved document needs, worked out from its findings and what the person marked. */
 export type Progress = "scam" | "overdue" | "soon" | "action" | "clear" | "paid" | "disputed" | "done";
@@ -47,3 +48,18 @@ export function summarizeDoc(a: Analysis, status: DocStatus | undefined, today: 
     finished: progress === "paid" || progress === "done" || progress === "scam",
   };
 }
+
+/** Money still asked for, summed per currency, and how many documents ask for it. Paid, done and scam documents do not count. */
+export function totalAsked(docs: DocSummary[]): { totals: [currency: string, amount: number][]; docs: number } {
+  const totals = new Map<string, number>();
+  let count = 0;
+  for (const d of docs) {
+    if (!d.due || d.finished) continue;
+    count++;
+    totals.set(d.due.currency, (totals.get(d.due.currency) ?? 0) + d.due.amount);
+  }
+  return { totals: [...totals], docs: count };
+}
+
+/** localStorage key prefix for the ticked to-do items of one report. */
+export const DONE_PREFIX = "plainly.done.";

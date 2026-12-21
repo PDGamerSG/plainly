@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 import { AnalysisSchema } from "@/lib/analysis/types";
+import { DOC_STATUSES } from "@/lib/doc-progress";
 
 const EntrySchema = z.object({
   id: z.string().min(1).max(100),
@@ -13,10 +14,15 @@ const EntrySchema = z.object({
   fileName: z.string().max(300).optional(),
   text: z.string().max(80_000),
   analysis: AnalysisSchema,
+  // What the person marked and wrote. A bad value is dropped on its own, so the document still comes back.
+  status: z.enum(DOC_STATUSES).optional().catch(undefined),
+  notes: z.string().max(20_000).optional().catch(undefined),
+  updatedAt: z.string().max(40).optional().catch(undefined),
 });
 export type BackupEntry = z.infer<typeof EntrySchema>;
+const EntriesSchema = z.array(EntrySchema).max(5_000);
 
-const PlainSchema = z.object({ format: z.literal("plainly-vault"), version: z.literal(1), encrypted: z.literal(false), entries: z.array(EntrySchema).max(500) });
+const PlainSchema = z.object({ format: z.literal("plainly-vault"), version: z.literal(1), encrypted: z.literal(false), entries: EntriesSchema });
 const LockedSchema = z.object({
   format: z.literal("plainly-vault"),
   version: z.literal(1),
@@ -95,7 +101,7 @@ export async function readBackup(text: string, passphrase?: string): Promise<Bac
   } catch {
     throw new BackupError("That passphrase does not open this backup.", "wrong_passphrase");
   }
-  const entries = z.array(EntrySchema).max(500).safeParse(decoded);
+  const entries = EntriesSchema.safeParse(decoded);
   if (!entries.success) throw new BackupError("The backup is damaged or from an incompatible version.", "invalid");
   return entries.data;
 }

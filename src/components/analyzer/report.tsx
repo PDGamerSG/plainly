@@ -42,8 +42,10 @@ import { buildIcs, downloadFile, googleCalendarUrl } from "@/lib/ics";
 import { reportToMarkdown } from "@/lib/report-markdown";
 import { DocTracking } from "./doc-tracking";
 import { saveToVault, useVault } from "@/lib/client/vault";
+import { withVaultToast } from "@/lib/client/vault-toast";
 import { reportToText } from "@/lib/share";
 import type { AnalysisSession } from "./workspace";
+import { AiStatus } from "./ai-status";
 import { ScamMeter } from "./scam-meter";
 import { AskSection, LetterSection, MathSection } from "./report-extras";
 import { HelpSection, WordsSection, useTermCount } from "./report-guide";
@@ -176,7 +178,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
   };
 
   const save = () => {
-    saveToVault({ analysis: a, text: session.text, fileName: session.fileName, id: reportId });
+    if (!withVaultToast(() => saveToVault({ analysis: a, text: session.text, fileName: session.fileName, id: reportId }))) return;
     setSaved(true);
     toast.success(t("toast.saved"));
   };
@@ -228,14 +230,15 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{a.facts.find((f) => f.label === "Type")?.value}</Badge>
           {a.sources.includes("ai") ? (
-            <Badge variant="outline" className="gap-1">
-              <Sparkles className="size-3" aria-hidden /> AI + rules{a.model ? ` · ${a.model}` : ""}
+            <Badge variant="outline" className="gap-1" title={a.model}>
+              <Sparkles className="size-3" aria-hidden /> {t("r.aiAndRules")}
             </Badge>
           ) : (
             <Badge variant="outline">{t("r.rulesEngine")}</Badge>
           )}
           <span className="text-xs text-muted-foreground">{a.stats.readingMinutes} {t("r.minSaved")}</span>
         </div>
+        <AiStatus session={session} reportId={fromVault ? undefined : reportId} />
         <h1 className="font-display text-3xl leading-tight tracking-tight text-balance sm:text-4xl">{a.title}</h1>
         <div
           className={cn(
@@ -285,7 +288,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
                   <li key={q} className="group flex items-start justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-muted/60">
                     <span>&ldquo;{q}&rdquo;</span>
                     <button
-                      className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                      className="shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100"
                       onClick={() => {
                         navigator.clipboard.writeText(q);
                         toast.success(t("toast.copied"));
@@ -467,8 +470,18 @@ function MoneyTable({ session, onFocus }: { session: AnalysisSession; onFocus: (
         <tbody className="divide-y divide-border bg-card">
           {items.map((m) => (
             <tr key={m.id} className="cursor-pointer hover:bg-muted/40" onClick={() => onFocus(m.evidence)}>
-              <td className="max-w-0 truncate px-3 py-2" title={m.label}>
-                {m.label}
+              <td className="w-full max-w-0 px-3 py-2">
+                <button
+                  type="button"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    onFocus(m.evidence);
+                  }}
+                  title={`${m.label} · ${t("r.showInDoc")}`}
+                  className="block w-full cursor-pointer truncate text-left"
+                >
+                  {m.label}
+                </button>
               </td>
               <td className="px-3 py-2">
                 <span

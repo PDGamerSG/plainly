@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     const analysis = await enhanceWithAi(provider, text, rules, {
       language: input.language,
       readingLevel: input.readingLevel,
+      now,
       translate:
         sarvamEnabled() && target && target !== "en-IN"
           ? (t) => translate(t, target, AbortSignal.timeout(20_000))

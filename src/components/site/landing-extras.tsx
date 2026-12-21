@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import { amountDue } from "@/lib/analysis/headline";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, ShieldAlert, TriangleAlert, CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -91,7 +92,7 @@ export function SampleGallery() {
       SAMPLES.map((s) => {
         if (!hydrated) return { s, a: null, due: undefined, next: undefined, high: 0 };
         const a = analyzeWithRules(redact(s.text).text);
-        const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+        const due = amountDue(a);
         const next = a.deadlines.find((d) => d.severity === "high") ?? a.deadlines[0];
         return { s, a, due, next, high: a.risks.filter((r) => r.severity === "high").length };
       }),

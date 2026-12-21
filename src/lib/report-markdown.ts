@@ -61,7 +61,7 @@ export function reportToMarkdown(a: Analysis, opts: { fileName?: string; generat
     }
   }
 
-  const verdict = { likely_safe: "Looks normal", be_careful: "Be careful", likely_scam: "Likely scam" }[a.scam.verdict];
+  const verdict = { likely_safe: "No scam signs found", be_careful: "Be careful", likely_scam: "Likely scam" }[a.scam.verdict];
   out.push("## Scam check", "", `**${verdict}** (${a.scam.score}/100)`, "");
   for (const s of a.scam.signals) out.push(`- ${s.title}`);
   if (a.scam.signals.length) out.push("");

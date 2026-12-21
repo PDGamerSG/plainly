@@ -10,6 +10,7 @@
  *   masked text, so a report cannot mark a message the engine calls safe;
  * - display strings are derived from the key or checked against a strict
  *   format, so a node cannot show text that differs from what it is;
+ * - well-known real domains are dropped, so nobody can report a bank;
  * - phone fingerprints are re-hashed with a server-side secret, so the
  *   stored keys cannot be matched against a list of numbers offline.
  */
@@ -20,6 +21,7 @@ import { z } from "zod";
 import { analyzeWithRules } from "@/lib/analysis";
 import { extractDomainIndicators, type IndicatorKind } from "@/lib/indicators";
 import { MAX_CHARS } from "@/lib/analysis/request";
+import { isTrustedDomain } from "@/lib/trusted-domains";
 
 const CLIENT_PHONE_KEY = /^phone:[0-9a-f]{32}$/;
 const DOMAIN_KEY = /^(domain|email):([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/[A-Za-z0-9_-]{1,40})?$/;
@@ -74,6 +76,12 @@ export function storedKey(clientKey: string): string {
   return `phone:${createHmac("sha256", pepper()).update(clientKey).digest("hex").slice(0, 40)}`;
 }
 
+/** False for a real bank, government, carrier or platform domain, which is never stored or shown as reported. */
+export function isReportable(key: string): boolean {
+  const m = DOMAIN_KEY.exec(key);
+  return !m || !isTrustedDomain(m[2]);
+}
+
 let driver: Driver | null = null;
 let schemaReady: Promise<void> | null = null;
 
@@ -113,7 +121,7 @@ export async function recordReport(input: z.infer<typeof ReportSchema>): Promise
   const indicators: StoredIndicator[] = [
     ...extractDomainIndicators(input.text).map((i) => ({ key: i.key, kind: i.kind, display: i.display })),
     ...input.phones.map((p) => ({ key: storedKey(p.key), kind: "phone" as const, display: p.display })),
-  ];
+  ].filter((i) => isReportable(i.key));
   if (!indicators.length) return { ok: false, reason: "There is nothing in this message to report." };
 
   await ensureSchema();
@@ -141,8 +149,11 @@ export async function recordReport(input: z.infer<typeof ReportSchema>): Promise
 }
 
 export async function lookup(clientKeys: string[]): Promise<GraphMatch[]> {
+  // Reports stored before the list of trusted domains existed may still name one.
+  const keys = clientKeys.filter(isReportable);
+  if (!keys.length) return [];
   await ensureSchema();
-  const pairs = clientKeys.map((k) => ({ client: k, stored: storedKey(k) }));
+  const pairs = keys.map((k) => ({ client: k, stored: storedKey(k) }));
   const storedKeys = pairs.map((p) => p.stored);
   // Counts and dates live on the indicator node, and related indicators come
   // from a bounded sample of recent reports, so a popular indicator costs the
@@ -156,8 +167,8 @@ export async function lookup(clientKeys: string[]): Promise<GraphMatch[]> {
        WITH r ORDER BY r.at DESC LIMIT 50
        MATCH (r)-[:MENTIONS]->(o:Indicator)
        WHERE NOT o.key IN $storedKeys
-       WITH DISTINCT o LIMIT 5
-       RETURN collect({kind: o.kind, display: o.display}) AS related
+       WITH DISTINCT o LIMIT 20
+       RETURN collect({key: o.key, kind: o.kind, display: o.display}) AS related
      }
      RETURN p.client AS key, i.kind AS kind, i.display AS display,
             coalesce(i.reports, COUNT { (i)<-[:MENTIONS]-(:Report) }) AS reports,
@@ -172,7 +183,10 @@ export async function lookup(clientKeys: string[]): Promise<GraphMatch[]> {
     display: r.get("display"),
     reports: r.get("reports"),
     lastSeen: r.get("lastSeen"),
-    related: r.get("related"),
+    related: (r.get("related") as StoredIndicator[])
+      .filter((o) => isReportable(o.key))
+      .slice(0, 5)
+      .map(({ kind, display }) => ({ kind, display })),
   }));
 }
 

@@ -1,6 +1,6 @@
 import type { Deadline } from "@/lib/analysis/types";
 
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const compact = (iso: string) => iso.replace(/-/g, "");
 
 function nextDay(iso: string): string {

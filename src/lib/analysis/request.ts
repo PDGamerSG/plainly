@@ -24,6 +24,6 @@ export const AnalyzeRequestSchema = z.object({
   readingLevel: z.enum(["simple", "standard", "expert"]).default("standard"),
   useAi: z.boolean().default(true),
   /** Client's local date, so "today" matches the user. YYYY-MM-DD. */
-  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  today: z.iso.date("Use a real date, as YYYY-MM-DD.").optional(),
 });
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;

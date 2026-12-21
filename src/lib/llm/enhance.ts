@@ -5,7 +5,8 @@ import { DOC_TYPES } from "@/lib/analysis/types";
 import { LANGUAGES } from "@/lib/analysis/request";
 import type { LlmProvider } from "./provider";
 import { allowedNumbers, unsupportedNumbers } from "./numbers";
-import { formatDate } from "@/lib/analysis/extract";
+import { findDates, formatDate } from "@/lib/analysis/extract";
+import { SCAM_THRESHOLDS } from "@/lib/analysis/scam";
 
 const Sev = z.enum(["high", "medium", "low"]);
 
@@ -30,6 +31,8 @@ export const AiAnalysisSchema = z.object({
     z.object({ id: z.string(), title: z.string(), explanation: z.string(), suggestion: z.string() }),
   ),
   deadlineLabels: z.array(z.object({ id: z.string(), label: z.string() })),
+  /** A scam the rules did not recognise. Null when the message looks genuine. */
+  scamConcern: z.object({ reason: z.string(), quote: z.string() }).nullable(),
 });
 type AiAnalysis = z.infer<typeof AiAnalysisSchema>;
 
@@ -52,6 +55,7 @@ Your job:
 4. Add risks the rules missed, if any, but ONLY when you can quote the exact supporting text from the document, copied character for character. If you cannot quote it exactly, leave it out.
 5. Rewrite the rules engine's risk titles, explanations and suggestions in the reader's language and reading level, keeping each id.
 6. Rewrite deadline labels in the reader's language, keeping each id.
+7. Judge for yourself whether this is a scam. The rules engine knows common patterns and misses new ones. If you believe the message is an attempt to defraud the reader, set "scamConcern" with a short reason (under 12 words) and the exact phrase that gives it away, copied character for character. A genuine bill, notice, reminder or code is not a scam because it is urgent, mentions money or has a link. If you are not fairly sure, use null.
 
 Rules: Be accurate and calm. Do not give legal, medical or tax advice beyond explaining what the document says and sensible next steps. Never invent amounts, dates, names, phone numbers or websites. If the document looks like a scam, say so plainly and tell the reader not to click, call, reply or pay.`;
 
@@ -60,6 +64,8 @@ export interface EnhanceOptions {
   readingLevel: Analysis["readingLevel"];
   /** Translates rules text when the model's version fails the number check (e.g. Sarvam translate). */
   translate?: (text: string) => Promise<string>;
+  /** The reader's day, used to read dates written without a year. */
+  now?: Date;
 }
 
 export async function enhanceWithAi(provider: LlmProvider, text: string, rules: Analysis, opts: EnhanceOptions): Promise<Analysis> {
@@ -85,7 +91,7 @@ Return JSON with this shape:
 {"docType": one of ${DOC_TYPES.join("|")}, "title": string, "summary": string, "bottomLine": string,
  "actions": [{"text": string, "priority": "high"|"medium"|"low", "dueDate": "YYYY-MM-DD"|null}],
  "questions": [string], "additionalRisks": [{"title","explanation","suggestion","severity","quote"}],
- "riskRewrites": [{"id","title","explanation","suggestion"}], "deadlineLabels": [{"id","label"}]}
+ "riskRewrites": [{"id","title","explanation","suggestion"}], "deadlineLabels": [{"id","label"}], "scamConcern": {"reason","quote"}|null}
 
 <document>
 ${text}
@@ -95,10 +101,16 @@ ${text}
   return guardNumbers(merge(text, rules, ai, provider, opts), rules, text, opts);
 }
 
+/** Stand-ins for an AI-found flag whose own words failed the number check. Its quote is still exact. */
+const FLAG_TITLE = "Worth a closer look";
+const SCAM_REASON = "This part is worded the way scams often are";
+const FLAG_EXPLANATION = "This part of the document may matter to you. Read it closely and ask the sender what it means.";
+
 /**
  * Replace any AI-written field that mentions a number found in neither the
  * document nor the rules findings. Wrong dates and amounts are the most
- * harmful mistake a model can make here, so the rules text wins.
+ * harmful mistake a model can make here, so the rules text wins. Each field is
+ * judged on its own: one bad sentence never costs the reader the good ones.
  */
 async function guardNumbers(out: Analysis, rules: Analysis, text: string, opts: EnhanceOptions): Promise<Analysis> {
   const allowed = allowedNumbers([
@@ -108,7 +120,11 @@ async function guardNumbers(out: Analysis, rules: Analysis, text: string, opts: 
     ...rules.money.map((m) => `${m.amount}`),
     `${rules.scam.score} 100`,
   ]);
-  const bad = (s: string) => unsupportedNumbers(s, allowed).length > 0;
+  /** `own` is the rules wording this field was rewritten from: its numbers are fine here, though not elsewhere. */
+  const bad = (s: string, ...own: (string | undefined)[]) => {
+    const extra = allowedNumbers(own.filter((x) => x !== undefined));
+    return unsupportedNumbers(s, allowed).some((n) => !extra.has(n));
+  };
   const fallback = async (s: string) => {
     if (opts.language === "en" || !opts.translate) return s;
     try {
@@ -117,24 +133,97 @@ async function guardNumbers(out: Analysis, rules: Analysis, text: string, opts: 
       return s;
     }
   };
-  const result = { ...out };
   const replaced: string[] = [];
-  if (bad(out.summary)) {
-    result.summary = await fallback(rules.summary);
-    replaced.push("summary");
-  }
-  if (bad(out.bottomLine)) {
-    result.bottomLine = await fallback(rules.bottomLine);
-    replaced.push("bottomLine");
-  }
-  if (out.actions.some((a) => bad(a.text))) {
-    result.actions = await Promise.all(rules.actions.map(async (a) => ({ ...a, text: await fallback(a.text) })));
+  /** The AI's words when their numbers check out, otherwise the rules' words. */
+  const keep = async (field: string, ai: string, rule: string) => {
+    if (!bad(ai, rule)) return ai;
+    replaced.push(field);
+    return fallback(rule);
+  };
+  const translated = (actions: Analysis["actions"]) => Promise.all(actions.map(async (a) => ({ ...a, text: await fallback(a.text) })));
+
+  // Due dates must be a date the rules found or one written in the document.
+  const dates = new Set([
+    ...rules.deadlines.map((d) => d.date),
+    ...rules.actions.flatMap((a) => a.dueDate ?? []),
+    ...findDates(text, opts.now).map((d) => d.iso),
+  ]);
+  const ruleActions = rules.actions.map((a) => a.text);
+  const goodActions = out.actions.filter((a) => !bad(a.text, ...ruleActions)).map((a) => ({ ...a, dueDate: a.dueDate && dates.has(a.dueDate) ? a.dueDate : undefined }));
+  let actions: Analysis["actions"] = goodActions;
+  if (goodActions.length < out.actions.length) {
     replaced.push("actions");
+    // An urgent step that was dropped is covered by the rules' own urgent steps.
+    const urgent = rules.actions.filter((a) => a.priority === "high");
+    if (!goodActions.length) actions = await translated(rules.actions);
+    else if (urgent.length && !goodActions.some((a) => a.priority === "high")) actions = [...(await translated(urgent)), ...goodActions];
+    actions = actions.map((a, i) => ({ ...a, id: `a-${i}` }));
   }
-  result.questions = out.questions.filter((q) => !bad(q));
-  result.risks = out.risks.map((r) => (r.rule !== "ai" && (bad(r.explanation) || bad(r.suggestion ?? "")) ? rules.risks.find((x) => x.id === r.id) ?? r : r));
+
+  let questions = out.questions.filter((q) => !bad(q, ...rules.questions));
+  if (!questions.length && out.questions.length) questions = await Promise.all(rules.questions.map(fallback));
+
+  const risks = await Promise.all(
+    out.risks.map(async (r): Promise<Risk | null> => {
+      const rule = rules.risks.find((x) => x.id === r.id);
+      if (rule) {
+        return {
+          ...r,
+          title: await keep("risk title", r.title, rule.title),
+          explanation: await keep("risk explanation", r.explanation, rule.explanation),
+          suggestion: r.suggestion && rule.suggestion ? await keep("risk suggestion", r.suggestion, rule.suggestion) : rule.suggestion,
+        };
+      }
+      const [title, explanation] = [bad(r.title), bad(r.explanation)];
+      if (title && explanation) return null;
+      return {
+        ...r,
+        title: title ? await fallback(FLAG_TITLE) : r.title,
+        explanation: explanation ? await fallback(FLAG_EXPLANATION) : r.explanation,
+        suggestion: r.suggestion && !bad(r.suggestion) ? r.suggestion : undefined,
+      };
+    }),
+  );
+
+  const scam = {
+    ...out.scam,
+    signals: await Promise.all(out.scam.signals.map(async (s) => (s.id === "ai" && bad(s.title) ? { ...s, title: await fallback(SCAM_REASON) } : s))),
+  };
+
+  const result: Analysis = {
+    ...out,
+    scam,
+    title: await keep("title", out.title, rules.title),
+    summary: await keep("summary", out.summary, rules.summary),
+    bottomLine: await keep("bottomLine", out.bottomLine, rules.bottomLine),
+    actions,
+    questions,
+    risks: risks.filter((r) => r !== null),
+    deadlines: await Promise.all(
+      out.deadlines.map(async (d) => ({ ...d, label: await keep("deadline label", d.label, rules.deadlines.find((x) => x.id === d.id)?.label ?? "") })),
+    ),
+  };
   if (replaced.length) console.warn(`AI text replaced after number check: ${replaced.join(", ")}`);
   return result;
+}
+
+/**
+ * The model may raise the scam verdict by one step, never lower it, and only
+ * with a phrase that is really in the message. One step means the model alone
+ * cannot call a document a scam: with nothing from the rules it says "be careful".
+ */
+export function secondOpinion(text: string, rules: Analysis["scam"], concern: AiAnalysis["scamConcern"]): Analysis["scam"] {
+  if (!concern || rules.verdict === "likely_scam") return rules;
+  const quote = concern.quote.trim();
+  const reason = concern.reason.trim();
+  const start = text.indexOf(quote);
+  if (quote.length < 4 || start < 0 || !reason) return rules;
+  const verdict = rules.verdict === "be_careful" ? "likely_scam" : "be_careful";
+  return {
+    score: Math.max(rules.score, SCAM_THRESHOLDS[verdict]),
+    verdict,
+    signals: [...rules.signals, { id: "ai", title: reason, weight: SCAM_THRESHOLDS[verdict] - rules.score, evidence: { quote, start, end: start + quote.length } }],
+  };
 }
 
 function merge(
@@ -170,8 +259,9 @@ function merge(
   const rank = { high: 0, medium: 1, low: 2 } as const;
   risks.sort((a, b) => rank[a.severity] - rank[b.severity]);
 
+  const scam = secondOpinion(text, rules.scam, ai.scamConcern);
+
   const labels = new Map(ai.deadlineLabels.map((d) => [d.id, d.label]));
-  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
   // A scam verdict from the rules stays the headline even if the model is less alarmed.
   const keepRulesHeadline = rules.scam.verdict === "likely_scam" && opts.language === "en";
@@ -187,11 +277,12 @@ function merge(
           id: `a-${i}`,
           text: a.text,
           priority: a.priority,
-          dueDate: a.dueDate && isoDate.test(a.dueDate) ? a.dueDate : undefined,
+          dueDate: a.dueDate ?? undefined,
         }))
       : rules.actions,
     questions: ai.questions.length ? ai.questions.slice(0, 6) : rules.questions,
     risks,
+    scam,
     deadlines: rules.deadlines.map((d) => ({ ...d, label: labels.get(d.id) || d.label })),
     sources: ["rules", "ai"],
     model: provider.model,

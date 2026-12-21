@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { Analysis } from "@/lib/analysis/types";
 
 import type { DocStatus } from "@/lib/doc-progress";
+import { readUiLang } from "@/lib/i18n";
 export type { DocStatus };
 
 export interface VaultEntry {
@@ -31,22 +32,53 @@ export function loadVault(): VaultEntry[] {
   }
 }
 
+const SAVE_ERROR = {
+  full: {
+    en: "This browser's storage is full, so this was not saved. Your saved documents are safe. Back up your vault, remove some documents, then try again.",
+    hi: "इस ब्राउज़र की जगह भर गई है, इसलिए यह सेव नहीं हुआ। पहले से सेव दस्तावेज़ सुरक्षित हैं। बैकअप लें, कुछ दस्तावेज़ हटाएँ और फिर कोशिश करें।",
+  },
+  blocked: {
+    en: "This browser does not let Plainly store documents, so this was not saved. Check private browsing or site settings.",
+    hi: "यह ब्राउज़र Plainly को दस्तावेज़ रखने नहीं दे रहा, इसलिए यह सेव नहीं हुआ। प्राइवेट ब्राउज़िंग या साइट सेटिंग देखें।",
+  },
+};
+
+/** The vault could not be written. Whatever was stored before is still there. The message is ready to show. */
+export class VaultSaveError extends Error {
+  constructor(readonly reason: keyof typeof SAVE_ERROR) {
+    super(SAVE_ERROR[reason][readUiLang()]);
+    this.name = "VaultSaveError";
+  }
+}
+
+const isQuota = (e: unknown) => e instanceof Error && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED");
+
+/** Writes the whole vault or nothing: a failed setItem keeps the old value. */
 function persist(entries: VaultEntry[]) {
-  window.localStorage.setItem(KEY, JSON.stringify(entries));
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(entries));
+  } catch (e) {
+    throw new VaultSaveError(isQuota(e) ? "full" : "blocked");
+  }
   window.dispatchEvent(new Event("plainly:vault"));
 }
 
-/** Saves a document. Pass the report's id to keep one address for the report and its saved copy. */
+/** Saves a document; throws VaultSaveError when the browser has no room. Pass the report's id to keep one address for the report and its saved copy. */
 export function saveToVault(entry: Omit<VaultEntry, "id" | "savedAt"> & { id?: string }): VaultEntry {
   const entries = loadVault();
   const e: VaultEntry = { ...entry, id: entry.id ?? crypto.randomUUID(), savedAt: new Date().toISOString() };
-  persist([e, ...entries.filter((x) => x.id !== e.id)].slice(0, 100));
+  persist([e, ...entries.filter((x) => x.id !== e.id)]);
   return e;
 }
 
 /** Records progress on a saved document: its status and the person's notes. */
 export function updateVaultEntry(id: string, patch: Partial<Pick<VaultEntry, "status" | "notes">>) {
   persist(loadVault().map((e) => (e.id === id ? { ...e, ...patch, updatedAt: new Date().toISOString() } : e)));
+}
+
+/** Swaps in a better analysis of the same document, keeping its status and notes. */
+export function replaceVaultAnalysis(id: string, analysis: Analysis, text: string) {
+  persist(loadVault().map((e) => (e.id === id ? { ...e, analysis, text } : e)));
 }
 
 export function removeFromVault(id: string) {
@@ -68,7 +100,7 @@ export function mergeIntoVault(incoming: VaultEntry[]): number {
       changed++;
     }
   }
-  persist([...byId.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 100));
+  persist([...byId.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt)));
   return changed;
 }
 

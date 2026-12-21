@@ -39,6 +39,7 @@ describe("enhanceWithAi number guard", () => {
           additionalRisks: [],
           riskRewrites: [],
           deadlineLabels: [],
+          scamConcern: null,
         }) as never,
     };
     const out = await enhanceWithAi(provider, text, rules, { language: "hi", readingLevel: "simple", translate: async (s) => `[hi] ${s}` });

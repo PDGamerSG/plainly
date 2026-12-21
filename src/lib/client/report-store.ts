@@ -46,6 +46,27 @@ export function saveReport(session: AnalysisSession): string {
   return id;
 }
 
+const CHANGED = "plainly:report";
+
+/** Calls back when a report in this tab is replaced, for example when the AI version arrives. */
+export function subscribeReports(cb: () => void): () => void {
+  window.addEventListener(CHANGED, cb);
+  return () => window.removeEventListener(CHANGED, cb);
+}
+
+/** Replaces a report made in this tab, keeping its id. A report that was already dropped stays dropped. */
+export function updateReport(id: string, session: AnalysisSession) {
+  if (!sessionStorage.getItem(PREFIX + id)) return;
+  sessionStorage.setItem(PREFIX + id, JSON.stringify(session));
+  const recent: RecentReport[] = JSON.parse(readRecentRaw());
+  const high = session.analysis.risks.filter((r) => r.severity === "high").length;
+  sessionStorage.setItem(
+    INDEX,
+    JSON.stringify(recent.map((r) => (r.id === id ? { ...r, title: session.analysis.title, verdict: session.analysis.scam.verdict, high } : r))),
+  );
+  window.dispatchEvent(new Event(CHANGED));
+}
+
 /** Raw JSON for a report id, from this tab's reports or the vault. Stable strings, so it works as a store snapshot. */
 export function readReportRaw(id: string): string | null {
   const own = sessionStorage.getItem(PREFIX + id);

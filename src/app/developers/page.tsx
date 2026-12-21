@@ -54,8 +54,8 @@ export default function DevelopersPage() {
           <code>POST /api/analyze</code> takes plain text and returns structured findings. Every deadline, amount and risk includes
           the exact quote and character offsets it came from, so you can highlight it in your own UI.
         </p>
-        <pre><code>{req}</code></pre>
-        <pre><code>{res}</code></pre>
+        <pre tabIndex={0}><code>{req}</code></pre>
+        <pre tabIndex={0}><code>{res}</code></pre>
       </section>
       <section>
         <h2>Add an &ldquo;Explain this&rdquo; button</h2>
@@ -63,7 +63,7 @@ export default function DevelopersPage() {
           One script tag puts Plainly on any page: a statement portal, a patient bill, a tenant notice. The reader gets the full
           analysis in an overlay, and personal details are masked in their browser before anything is analyzed.
         </p>
-        <pre><code>{embed}</code></pre>
+        <pre tabIndex={0}><code>{embed}</code></pre>
         <div className="not-prose rounded-xl border border-border bg-card p-4">
           <p id="plainly-demo-letter" className="font-mono text-xs leading-relaxed whitespace-pre-line text-muted-foreground">
             {demoLetter}

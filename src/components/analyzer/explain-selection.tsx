@@ -4,24 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import { Lightbulb, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { findTerms } from "@/lib/glossary";
+import { MAX_PASSAGE, explainQuestion } from "@/lib/ask";
 import { useUiLang } from "@/lib/i18n";
+import { useStatus } from "./report-extras";
 
 const ES = {
   en: {
     button: "Explain this",
     title: "What this part means",
-    ask: (q: string) => `Explain this part of the document in plain words, and say what it means for me: "${q}"`,
     offline: "Words in this part, explained:",
     none: "Connect an AI model for sentence explanations. No glossary terms were found in this part.",
-    fail: "Could not explain this part right now.",
+    fail: "Could not explain this part right now. Try again in a moment, or select a shorter part.",
   },
   hi: {
     button: "इसे समझाएँ",
     title: "इस हिस्से का मतलब",
-    ask: (q: string) => `दस्तावेज़ के इस हिस्से को आसान शब्दों में समझाइए और बताइए कि मेरे लिए इसका क्या मतलब है: "${q}"`,
     offline: "इस हिस्से के कठिन शब्द:",
     none: "वाक्य समझाने के लिए AI जोड़ें। इस हिस्से में शब्दावली का कोई शब्द नहीं मिला।",
-    fail: "अभी यह हिस्सा समझाया नहीं जा सका।",
+    fail: "अभी यह हिस्सा समझाया नहीं जा सका। थोड़ी देर बाद फिर कोशिश करें, या छोटा हिस्सा चुनें।",
   },
 };
 
@@ -30,7 +30,9 @@ const ES = {
  * Uses the document Q&A endpoint, which answers only from the document.
  */
 export function ExplainSelection({ container, text, language }: { container: React.RefObject<HTMLElement | null>; text: string; language: string }) {
-  const L = ES[useUiLang()];
+  const lang = useUiLang();
+  const L = ES[lang];
+  const status = useStatus();
   const [sel, setSel] = useState<{ quote: string; x: number; y: number } | null>(null);
   const [result, setResult] = useState<{ quote: string; body: string; busy: boolean } | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -42,13 +44,15 @@ export function ExplainSelection({ container, text, language }: { container: Rea
       setTimeout(() => {
         const s = window.getSelection();
         const quote = s?.toString().replace(/\s+/g, " ").trim() ?? "";
-        if (!s || s.rangeCount === 0 || quote.length < 8 || quote.length > 600 || !el.contains(s.anchorNode)) {
+        if (!s || s.rangeCount === 0 || quote.length < 8 || quote.length > MAX_PASSAGE || !el.contains(s.anchorNode)) {
           setSel(null);
           return;
         }
         const rect = s.getRangeAt(0).getBoundingClientRect();
         const host = el.getBoundingClientRect();
-        setSel({ quote, x: Math.min(Math.max(rect.left - host.left + rect.width / 2, 60), host.width - 60), y: rect.top - host.top + el.scrollTop - 8 });
+        // Kept inside the visible part of the box: a selection that starts on the first line has no room above it.
+        const top = Math.max(rect.top - host.top - 8, 40);
+        setSel({ quote, x: Math.min(Math.max(rect.left - host.left + rect.width / 2, 60), host.width - 60), y: top + el.scrollTop });
       }, 0);
     };
     el.addEventListener("mouseup", onUp);
@@ -66,7 +70,7 @@ export function ExplainSelection({ container, text, language }: { container: Rea
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, question: L.ask(quote), language }),
+        body: JSON.stringify({ text, question: explainQuestion(quote, lang), language }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error();
@@ -77,10 +81,12 @@ export function ExplainSelection({ container, text, language }: { container: Rea
       throw new Error("offline");
     } catch {
       const terms = findTerms(quote);
+      // Say a model is missing only when it is. Otherwise the request itself failed.
+      const why = status && !status.ai ? L.none : L.fail;
       setResult({
         quote,
         busy: false,
-        body: terms.length ? `${L.offline}\n${terms.map((t) => `• ${t.term}: ${t.definition}`).join("\n")}` : L.none,
+        body: terms.length ? `${L.offline}\n${terms.map((t) => `• ${t.term}: ${t.definition}`).join("\n")}` : why,
       });
     }
   };

@@ -1,12 +1,30 @@
 import type { ScamAssessment, ScamSignal } from "./types";
 import { evidenceFor, segmentAt, type Segment } from "./extract";
 
+/**
+ * How a signal works in a scam. The hook is the story (a prize, a threat, a
+ * relative in trouble). The ask is what the sender wants you to do. Genuine
+ * messages often have one or the other. Scams need both, so a hook and an ask
+ * together count for more than their sum.
+ */
+type Role = "hook" | "ask" | "tone";
+
 interface SignalRule {
   id: string;
   title: string;
   weight: number;
   pattern: RegExp;
+  role: Role;
+  /** Skip matches in advice such as "never share your PIN" or "we will not ask for". */
+  skipAdvice?: boolean;
+  /** Only counts when one of these signals is also present. */
+  needs?: string[];
 }
+
+const MONEY = "(?:[$₹£€]|Rs\\.?|INR|USD|GBP)\\s?\\d[\\d,.]{0,14}";
+const SECRET =
+  "(?:passwords?|passcodes?|(?:atm |upi |card |debit |mobile |m)?pins?|otps?|(?:one[- ]time|verification|security|login|sms|6[- ]digit|six[- ]digit) (?:code|password|passcode|pin)s?|cvv|card (?:number|details)|login details|bank(?:ing)? (?:details|login|password)|(?:seed|recovery|wallet) phrase|private key)";
+const SMALL_FEE = "(?:registration|processing|clearance|release|advance|activation|notary|customs|admin(?:istration)?|insurance|transfer|courier|joining|verification|security|handling|refundable|tax)";
 
 /**
  * Signals drawn from common scam playbooks: pressure, threats, unusual
@@ -17,187 +35,539 @@ export const SIGNALS: SignalRule[] = [
     id: "urgency",
     title: "Pressure to act fast",
     weight: 16,
-    pattern: /\b(immediately|urgent(?:ly)?|act now|right away|within \d{1,2} hours|in the next \d{1,2} hours|today only|final (?:notice|warning)|last (?:chance|warning)|expires? today|time[- ]sensitive|as soon as possible)\b/i,
+    role: "tone",
+    pattern: /\b(immediately|urgent(?:ly)?|act now|right away|within (?:the next )?(?:\d{1,2}|one|two|a few) (?:hours?|hrs?|minutes)|in the next \d{1,2} hours|today only|final (?:notice|warning)|last (?:chance|warning)|expires? today|before midnight|(?:pay|send|call|deposit|transfer|claim)[^.\n]{0,30} (?:today|tonight|now\b)|do not hang up|time[- ]sensitive|as soon as possible|only \d{1,3} (?:seats?|spots?|slots?|places?) left)\b/i,
   },
   {
     id: "account_threat",
     title: "Threat that your account will be closed or frozen",
     weight: 14,
-    pattern: /\b(account (?:will be |has been )?(?:suspended|locked|closed|frozen|deactivated|blocked|restricted|on hold)|(?:suspend|deactivate|block|close) your account|kyc (?:update|expired|pending))\b/i,
+    role: "hook",
+    pattern: /\b(account (?:will be |has been |is )?(?:suspended|locked|closed|frozen|deactivated|blocked|restricted|limited|on hold)|(?:suspend|deactivate|block|close) your account|kyc (?:update|expired|pending|verification)|(?:pending|incomplete|expired) kyc|payment (?:has )?(?:failed|was declined|declined)|(?:could not|couldn['’]t|unable to) (?:take|process|collect) your payment|(?:update|confirm|verify) your (?:billing|payment) (?:details|information|method))\b/i,
   },
   {
     id: "legal_threat",
     title: "Threat of arrest, police or legal trouble",
     weight: 22,
-    pattern: /\b(arrest(?:ed)?|warrant|police|deport(?:ation|ed)?|jail|prosecut(?:e|ion)|criminal (?:case|charges)|lawsuit will be filed)\b/i,
+    role: "hook",
+    pattern: /\b(arrest(?:ed)?|warrant|police|deport(?:ation|ed)?|jail|prosecut(?:e|ion)|criminal (?:case|charges)|lawsuit will be filed|legal enforcement)\b/i,
   },
   {
     id: "unusual_payment",
     title: "Asks for gift cards, crypto or wire transfer",
     weight: 28,
-    pattern: /\b(gift ?cards?|itunes card|google play card|steam card|bitcoin|btc|usdt|crypto(?:currency)?|wire (?:the )?(?:money|funds|transfer)|western union|moneygram|bitcoin atm)\b/i,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(?:(?:pay(?:ment|ing|able)?|paid|settle|donate|send|using|via|by|in|with|deposit|need|convert|(?:you|please|go|must|to) (?:to )?(?:buy|purchase|pick up|get))\b[^.\n]{0,60}\b(?:gift ?cards?|itunes cards?|google play cards?|steam cards?|bitcoin|btc|usdt|ethereum|crypto(?:currency)?|western union|moneygram)\b|wire (?:the |me |us )?(?:money|funds|transfer)\b|bitcoin atm\b|(?:gift ?card|voucher) codes?\b)/i,
+  },
+  {
+    id: "gift_card_codes",
+    title: "Wants the codes from gift cards",
+    weight: 26,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(?:(?:gift|steam|google play|itunes|apple) cards?\b[^\n]{0,120}\b(?:scratch|codes?|photos? of|pictures? of)|(?:scratch|send|text|email|photos?|pictures?)\b[^\n]{0,60}\b(?:card codes?|codes? on the back|back of the cards?))\b/i,
   },
   {
     id: "credentials",
     title: "Asks for a password, PIN or one-time code",
     weight: 26,
-    pattern: /\b(password|passcode|\bpin\b|otp|one[- ]time (?:code|password)|verification code|security code|cvv|login details|upi pin|confirm your (?:identity|account|card details)|verify your (?:identity|account|payment|card|details))\b/i,
+    role: "ask",
+    skipAdvice: true,
+    pattern: new RegExp(
+      `\\b(?:(?:share|send|tell|give|provide|enter|submit|confirm|verify|reply with|forward|read out|text|email|type|update|need|including|require)\\b[^.\\n]{0,60}?\\b${SECRET}|${SECRET}\\b[^.\\n]{0,25}\\b(?:ready|to (?:us|me|our|the (?:agent|officer)))|(?:sign|log) ?in with your[^.\\n]{0,40}\\bpassword|(?:confirm|verify) your (?:identity|account|payment|card|bank|details)(?: details)?)\\b`,
+      "i",
+    ),
+  },
+  {
+    id: "pin_to_receive",
+    title: "Says you must enter a PIN or scan a code to receive money",
+    weight: 34,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(?:(?:enter|put|type|give)\b[^.\n]{0,40}\bpin\b[^.\n]{0,80}\b(?:receive|credited|get (?:the |your )?money|refund)|scan\b[^.\n]{0,40}\b(?:qr|code)\b[^.\n]{0,40}\b(?:receive|credited|get (?:the |your )?(?:money|refund|payment))|accept (?:the |my |this )?(?:collect |payment )?request\b[^.\n]{0,60}\b(?:pin|receive|credited))\b/i,
+  },
+  {
+    id: "personal_details",
+    title: "Asks for identity documents or card details",
+    weight: 22,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["prize", "refund_bait", "inheritance", "task_job", "account_threat", "legal_threat", "delivery_bait", "id_suspended", "fake_check", "recovery"],
+    pattern: /\b(?:(?:send|provide|confirm|have ready|enter|share|reply with|submit|give|need)\b[^.\n]{0,90}\b(?:passport|national insurance number|social security number|ssn|aadhaar|pan card|debit card|credit card|card (?:number|details)|bank (?:details|account|you use)|full names?|date of birth))\b/i,
   },
   {
     id: "remote_access",
     title: "Asks you to install remote-access software",
     weight: 26,
-    pattern: /\b(anydesk|teamviewer|quick ?support|remote (?:access|desktop)|screen ?share)\b/i,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(anydesk|any desk|teamviewer|team viewer|rustdesk|quick ?support|remote (?:access|desktop)|screen ?shar(?:e|ing)|connect to your (?:computer|device|phone))\b/i,
+  },
+  {
+    id: "app_file",
+    title: "Asks you to install an app from outside the app store",
+    weight: 34,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b[\w-]{1,60}\.apk\b|\b(?:install|download)\b[^.\n]{0,40}\b(?:attached (?:file|app)|apk)\b|\bapp\b[^.\n]{0,40}\bnot (?:available )?on (?:the )?(?:play|app) store\b/i,
+  },
+  {
+    id: "move_money",
+    title: "Asks you to move your money to a 'safe' account",
+    weight: 40,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(?:(?:move|transfer|moving|transferring|send|shift)\b[^.\n]{0,50}\b(?:safe|secure|protected|holding|government|rbi|supervision|verification) (?:bank )?account\b|transfer (?:all )?(?:your |the )?(?:savings|funds|balance|money)\b[^.\n]{0,30}\b(?:for verification|to verify|for safety|for investigation))/i,
   },
   {
     id: "prize",
     title: "Prize, lottery or too-good-to-be-true offer",
-    weight: 18,
-    pattern: /\b(you(?:'ve| have)? (?:won|been selected)|congratulations|lottery|jackpot|claim your (?:prize|reward|gift)|free (?:gift|iphone|vacation)|cash prize|unclaimed (?:funds|refund))\b/i,
+    weight: 24,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(you(?:'ve|’ve| have| are)? (?:won|been selected|the winner)|(?:number|email|name|ticket) (?:has |have )?(?:won|been selected)|lottery|jackpot|lucky (?:draw|winner)|claim your (?:prize|reward|gift|winnings)|free (?:gift|iphone|vacation|holiday)|cash prize|unclaimed (?:funds|prize))\b/i,
+  },
+  {
+    id: "inheritance",
+    title: "Large sum from a stranger or a late relative",
+    weight: 32,
+    role: "hook",
+    pattern: /\b(next of kin|late (?:client|customer|husband)[^.\n]{0,80}\b(?:sum|fund|deposit|estate|leaving)|(?:sum|fund|inheritance|estate) of (?:us)?[$£€]?\s?\d[\d.,]{0,12}\s?(?:million|m\b|billion)|unclaimed (?:inheritance|estate)|same (?:surname|last name) (?:with|as) you|transfer (?:of )?the (?:fund|sum) (?:out|into))\b/i,
+  },
+  {
+    id: "refund_bait",
+    title: "Refund, grant or payment you have to claim",
+    weight: 26,
+    role: "hook",
+    skipAdvice: true,
+    needs: ["web_link", "lookalike_link", "risky_tld", "short_link", "ip_link", "personal_details", "credentials", "remote_access", "upfront_fee", "unusual_payment"],
+    pattern: /\b(?:(?:eligible|entitled|qualif(?:y|ies|ied)) (?:for|to)\b[^.\n]{0,60}\b(?:payment|refund|rebate|grant|support|compensation|scheme|relief)|(?:refund|rebate|grant|compensation|one-off payment|support payment|relief payment|cost of living payment|stimulus|tax credit|cashback)\b[^\n]{0,160}\b(?:claim|submit|apply|confirm|verify|click|tap|visit|here|link|update|complete)|(?:claim|collect|receive|release|accept) (?:your |the |a )?(?:\w+ ){0,2}(?:refund|rebate|grant|compensation|stimulus))\b/i,
   },
   {
     id: "generic_greeting",
     title: "Generic greeting instead of your name",
     weight: 6,
-    pattern: /\b(dear (?:customer|user|valued (?:customer|member|client)|sir\/madam|sir or madam|account holder|beneficiary))\b/i,
+    role: "tone",
+    pattern: /\b(dear (?:customer|user|valued (?:customer|member|client)|sir\/madam|sir or madam|account holder|beneficiary|friend))\b/i,
   },
   {
     id: "secrecy",
     title: "Asks you to keep it secret",
     weight: 16,
-    pattern: /\b(do not (?:tell|share this with|inform)|don't tell|keep (?:this|it) (?:confidential|secret|between us))\b/i,
+    role: "tone",
+    // "Do not share this code with anyone" is advice, and is left out below.
+    pattern: /\b((?:do not|don['’]?t|never) (?:tell|inform|discuss (?:this|it))\b(?! (?:them |anyone )?(?:your|the|any) (?:pin|otp|password|code|cvv))|(?:do not|don['’]?t) share this (?:message|matter|offer|chat|information|with)|keep (?:this|it) (?:confidential|secret|private|quiet|between us)|between (?:you and me|us only))/i,
   },
   {
     id: "overpayment",
     title: "Overpayment or refund that needs sending back",
-    weight: 18,
-    pattern: /\b(overpaid|overpayment|refund (?:the )?(?:difference|excess)|send (?:back|the difference))\b/i,
+    weight: 22,
+    role: "ask",
+    pattern: /\b(refund (?:the )?(?:difference|excess)|send (?:back |me back )?(?:the )?(?:difference|extra|excess|balance|rest)|return the (?:extra|excess|difference)|sent (?:you )?(?:too much|extra)(?: money)?|sent (?:it |money |this )?(?:to you )?by mistake)\b/i,
+  },
+  {
+    id: "fake_check",
+    title: "Sends a cheque and asks you to pass money on",
+    weight: 40,
+    role: "ask",
+    skipAdvice: true,
+    pattern: /\b(?:deposit|cash)\b[^\n]{0,140}\b(?:keep|forward|send|wire|return|transfer)\b[^.\n]{0,60}\b(?:balance|remainder|rest|difference|remaining)\b/i,
+    needs: ["check_sent"],
   },
   {
     id: "upfront_fee",
     title: "Fee required before you receive money or a job",
-    weight: 20,
-    pattern: /\b(registration fee|processing fee|clearance fee|release fee|advance fee|security deposit (?:for|to) (?:the )?job|pay (?:a )?(?:small )?fee to (?:receive|claim|release))\b/i,
+    weight: 22,
+    role: "ask",
+    skipAdvice: true,
+    pattern: new RegExp(
+      `\\b(?:advance fee|security deposit (?:for|to) (?:the )?job|pay (?:a )?(?:small )?fee to (?:receive|claim|release)|${SMALL_FEE} (?:fee|charge|tax|deposit)s?\\b[^\\n]{0,90}\\b(?:refundable|to (?:receive|claim|release|reactivate|unlock|start|activate|confirm|process)|first\\b|before (?:we|the|your|any))|(?:pay|paying|paid|handle|send|settle|cover)\\b[^.\\n]{0,40}\\b${SMALL_FEE} (?:fee|charge|tax|deposit)|${MONEY}[^.\\n]{0,20}\\b(?:fully )?refundable)\\b`,
+      "i",
+    ),
+    needs: ["prize", "inheritance", "task_job", "investment_promise", "recovery", "account_threat", "loan_offer", "legal_threat", "refund_bait", "wrong_number", "delivery_bait", "pet_or_goods"],
+  },
+  {
+    id: "loan_offer",
+    title: "Instant loan with no checks",
+    weight: 22,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:(?:instant|guaranteed|pre-?approved|urgent)\b[^.\n]{0,25}\bloans?\b[^\n]{0,120}\b(?:no (?:credit check|cibil|documents?|income proof)|without (?:documents?|cibil|credit))|loan (?:is |has been )?approved\b[^\n]{0,120}\b(?:fee|charge|deposit))\b/i,
+  },
+  {
+    id: "pet_or_goods",
+    title: "Goods held until you pay an extra charge",
+    weight: 18,
+    role: "hook",
+    pattern: /\b(?:puppy|puppies|kitten|parrot|crate|animal|vehicle|car|sofa|bike)\b[^\n]{0,160}\b(?:courier|shipping|airline|airport|agent|delivery|quarantine|army|crate)\b/i,
+    needs: ["unusual_payment", "p2p_payment", "pin_to_receive"],
   },
   {
     id: "delivery_bait",
-    title: "Package delivery problem with a link",
-    weight: 12,
-    pattern: /\b(package|parcel|shipment|delivery) (?:could not be delivered|is on hold|is pending|failed|redelivery|address (?:incomplete|invalid))\b/i,
+    title: "Package delivery problem with a fee or link",
+    weight: 26,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:(?:package|parcel|shipment|delivery|item|order)\b[^.\n]{0,60}\b(?:could not be delivered|couldn['’]?t be delivered|on hold|(?:is|are|been|being) held|(?:customs|clearance|release|handling) (?:fee|charge)|is pending|failed|undeliverable|address (?:is )?(?:incomplete|invalid|incorrect|wrong))|(?:tried|attempted|unable|failed) to deliver|missed (?:your )?(?:delivery|parcel|package)|(?:held|stopped|waiting) (?:at|by|in) customs|re-?delivery (?:fee|charge))\b/i,
+    needs: ["web_link", "lookalike_link", "risky_tld", "short_link", "ip_link", "unusual_payment"],
   },
   {
     id: "toll_bait",
     title: "Unpaid toll or fine with a payment link",
-    weight: 18,
-    pattern: /\b(unpaid (?:toll|tolls|road toll|fine|parking (?:fine|ticket))|toll (?:balance|violation|invoice) (?:is |remains )?(?:outstanding|overdue|due)|e-?z ?pass|sunpass|fastrak|txtag|peach pass|outstanding toll|fastag (?:blocked|recharge|kyc)|e-?challan)\b/i,
+    weight: 20,
+    role: "hook",
+    pattern: /\b(unpaid (?:toll|tolls|road toll|fine|parking (?:fine|ticket))|toll (?:balance|violation|invoice|notice|charge)s? (?:is |remains )?(?:outstanding|overdue|due|unpaid)|e-?z ?pass|sunpass|fastrak|txtag|peach pass|outstanding toll|fastag (?:blocked|recharge|kyc|suspended)|e-?challan|challan\b[^\n]{0,60}\b(?:pending|unpaid|pay))\b/i,
   },
   {
     id: "task_job",
     title: "Easy online job or tasks that pay too well",
-    weight: 20,
-    pattern: /\b(earn (?:up to )?[$₹£€]?\s?\d[\d,]*\s*(?:per|a|\/)\s*(?:day|hour)|work from home (?:and )?earn|(?:like|rate|review) (?:videos|products|hotels|apps) (?:and|to) earn|daily (?:salary|commission)|part[- ]time job (?:offer|opportunity).{0,40}(?:whatsapp|telegram)|complete (?:simple )?tasks)\b/i,
+    weight: 28,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(earn (?:up to |around |about )?(?:[$₹£€]|rs\.?)?\s?\d[\d,]{0,10}(?:\s?(?:-|to)\s?(?:[$₹£€]|rs\.?)?\s?\d[\d,]{0,10})?\s?(?:\/-)?\s?(?:per|a|every|\/|daily)\s?(?:day|hour|week|daily)?|work from home (?:and )?earn|(?:like|liking|rate|rating|review|reviewing|follow) (?:youtube |instagram |google |hotel |product )?(?:videos?|products?|hotels?|apps?|reviews?|channels?|pages?|posts?) (?:and|to) (?:earn|get)|(?:daily|same[- ]day) (?:salary|commission|pay(?:ment|out)?|wages?)|part[- ]time (?:job|work)\b[^\n]{0,60}\b(?:whatsapp|telegram|online|home|offer|opportunity)|paid (?:same day|daily)|complete (?:simple |easy |online )?tasks|(?:online|simple|easy) tasks\b[^\n]{0,60}\b(?:paid|earn|commission))/i,
   },
   {
     id: "wrong_number",
     title: "Friendly 'wrong number' opener from a stranger",
-    weight: 10,
-    pattern: /\b(is this [A-Z][a-z]+\?|sorry,? (?:wrong number|i (?:think i )?(?:have|got) the wrong number)|did we meet at|long time no see,? (?:how are you|remember me))/i,
+    weight: 14,
+    role: "hook",
+    pattern: /\b(is this [A-Z][a-z]+\?|sorry,? (?:wrong number|i (?:think i )?(?:have|got) the wrong number)|did we meet at|long time no see,? (?:how are you|remember me)|got your (?:number|contact) from)/i,
   },
   {
     id: "investment_promise",
     title: "Guaranteed or very high investment returns",
+    weight: 34,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d{1,2})?(?:%|x) )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|guaranteed \d{1,3}(?:x|%)|double your (?:money|investment|savings|deposit)|risk[- ]free (?:returns?|investment|profits?)|made (?:me |us |over )?[$₹£€]\s?\d[\d,]{1,12} in (?:a|an|one|two|just|\d{1,2})\b|\d{1,3}(?:\.\d{1,2})?% (?:daily|weekly|monthly|profit|returns?) ?(?:returns?|profits?|in|per|a)\b|trading (?:signals|group|mentor)|vip (?:trading |investment )?(?:group|channel))\b/i,
+  },
+  {
+    id: "deposit_to_invest",
+    title: "Asks you to deposit into a trading app or group",
+    weight: 18,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["investment_promise", "wrong_number"],
+    pattern: /\b(?:deposit (?:min(?:imum)?|just|only|to|as little|at least|[$₹£€])|(?:download|install) (?:the|our|my) (?:\w+ )?app|join (?:our|my|the)[^.\n]{0,30}(?:group|channel)|invest (?:just|only|[$₹£€]))/i,
+  },
+  {
+    id: "recovery",
+    title: "Offers to recover money you lost",
     weight: 28,
-    pattern: /\b(guarantee[sd]? (?:\d{1,3}(?:\.\d+)?% )?(?:daily |weekly |monthly )?(?:returns?|profits?|income)|double your (?:money|investment)|risk[- ]free (?:returns?|investment|profit)|\d{1,3}(?:\.\d+)?% (?:daily|weekly|monthly) (?:returns?|profits?)|trading (?:signals|group|mentor)|vip (?:trading|investment) group)\b/i,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:recover(?:y|ed)?|located|traced|retrieve)\b[^.\n]{0,50}\b(?:stolen|lost|scammed|frozen|your)\b[^.\n]{0,20}\b(?:crypto|funds|money|bitcoin|assets|wallet|investment)\b/i,
   },
   {
     id: "digital_arrest",
     title: "Officials threatening you over a video call or parcel",
     weight: 30,
-    pattern: /\b(digital arrest|(?:cbi|ed|ncb|narcotics|customs|cyber cell|trai|crime branch) (?:officer|official|department|case)|parcel (?:contains|containing|with) (?:drugs|illegal|contraband|passports)|money laundering case|(?:stay|remain) on (?:the )?video call|your (?:aadhaar|sim|number) (?:is |has been )?(?:linked|used) (?:in|for|to) (?:a )?(?:crime|illegal))\b/i,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(digital arrest|(?:cbi|ed|ncb|narcotics|customs|cyber cell|trai|crime branch) (?:officer|official|department|case)|parcel (?:contains|containing|with) (?:drugs|illegal|contraband|passports)|money laundering case|(?:stay|remain) on (?:the )?(?:video )?call|your (?:aadhaar|sim|number) (?:is |has been |was )?(?:linked|used) (?:in|for|to) (?:a )?(?:crime|illegal))\b/i,
+  },
+  {
+    id: "id_suspended",
+    title: "Says your government ID or number is suspended",
+    weight: 30,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:social security|national insurance|aadhaar|sim|passport|tax id|ssn|pan)(?: card| number| no\.?)? (?:has been |have been |is |will be |was )(?:suspended|blocked|deactivated|disconnected|compromised|frozen|cancelled)\b/i,
   },
   {
     id: "contact_shaming",
     title: "Threatens to message your contacts or share your photos",
+    weight: 40,
+    role: "hook",
+    pattern: /\b((?:send|message|call|inform|tell|share (?:it )?with) (?:all |each of )?your (?:contacts|contact list|family|relatives|friends|colleagues|employer|office)|(?:morphed|obscene|nude|edited|intimate|private) (?:photos?|pictures?|images?|videos?)|(?:fraud|defaulter|chor|cheater) (?:poster|photo|message)s?|make you (?:viral|famous)|post (?:your )?(?:photo|picture) (?:on|in) (?:social media|whatsapp groups?|facebook)|(?:recorded|filmed) you (?:through|via|using|with|while)|(?:hacked|access to) your (?:webcam|camera|device))\b/i,
+  },
+  {
+    id: "family_emergency",
+    title: "Claims a relative has a new number or is in trouble",
     weight: 30,
-    pattern: /\b((?:send|message|call|inform|tell|share (?:it )?with) (?:all |each of )?your (?:contacts|contact list|family|relatives|friends|colleagues|employer|office)|(?:morphed|obscene|nude|edited) (?:photos?|pictures?|images?)|(?:fraud|defaulter|chor|cheater) (?:poster|photo|message)s?|make you (?:viral|famous)|post (?:your )?(?:photo|picture) (?:on|in) (?:social media|whatsapp groups?|facebook))\b/i,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:(?:mum|mom|mummy|mommy|dad|daddy|papa|gran|grandma|grandpa|nan|nana|aunt|uncle)\b[^\n]{0,100}\b(?:new (?:number|mobile number)|number (?:has )?changed|(?:lost|broke|broken|dropped|smashed|changed) (?:my )?(?:phone|mobile|number)|different (?:number|phone)|friend['’]?s phone)|(?:we|i) have (?:kidnapped )?your (?:daughter|son|child|wife|husband|brother|sister|mother|father)|(?:kidnapped|ransom)|your (?:daughter|son|grandson|granddaughter|child|husband|wife|brother|sister|nephew|niece)\b[^.\n]{0,80}\b(?:accident|arrested|jail|custody|hospital|bail|kidnapped|trouble)|(?:it['’]?s me|this is your (?:grandson|granddaughter|son|daughter|nephew|niece))\b[^\n]{0,120}\b(?:accident|arrested|jail|bail|trouble|stranded))\b/i,
+  },
+  {
+    id: "p2p_payment",
+    title: "Asks you to send money straight away to a person",
+    weight: 20,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["family_emergency", "contact_shaming", "digital_arrest", "legal_threat", "prize", "inheritance", "task_job", "wrong_number", "pet_or_goods", "fake_check", "boss", "id_suspended", "check_sent", "investment_promise", "account_threat"],
+    pattern: new RegExp(
+      `\\b(?:(?:send|transfer|lend|wire|borrow|need)\\b[^.\\n]{0,50}(?:${MONEY}|\\b\\d{3,6}\\b(?! ?(?:am|pm|digit|items?|people))|\\b(?:the )?(?:money|bail|ransom|cash)\\b)|(?:via|by|on|through|using|with|to this|to the) (?:zelle|venmo|cash ?app|paypal friends|upi(?: id)?|google pay|gpay|phonepe|paytm|bank transfer)|zelle|venmo|cash ?app)`,
+      "i",
+    ),
+  },
+  {
+    id: "check_sent",
+    title: "Sends you a cheque before you have done anything",
+    weight: 14,
+    role: "hook",
+    pattern: /\b(?:cashier['’]?s|certified|bank|company) (?:check|cheque)\b[^\n]{0,160}\bdeposit\b|\b(?:mail|send|courier)\b[^.\n]{0,30}\byou\b[^.\n]{0,20}\b(?:check|cheque)\b/i,
+    needs: ["fake_check", "overpayment"],
+  },
+  {
+    id: "boss",
+    title: "Someone senior asking for a quiet favour",
+    weight: 14,
+    role: "hook",
+    pattern: /\b(?:are you (?:available|free|at your desk|in the office|busy)|i(?:['’]m| am) (?:in|stuck in|going into) a (?:meeting|conference)|can['’]?t (?:talk|take calls)|need (?:a|you to do me a) (?:quick )?(?:favou?r|task))\b/i,
+    needs: ["unusual_payment", "gift_card_codes", "bank_change"],
+  },
+  {
+    id: "bank_change",
+    title: "Asks to change the bank account that money is paid into",
+    weight: 30,
+    role: "ask",
+    pattern: /\b(?:(?:changed|switched|updated|new|different) (?:our |my |the )?(?:banks?|bank(?:ing)? (?:account|details|information)|account details)\b[^\n]{0,200}\b(?:direct deposit|payroll|salary|payments?|invoices?|remit|transfer)|(?:direct deposit|payroll|salary|payments?|invoices?|remittance)\b[^\n]{0,120}\b(?:new (?:bank )?account|new bank(?:ing)? details|changed (?:our|my) bank))\b/i,
+  },
+  {
+    id: "surprise_charge",
+    title: "Tells you about a charge you did not make",
+    weight: 24,
+    role: "hook",
+    pattern: /\b(?:(?:auto[- ]?(?:debit(?:ed)?|renew(?:ed|al)?)|renew(?:ed|al|ing)|subscription|order|invoice|purchase|plan|membership)\b[^\n]{0,200}(?:charged|debited|amount|total|paid|placed|confirmed|processed|[$₹£€])|(?:charged|debited)\b[^\n]{0,80}\b(?:order|subscription|purchase|renewal))/i,
+    needs: ["callback"],
+  },
+  {
+    id: "callback",
+    title: "Gives its own phone number to dispute a charge",
+    weight: 24,
+    role: "ask",
+    skipAdvice: true,
+    pattern:
+      /\b(?:(?:did ?n[o'’]?t|did not|have ?n[o'’]?t|not) (?:you|authori[sz]ed?|make|made|place|placed|request|requested|recogni[sz]e|order|ordered|done by you)|(?:cancel\w{0,6}|refund|dispute|stop)\b[^\n]{0,40}\b(?:refund|cancel|charge)|unauthori[sz]ed)\b[^\n]{0,140}\b(?:call|dial|contact|phone|ring|speak)\b[^\n]{0,70}(?:\[PHONE\]|\+?\b1?[ -]?8\d\d[ -]\d{3}[ -]?\d{4}|\b0\d{3}[ -]?\d{3}[ -]?\d{3,4})/i,
+  },
+  {
+    id: "service_cut",
+    title: "Says your power or phone will be cut off within hours",
+    weight: 28,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:electricity|power|gas|water|internet|sim|connection|supply|meter)\b[^.\n]{0,60}\b(?:disconnect(?:ed)?|cut(?: off)?|switched off|stopped|deactivated|terminated|blocked)\b[^.\n]{0,40}\b(?:today|tonight|at \d{1,2}(?:[.:]\d{2})? ?[ap]\.?m|in \d{1,2} (?:minutes|hours)|within \d{1,2} (?:minutes|hours|hrs))/i,
+  },
+  {
+    id: "call_officer",
+    title: "Tells you to ring a personal number instead of the company",
+    weight: 18,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["service_cut", "account_threat", "id_suspended", "legal_threat", "digital_arrest", "tech_support", "prize"],
+    pattern: /\b(?:(?:call|contact|dial|ring|whatsapp|speak to|reach)\b[^\n]{0,40}\b(?:officer|executive|technician|engineer|agent|manager|support|immediately|lineman)\b[^\n]{0,40}(?:\[PHONE\]|\+\d[\d ]{8,14}|\b\d{10}\b)|press (?:1|one)\b|call (?:support|us|back|the number)\b)/i,
+  },
+  {
+    id: "tech_support",
+    title: "Says your computer or phone is infected",
+    weight: 24,
+    role: "hook",
+    skipAdvice: true,
+    pattern: /\b(?:(?:computer|pc|device|phone|laptop|system|windows)\b[^.\n]{0,40}\b(?:infected|hacked|compromised|at risk|locked|virus(?:es)?)|virus(?:es)? (?:detected|found)|(?:microsoft|windows|apple|norton|mcafee) (?:security |support |defender )?(?:alert|warning|technician))\b/i,
+  },
+  {
+    id: "off_platform",
+    title: "Moves the conversation to WhatsApp or Telegram",
+    weight: 16,
+    role: "ask",
+    skipAdvice: true,
+    needs: ["task_job", "prize", "investment_promise", "wrong_number", "recovery", "inheritance", "loan_offer", "digital_arrest"],
+    pattern: /\b(?:(?:contact|message|text|add|chat|talk|reach|reply|join|connect|write|click|ping|dm|hr)\b[^\n]{0,60}\b(?:whatsapp|telegram|signal app|wechat|line app)|(?:whatsapp|telegram)(?: only| number| id| me| us)?\s?[:@+]|(?:whatsapp|telegram) (?:only|me|us|our|at|on|to))/i,
+  },
+  {
+    id: "solicitation",
+    title: "An advert or offer made to look like a bill",
+    weight: 30,
+    role: "hook",
+    pattern: /\b(?:(?:no|not under any) obligation to pay\b[^.\n]{0,60}\bunless you accept|this is (?:a solicitation|not a bill[^.\n]{0,30}solicitation)|solicitation for the order of goods)\b/i,
   },
   {
     id: "reply_to_activate",
     title: "Asks you to reply so a blocked link starts working",
-    weight: 18,
-    pattern: /\breply (?:with )?["'(]?(?:y|yes|1)\b["')]?.{0,60}\b(?:activate|enable|open|click) (?:the |this )?link|copy (?:the |this )?link into your browser\b/i,
+    weight: 22,
+    role: "ask",
+    pattern: /\breply (?:with )?["'(]?(?:y|yes|1)\b["')]?[^\n]{0,80}\b(?:activate|enable|open|click|reopen) (?:the |this |it\b)?(?:link|message)?|copy (?:the |this )?link into your browser\b/i,
   },
   {
     id: "bank_impersonation",
     title: "Claims to be your bank's fraud team",
     weight: 14,
-    pattern: /\b((?:bank|card) fraud (?:alert|department|team)|did you (?:attempt|authori[sz]e|make) (?:a |this )?(?:purchase|transaction|payment)|reply (?:yes|y) or (?:no|n)|suspicious (?:transaction|activity) (?:on|in) your (?:account|card))\b/i,
+    role: "hook",
+    pattern: /\b((?:bank|card) fraud (?:alert|department|team)|fraud (?:alert|department|team)|did you (?:attempt|authori[sz]e|make) (?:a |this )?(?:purchase|transaction|payment)|reply (?:yes|y) or (?:no|n)|new (?:payee|device)\b[^.\n]{0,40}\b(?:added|registered|signed in)|suspicious (?:transaction|activity|payment) (?:on|in|from) your (?:account|card))\b/i,
   },
 ];
 
-const SHORTENERS = /\b(bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|cutt\.ly|ow\.ly|shorturl\.at|tiny\.cc|goo\.su)\b/i;
-const RISKY_TLD = /\.(xyz|top|click|zip|mov|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest)\b/i;
-const LOOKALIKE = /(paypa1|amaz0n|app1e|micros0ft|g00gle|netf1ix|faceb00k|[a-z]+-(?:secure|verify|verification|login|update|support|alert|billing)\.|(?:secure|verify|login|update|account)-[a-z]+\.)/i;
-const IP_URL = /https?:\/\/\d{1,3}(?:\.\d{1,3}){3}/i;
+const SHORTENERS = /^(?:bit\.ly|tinyurl\.com|t\.co|rb\.gy|is\.gd|cutt\.ly|ow\.ly|shorturl\.at|tiny\.cc|goo\.su|t\.ly|rebrand\.ly|s\.id)$/i;
+const RISKY_TLD = /\.(xyz|top|click|zip|mov|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd|club|pw|bond|lat)$/i;
+const MISSPELT = /(paypa1|amaz0n|app1e|micros0ft|g00gle|netf1ix|faceb00k|rnicrosoft|whatsapp-)/i;
+const IP_HOST = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+/** Words a real company rarely needs to join to its name with a hyphen, and imitators often do. */
+const BAIT_WORDS = new Set(
+  "secure security verify verification login signin logon update support alert alerts billing refund refunds rebate claim claims portal pay payment payments paybill tollpay invoice redelivery redeliver rebook reschedule unlock confirm kyc reward rewards prize helpdesk customs recovery restore renew renewal access account accounts gift bonus winner".split(" "),
+);
 
 /** Brands scammers put inside their own domains, with the official domains they really use. */
 const BRANDS: Record<string, string[]> = {
-  usps: ["usps.com"], fedex: ["fedex.com"], ups: ["ups.com"], dhl: ["dhl.com"], indiapost: ["indiapost.gov.in"],
-  ezpass: ["e-zpassny.com", "ezpassnj.com", "ezpassva.com", "ezpassmd.com", "ezpassde.com", "ezpass.csc.paturnpike.com"],
+  usps: ["usps.com"], fedex: ["fedex.com"], ups: ["ups.com"], dhl: ["dhl.com", "dhl.de", "dhl.co.uk"], indiapost: ["indiapost.gov.in"],
+  royalmail: ["royalmail.com"], evri: ["evri.com"], hermes: ["hermes.com", "myhermes.co.uk"], dpd: ["dpd.co.uk", "dpd.com"], bluedart: ["bluedart.com"], delhivery: ["delhivery.com"],
+  ezpass: ["e-zpassny.com", "ezpassnj.com", "ezpassva.com", "ezpassmd.com", "ezpassde.com", "ezpass.csc.paturnpike.com", "e-zpassiag.com"],
   sunpass: ["sunpass.com"], fastrak: ["bayareafastrak.org", "thetollroads.com"],
-  paypal: ["paypal.com"], amazon: ["amazon.com", "amazon.in"], netflix: ["netflix.com"], apple: ["apple.com"],
-  irs: ["irs.gov"], chase: ["chase.com"], wellsfargo: ["wellsfargo.com"],
+  paypal: ["paypal.com"], amazon: ["amazon.com", "amazon.in", "amazon.co.uk", "amazon.de"], netflix: ["netflix.com"], apple: ["apple.com"],
+  microsoft: ["microsoft.com"], google: ["google.com"], whatsapp: ["whatsapp.com"], facebook: ["facebook.com"], instagram: ["instagram.com"],
+  irs: ["irs.gov"], ssa: ["ssa.gov"], hmrc: ["hmrc.gov.uk", "gov.uk"], dvla: ["gov.uk"], medicare: ["medicare.gov"], uscis: ["uscis.gov"], incometax: ["incometax.gov.in"], epfo: ["epfindia.gov.in"], uidai: ["uidai.gov.in"], irctc: ["irctc.co.in"],
+  chase: ["chase.com"], wellsfargo: ["wellsfargo.com"], bankofamerica: ["bankofamerica.com"], citibank: ["citibank.com", "citi.com"], barclays: ["barclays.co.uk", "barclays.com"], hsbc: ["hsbc.com", "hsbc.co.uk", "hsbc.co.in"], lloyds: ["lloydsbank.com", "lloydsbank.co.uk"], natwest: ["natwest.com"], santander: ["santander.co.uk", "santander.com"],
   sbi: ["sbi.co.in", "onlinesbi.sbi", "sbi.bank.in"], hdfc: ["hdfcbank.com", "hdfc.bank.in"], icici: ["icicibank.com", "icici.bank.in"],
-  axis: ["axisbank.com"], paytm: ["paytm.com"], phonepe: ["phonepe.com"], fastag: ["npci.org.in", "ihmcl.co.in"],
+  axis: ["axisbank.com", "axis.bank.in"], paytm: ["paytm.com"], phonepe: ["phonepe.com"], fastag: ["npci.org.in", "ihmcl.co.in"], parivahan: ["parivahan.gov.in"],
 };
+/** Brand names that are also ordinary words need a second clue in the domain. */
+const ORDINARY_WORDS = new Set(["apple", "chase", "axis", "ups", "hermes", "delivery", "evri"]);
 
-/** A link whose domain names a brand but is not one of that brand's real domains. */
-function brandImpersonation(url: string): boolean {
-  const host = url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split(/[/?#]/)[0].toLowerCase();
-  const flat = host.replace(/[-.]/g, "");
-  return Object.entries(BRANDS).some(
-    ([brand, official]) => flat.includes(brand) && !official.some((d) => host === d || host.endsWith(`.${d}`)),
-  );
+const hostOf = (url: string) => url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split(/[/?#:]/)[0].toLowerCase().replace(/\.$/, "");
+const tokensOf = (host: string) => host.split(".").slice(0, -1).flatMap((label) => label.split("-")).filter(Boolean);
+const isOfficial = (host: string) =>
+  Object.values(BRANDS).some((ds) => ds.some((d) => host === d || host.endsWith(`.${d}`))) || /\.(?:gov|mil|edu|gov\.[a-z]{2}|gouv\.fr|nhs\.uk|ac\.[a-z]{2}|nic\.in)$/.test(host);
+
+/** A domain that names a brand but is not one of that brand's real domains. */
+function brandImpersonation(host: string): boolean {
+  if (isOfficial(host)) return false;
+  const tokens = tokensOf(host);
+  const joined = host.split(".").slice(0, -1).map((l) => l.replace(/-/g, ""));
+  return Object.keys(BRANDS).some((brand) => {
+    const rest = (t: string) => t.slice(brand.length);
+    const named = tokens.some((t) => t === brand || (t.startsWith(brand) && (brand.length >= 6 || BAIT_WORDS.has(rest(t))))) || (brand.length >= 6 && joined.some((l) => l.startsWith(brand)));
+    return named && (!ORDINARY_WORDS.has(brand) || tokens.some((t) => BAIT_WORDS.has(t) || (t.startsWith(brand) && BAIT_WORDS.has(rest(t)))) || RISKY_TLD.test(host));
+  });
 }
 
+/** "parcel-refund.com": bait words joined to something else with a hyphen. */
+function baitDomain(host: string): boolean {
+  return host.split(".").slice(0, -1).some((label) => {
+    const parts = label.split("-");
+    return parts.length >= 2 && parts.some((p) => BAIT_WORDS.has(p));
+  });
+}
+
+const PLAIN_TLD =
+  "com|net|org|info|biz|co|io|app|dev|gov|edu|uk|in|us|eu|de|fr|ie|ca|au|nz|sg|ae|online|site|shop|store|website|web|tech|cloud|link|page|help|bank|finance|money|delivery|services|agency|center|xyz|top|click|ru|tk|icu|live|buzz|gq|cf|ml|cam|rest|monster|sbs|cyou|quest|vip|cc|support|loan|win|bid|lol|cfd|club|today|life|world|pro|space|fun|work|team|group|digital|bond|lat|pw|me|to|tv|sh|mobi|email|ly|gd|gy|su|at|id|example";
+/** Endings that are also English words need a path, a hyphen or a subdomain before they read as a link. */
+const WORDY_TLD = /\.(?:in|us|at|id|help|live|top|click|link|page|support|win|rest|cam|money|delivery|services|center|bank|store|shop|site|web|cloud|online|vip|finance|loan|bid|quest|monster|app|club|today|life|world|pro|space|fun|work|team|group|digital|bond|me|to|tv|email|co|ie|de|ae|su)$/i;
+const LINK_RE = new RegExp(
+  `\\b(?:https?:\\/\\/|www\\.)[^\\s<>"')\\]]{1,2000}|(?<![\\w@.%+/-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.){1,5}(?:${PLAIN_TLD})\\b(?![\\w@-]|\\.\\w)(?:[/?#][^\\s<>"')\\]]{0,2000})?`,
+  "gi",
+);
+
+export interface FoundLink {
+  url: string;
+  host: string;
+  index: number;
+}
+
+/** The lowest score for each verdict. */
+export const SCAM_THRESHOLDS = { likely_scam: 55, be_careful: 25 };
+
+/** Links with or without "https://" in front. Phones open both. */
+export function findLinks(text: string): FoundLink[] {
+  const out: FoundLink[] = [];
+  for (const m of text.matchAll(LINK_RE)) {
+    const url = m[0].replace(/[.,;:!?]+$/, "");
+    const host = hostOf(url);
+    const explicit = /^(?:https?:|www\.)/i.test(url);
+    if (!explicit && WORDY_TLD.test(host) && !/[/?#-]/.test(url) && host.split(".").length < 3) continue;
+    out.push({ url, host, index: m.index });
+    if (out.length >= 200) break;
+  }
+  return out;
+}
+
+const PROTECTS_SENTENCE =
+  /\b(?:never|not|won['’]?t|don['’]?t|doesn['’]?t|no one|nobody|no (?:bank|staff|employee|official|officer|genuine|real|legitimate)[^.\n]{0,40}(?:will|would)?)(?: ever| going to| will)?(?: call(?: you)?(?: to| and)?| contact you(?: to)?| text you(?: to)?| email you(?: to)?)? (?:ever )?(?:ask|request|demand|require|need)/i;
+const WARNING_SENTENCE = /\b(?:beware|be wary|be careful of|watch out|scammers?|fraudsters?|criminals|report(?:ed)? (?:it|scams?|any)|signs of (?:a )?(?:scam|fraud)|how to spot|avoid scams?)\b/i;
+const NEGATED_VERB = /\b(?:never|do not|don['’]?t|please don['’]?t|should not|shouldn['’]?t|must not|cannot|can['’]?t|will not|won['’]?t|no|without|not|need not|avoid)\b(?!\s+(?:ignore|delay|worry|hang up|miss|hesitate|wait)\b)(?:\s+[\w'’/-]+){0,5}\s*$/i;
+
+/**
+ * Is this match part of safety advice? "Never share your OTP", "we will not ask
+ * for your PIN" and "no fee is payable" describe the ask only to rule it out.
+ */
+function isAdvice(text: string, segs: Segment[], index: number): boolean {
+  const seg = segmentAt(segs, index);
+  if (!seg) return false;
+  // Lines under 120 characters are one segment, so find the sentence inside it.
+  const upTo = text.slice(seg.start, index);
+  const cut = Math.max(...[...upTo.matchAll(/[.!?](?=\s)/g)].map((m) => m.index + 1), 0);
+  const before = upTo.slice(cut);
+  const sentenceEnd = text.slice(index, seg.end).search(/[.!?](?=\s|$)/);
+  const sentence = before + text.slice(index, sentenceEnd === -1 ? seg.end : index + sentenceEnd);
+  if (PROTECTS_SENTENCE.test(sentence) || WARNING_SENTENCE.test(sentence)) return true;
+  // "If you do not pay in bitcoin" is a threat, not advice.
+  return NEGATED_VERB.test(before) && !/\b(?:if|unless|failure|fail)\b/i.test(before);
+}
+
+/** A text that delivers a code: "482913 is your code". Its "do not share this" is about the code. */
+const DELIVERS_CODE = /\b(?:otp|code|passcode|pin)\b[^.\n]{0,60}\b\d{4,8}\b|\b\d{4,8}\b[^.\n]{0,60}\b(?:otp|code|passcode)\b/i;
+
 export function assessScam(text: string, segs: Segment[], opts: { isMessage: boolean }): ScamAssessment {
-  const signals: ScamSignal[] = [];
-  const push = (id: string, title: string, weight: number, index: number) => {
+  const candidates: (ScamSignal & { role: Role; needs?: string[] })[] = [];
+  const push = (id: string, title: string, weight: number, index: number, role: Role, needs?: string[]) => {
     const seg = segmentAt(segs, index);
-    if (!seg || signals.some((s) => s.id === id)) return;
-    signals.push({ id, title, weight, evidence: evidenceFor(seg) });
+    if (!seg || candidates.some((s) => s.id === id)) return;
+    candidates.push({ id, title, weight, role, needs, evidence: evidenceFor(seg) });
   };
 
   for (const s of SIGNALS) {
-    const m = new RegExp(s.pattern.source, s.pattern.flags.replace("g", "")).exec(text);
-    if (m) push(s.id, s.title, s.weight, m.index);
-  }
-
-  const urlRe = /\b(?:https?:\/\/|www\.)[^\s<>"')]+/gi;
-  let m: RegExpExecArray | null;
-  while ((m = urlRe.exec(text))) {
-    const url = m[0];
-    if (IP_URL.test(url)) push("ip_link", "Link points to a raw IP address", 24, m.index);
-    if (SHORTENERS.test(url)) push("short_link", "Shortened link hides the real destination", 14, m.index);
-    if (LOOKALIKE.test(url) || brandImpersonation(url)) push("lookalike_link", "Link imitates a known brand or uses words like 'secure' or 'verify'", 26, m.index);
-    if (RISKY_TLD.test(url)) push("risky_tld", "Link uses a domain ending often used in scams", 12, m.index);
-  }
-  const emailDomain = /\[email\]@([a-z0-9.-]+)/gi;
-  while ((m = emailDomain.exec(text))) {
-    const d = m[1];
-    if (LOOKALIKE.test(d + ".") || RISKY_TLD.test("." + d.split(".").pop())) {
-      push("lookalike_sender", "Sender address looks like an imitation", 22, m.index);
-    } else if (/\b(gmail|yahoo|outlook|hotmail|proton)\./i.test(d) && /\b(bank|irs|tax|support|billing|security)\b/i.test(text)) {
-      push("free_email_official", "Claims to be an official body but uses a free email account", 16, m.index);
+    if (s.id === "secrecy" && DELIVERS_CODE.test(text)) continue;
+    let tries = 0;
+    for (const m of text.matchAll(new RegExp(s.pattern.source, s.pattern.flags.includes("g") ? s.pattern.flags : `${s.pattern.flags}g`))) {
+      if (++tries > 25) break;
+      // Test where the match ends as well as where it starts: "send money. We never ask for your PIN".
+      if (s.skipAdvice && (isAdvice(text, segs, m.index) || (s.role === "ask" && isAdvice(text, segs, m.index + m[0].length - 1)))) continue;
+      push(s.id, s.title, s.weight, m.index + (m[0].length - m[0].trimStart().length), s.role, s.needs);
+      break;
     }
   }
 
-  let score = signals.reduce((a, s) => a + s.weight, 0);
-  // Documents with several signals compound. A long contract mentioning "password" once does not.
-  if (!opts.isMessage) score *= 0.55;
-  if (signals.length >= 3) score += 10;
+  for (const { host, index } of findLinks(text)) {
+    if (IP_HOST.test(host)) push("ip_link", "Link points to a raw IP address", 24, index, "ask");
+    else if (SHORTENERS.test(host)) push("short_link", "Shortened link hides the real destination", 14, index, "ask");
+    else if (MISSPELT.test(host) || brandImpersonation(host)) push("lookalike_link", "Link imitates a known brand or uses words like 'secure' or 'verify'", 28, index, "ask");
+    else if (!isOfficial(host) && baitDomain(host)) push("lookalike_link", "Link imitates a known brand or uses words like 'secure' or 'verify'", 22, index, "ask");
+    if (RISKY_TLD.test(host)) push("risky_tld", "Link uses a domain ending often used in scams", 12, index, "ask");
+    if (!isOfficial(host))
+      push("web_link", "Sends you to a website that is not a known official one", 14, index, "ask", [
+        "prize", "refund_bait", "delivery_bait", "toll_bait", "account_threat", "investment_promise", "id_suspended", "legal_threat", "task_job", "tech_support",
+      ]);
+  }
+  for (const m of text.matchAll(/\[email\]@([a-z0-9.-]{1,255})/gi)) {
+    const d = m[1].toLowerCase().replace(/\.$/, "");
+    if (MISSPELT.test(d) || brandImpersonation(d) || baitDomain(d) || RISKY_TLD.test(d)) {
+      push("lookalike_sender", "Sender address looks like an imitation", 22, m.index, "tone");
+    } else if (/\b(gmail|yahoo|outlook|hotmail|proton)\./i.test(d) && /\b(bank|irs|tax|support|billing|security)\b/i.test(text)) {
+      push("free_email_official", "Claims to be an official body but uses a free email account", 16, m.index, "tone");
+    }
+  }
+
+  // Drop signals that only mean something next to another one. Repeat, because one can depend on the next.
+  let kept = candidates;
+  for (;;) {
+    const ids = new Set(kept.map((s) => s.id));
+    const next = kept.filter((s) => !s.needs || s.needs.some((n) => ids.has(n)));
+    if (next.length === kept.length) break;
+    kept = next;
+  }
+
+  let score = kept.reduce((a, s) => a + s.weight, 0);
+  const strongest = (role: Role) => Math.max(0, ...kept.filter((s) => s.role === role).map((s) => s.weight));
+  const urgent = kept.some((s) => s.id === "urgency" || s.id === "secrecy");
+  const paired = strongest("ask") >= 14 && (strongest("hook") >= 14 || (urgent && strongest("ask") >= 26));
+  if (paired) score += 15;
+  if (kept.length >= 3) score += 10;
+  // A long contract that mentions "password" once is not a scam, but one with a hook and an ask might be.
+  if (!opts.isMessage) score *= paired ? 0.75 : 0.55;
   score = Math.max(0, Math.min(100, Math.round(score)));
-  const verdict = score >= 55 ? "likely_scam" : score >= 25 ? "be_careful" : "likely_safe";
+  const verdict = score >= SCAM_THRESHOLDS.likely_scam ? "likely_scam" : score >= SCAM_THRESHOLDS.be_careful ? "be_careful" : "likely_safe";
+  const signals: ScamSignal[] = kept.map(({ id, title, weight, evidence }) => ({ id, title, weight, evidence }));
   signals.sort((a, b) => b.weight - a.weight);
   return { score, verdict, signals };
 }

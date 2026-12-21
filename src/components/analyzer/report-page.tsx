@@ -1,33 +1,40 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { FileQuestion } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import type { Evidence } from "@/lib/analysis";
-import { readReportRaw } from "@/lib/client/report-store";
+import { readReportRaw, subscribeReports } from "@/lib/client/report-store";
+import { finishReport } from "@/lib/client/analyze";
 import { useUiLang } from "@/lib/i18n";
 import { Report, useReportNav } from "./report";
 import { AppShell } from "@/components/app-shell/app-sidebar";
 import { DocumentView } from "./document-view";
 import type { AnalysisSession } from "./workspace";
 
-const noop = () => () => {};
-
 export function ReportPage() {
-  const { id } = useParams<{ id: string }>();
+  const param = useParams<{ id?: string }>().id;
+  // Without a connection the service worker answers with the plain /report page; the address has the real id.
+  const id = param ?? (typeof window === "undefined" ? "" : (window.location.pathname.split("/")[2] ?? ""));
   // Opened from the vault: the tab may also hold its own copy of the report under the same id.
   const viaVault = useSearchParams().get("from") === "vault";
   const router = useRouter();
   const lang = useUiLang();
-  const raw = useSyncExternalStore(noop, () => readReportRaw(id), () => undefined);
+  const raw = useSyncExternalStore(subscribeReports, () => readReportRaw(id), () => undefined);
   const session = useMemo(() => {
     if (!raw) return null;
     const s = JSON.parse(raw) as AnalysisSession & { fromVault?: boolean };
     return viaVault ? { ...s, fromVault: true } : s;
   }, [raw, viaVault]);
   const [active, setActive] = useState<Evidence | null>(null);
+
+  // After a reload the request that was writing the AI version is gone, so ask again.
+  const pending = Boolean(session?.pendingAi);
+  useEffect(() => {
+    if (pending) void finishReport(id);
+  }, [pending, id]);
 
   if (raw === undefined) return <div className="flex-1" />;
   if (!session) {

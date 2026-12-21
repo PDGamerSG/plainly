@@ -1,0 +1,101 @@
+{
+  "today": "2026-12-22",
+  "splits": {
+    "dev": {
+      "items": 60,
+      "scamRecall": {
+        "hit": 0,
+        "of": 20,
+        "rate": 0
+      },
+      "scamWarned": {
+        "hit": 6,
+        "of": 20,
+        "rate": 0.3
+      },
+      "falseAlarmGenuine": {
+        "hit": 0,
+        "of": 20,
+        "rate": 0
+      },
+      "falseAlarmDocument": {
+        "hit": 0,
+        "of": 20,
+        "rate": 0
+      },
+      "cautionOnReal": {
+        "hit": 1,
+        "of": 40,
+        "rate": 0.025
+      },
+      "amountExact": {
+        "hit": 6,
+        "of": 18,
+        "rate": 0.333
+      },
+      "noAmountSpecificity": {
+        "hit": 21,
+        "of": 22,
+        "rate": 0.955
+      },
+      "deadlineExact": {
+        "hit": 18,
+        "of": 31,
+        "rate": 0.581
+      },
+      "noDeadlineSpecificity": {
+        "hit": 9,
+        "of": 9,
+        "rate": 1
+      }
+    },
+    "test": {
+      "items": 60,
+      "scamRecall": {
+        "hit": 3,
+        "of": 20,
+        "rate": 0.15
+      },
+      "scamWarned": {
+        "hit": 7,
+        "of": 20,
+        "rate": 0.35
+      },
+      "falseAlarmGenuine": {
+        "hit": 0,
+        "of": 20,
+        "rate": 0
+      },
+      "falseAlarmDocument": {
+        "hit": 0,
+        "of": 20,
+        "rate": 0
+      },
+      "cautionOnReal": {
+        "hit": 4,
+        "of": 40,
+        "rate": 0.1
+      },
+      "amountExact": {
+        "hit": 5,
+        "of": 17,
+        "rate": 0.294
+      },
+      "noAmountSpecificity": {
+        "hit": 21,
+        "of": 23,
+        "rate": 0.913
+      },
+      "deadlineExact": {
+        "hit": 15,
+        "of": 25,
+        "rate": 0.6
+      },
+      "noDeadlineSpecificity": {
+        "hit": 15,
+        "of": 15,
+        "rate": 1
+      }
+    }
+  }
+}

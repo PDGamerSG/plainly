@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { amountDue } from "@/lib/analysis/headline";
 import { CalendarRange, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
 import { cn } from "@/lib/utils";
 import { formatMoney, todayIso, type Analysis } from "@/lib/analysis";
 import { addDays, formatDate } from "@/lib/analysis/extract";
@@ -48,7 +50,7 @@ const PP = {
 
 /** The amount due and the rate the document mentions, if any. */
 function defaults(a: Analysis) {
-  const due = a.money.filter((m) => m.kind === "due" && m.currency !== "%").sort((x, y) => y.amount - x.amount)[0];
+  const due = amountDue(a);
   const rate = a.money.find((m) => m.currency === "%" && /\b(apr|interest|annual|per annum|p\.a\.)\b/i.test(m.evidence.quote));
   return { due, apr: rate && rate.amount < 100 ? rate.amount : 0 };
 }
@@ -98,23 +100,25 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
           <Input inputMode="decimal" value={apr} onChange={(e) => setApr(e.target.value)} className="bg-background font-mono" />
         </label>
         <div className="space-y-1 text-sm">
-          <div className="flex gap-1 text-muted-foreground" role="radiogroup" aria-label={L.planBy}>
+          <RadioToggle
+            value={mode}
+            onValueChange={(m) => {
+              setMode(m);
+              setValue(m === "months" ? "6" : String(Math.ceil(Number(balance) / 6) || ""));
+            }}
+            className="flex gap-1 text-muted-foreground"
+            aria-label={L.planBy}
+          >
             {(["months", "monthly"] as const).map((m) => (
-              <button
+              <RadioToggleItem
                 key={m}
-                type="button"
-                role="radio"
-                aria-checked={mode === m}
-                onClick={() => {
-                  setMode(m);
-                  setValue(m === "months" ? "6" : String(Math.ceil(Number(balance) / 6) || ""));
-                }}
+                value={m}
                 className={cn("rounded px-1.5", mode === m ? "bg-brand/10 text-foreground" : "hover:text-foreground")}
               >
                 {m === "months" ? L.months : L.perMonth}
-              </button>
+              </RadioToggleItem>
             ))}
-          </div>
+          </RadioToggle>
           <Input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value)} className="bg-background font-mono" aria-label={mode === "months" ? L.nMonths : L.monthly} />
         </div>
       </div>

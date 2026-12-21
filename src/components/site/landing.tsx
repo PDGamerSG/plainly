@@ -6,6 +6,7 @@ import {
   Building2,
   Calculator,
   CalendarClock,
+  Check,
   FileText,
   GitCompareArrows,
   HandCoins,
@@ -17,11 +18,12 @@ import {
   Lock,
   MailWarning,
   PenLine,
+  Phone,
   ScanLine,
-  ShieldAlert,
   Users,
 } from "lucide-react";
 import { HeroDocument } from "./hero-document";
+import { InstantCheck } from "./instant-check";
 import { CoverageStats, Faq, SampleGallery } from "./landing-extras";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,7 +35,7 @@ const COPY = {
     sub: "Bills, leases, medical statements, government letters and that message asking you to “verify your account”. Plainly tells you what it means, what you owe, what is due when, what looks wrong, and writes the reply.",
     cta: "Analyze a document",
     sample: "Try a sample medical bill",
-    free: "Free. No account. Works without an AI key using the built-in rules engine.",
+    free: "Free. No account. Names and numbers are masked on your device first.",
     statNote:
       "Fraud losses reported by US consumers in 2025, a record, according to the Federal Trade Commission. Most people never report, so the true figure is far higher.",
     problemTitle: "Paperwork is where people lose money quietly.",
@@ -70,6 +72,13 @@ const COPY = {
       ["Legal aid and nonprofits", "Caseworkers triage client documents faster and hand clients a clear checklist in their own language."],
       ["Banks, insurers and utilities", "Embed the analysis or an Explain-this button so customers understand statements before they call support."],
     ],
+    practiceTitle: "Practice the hard part first",
+    practiceBody: "Asking a hospital to fix a bill is mostly nerves. Plainly plays the billing office, pushes back once, and ticks off what you remembered to say. For scams, sort real messages from fake ones and see what gave each one away.",
+    practiceCall: "Rehearse a call",
+    practiceDrill: "Real or scam?",
+    practiceWho: ["Billing office", "You"],
+    practiceTalk: ["The system shows $3,768.00 due. Shall I take your card details?", "Not yet. The CT scan is on here twice. Please check that and hold the account while you do.", "I can put it on hold for 30 days while we review it."],
+    practiceDone: ["Question the charge that appears twice", "Ask them to pause fees while they check"],
     ctaTitle: "Have a document open right now?",
     ctaSub: "It takes about ten seconds.",
     ctaBtn: "Analyze it",
@@ -79,9 +88,9 @@ const COPY = {
     sub: "बिल, किराए का अनुबंध, अस्पताल का बिल, सरकारी चिट्ठी, या “अपना खाता वेरिफ़ाई करें” वाला मैसेज। Plainly बताता है कि इसका मतलब क्या है, आपको कितना देना है, कब तक, क्या गड़बड़ लगता है, और जवाब भी लिख देता है।",
     cta: "दस्तावेज़ समझें",
     sample: "अस्पताल के बिल का नमूना देखें",
-    free: "मुफ़्त। कोई खाता नहीं। AI के बिना भी अपने नियम-इंजन से काम करता है।",
+    free: "मुफ़्त। कोई खाता नहीं। नाम और नंबर पहले आपके डिवाइस पर ही छिपाए जाते हैं।",
     statNote:
-      "2025 में अमेरिका के लोगों ने धोखाधड़ी में इतने पैसे गँवाने की शिकायत की, जो अब तक का रिकॉर्ड है (फ़ेडरल ट्रेड कमीशन)। भारत में उसी साल साइबर धोखाधड़ी में लगभग ₹20,000 करोड़ गए। ज़्यादातर लोग शिकायत ही नहीं करते।",
+      "2025 में अमेरिका के लोगों ने धोखाधड़ी में इतने पैसे गँवाने की शिकायत की, जो अब तक का रिकॉर्ड है (फ़ेडरल ट्रेड कमीशन)। भारत में उसी साल साइबर धोखाधड़ी की 24 लाख से ज़्यादा शिकायतों में लगभग ₹22,495 करोड़ के नुकसान की बात दर्ज हुई। ज़्यादातर लोग शिकायत ही नहीं करते।",
     problemTitle: "कागज़ी काम में लोग चुपचाप पैसे गँवाते हैं।",
     problem1:
       "सिर्फ़ धोखाधड़ी में नहीं। बिल की गलतियों में जो किसी ने जाँचीं नहीं, अपने-आप रिन्यू होने वाले प्लान में, तीसरे पन्ने पर छिपी आखिरी तारीख की लेट फ़ीस में, और उन अपीलों में जो कभी हुईं ही नहीं क्योंकि चिट्ठी समझ नहीं आई। सबसे ज़्यादा नुकसान उन्हीं का होता है जिनके पास समय कम है, कानूनी मदद कम है, और जिनकी पहली भाषा अलग है।",
@@ -116,6 +125,13 @@ const COPY = {
       ["कानूनी सहायता संस्थाएँ", "केसवर्कर दस्तावेज़ जल्दी छाँटते हैं और लोगों को उनकी भाषा में साफ़ चेकलिस्ट देते हैं।"],
       ["बैंक, बीमा और बिजली-पानी कंपनियाँ", "अपनी वेबसाइट पर विश्लेषण या “समझाइए” बटन लगाएँ, ताकि ग्राहक सपोर्ट को फ़ोन करने से पहले समझ लें।"],
     ],
+    practiceTitle: "मुश्किल हिस्से का पहले अभ्यास करें",
+    practiceBody: "अस्पताल से बिल ठीक करवाने में सबसे कठिन चीज़ झिझक है। Plainly बिलिंग ऑफ़िस बनता है, एक बार दबाव डालता है, और जो आपने कहा उस पर निशान लगाता जाता है। धोखे पहचानने के लिए असली और नकली मैसेज छाँटें और देखें कि पहचान किससे हुई।",
+    practiceCall: "कॉल का अभ्यास करें",
+    practiceDrill: "असली या धोखा?",
+    practiceWho: ["बिलिंग ऑफ़िस", "आप"],
+    practiceTalk: ["सिस्टम में $3,768.00 बाकी दिख रहे हैं। कार्ड की जानकारी ले लूँ?", "अभी नहीं। CT स्कैन इसमें दो बार लिखा है। कृपया जाँचें और तब तक खाता होल्ड पर रखें।", "जाँच होने तक मैं इसे 30 दिन के लिए होल्ड पर रख सकता हूँ।"],
+    practiceDone: ["दो बार लिखे शुल्क पर सवाल करें", "जाँच तक लेट फ़ीस रोकने को कहें"],
     ctaTitle: "कोई दस्तावेज़ अभी आपके पास है?",
     ctaSub: "लगभग दस सेकंड लगते हैं।",
     ctaBtn: "समझिए",
@@ -132,15 +148,13 @@ export function Landing() {
   return (
     <main className="flex-1">
       <section className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 md:pt-20">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-7">
-          <div className="max-w-2xl space-y-6">
+        <div className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_27rem]">
+          <div>
             <h1 className="font-display text-[clamp(2.6rem,6vw,4.25rem)] leading-[1.02] text-balance">
               {c.h1a} <span className="mark">Plainly.</span>
             </h1>
-            <p className="max-w-xl text-lg text-pretty text-muted-foreground">{c.sub}</p>
-          </div>
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-2.5">
+            <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{c.sub}</p>
+            <div className="mt-8 flex flex-wrap gap-2.5">
               <Link href="/app" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>
                 {c.cta} <ArrowRight aria-hidden />
               </Link>
@@ -148,10 +162,11 @@ export function Landing() {
                 {c.sample}
               </Link>
             </div>
-            <p className="max-w-sm text-sm text-muted-foreground">{c.free}</p>
+            <p className="mt-3 text-sm text-muted-foreground">{c.free}</p>
           </div>
+          <InstantCheck />
         </div>
-        <div className="mt-12">
+        <div className="mt-16">
           <HeroDocument />
         </div>
       </section>
@@ -228,6 +243,40 @@ export function Landing() {
               );
             })}
           </ul>
+        </div>
+      </section>
+
+      <section className="border-y border-border/70 bg-card/60">
+        <div className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-10 px-4 py-20 sm:px-6 lg:grid-cols-2">
+          <div>
+            <h2 className="font-display text-4xl tracking-tight text-balance">{c.practiceTitle}</h2>
+            <p className="mt-4 max-w-prose text-muted-foreground text-pretty">{c.practiceBody}</p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Link href="/practice?tab=call" className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}>
+                <Phone aria-hidden /> {c.practiceCall}
+              </Link>
+              <Link href="/practice" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-5")}>
+                {c.practiceDrill}
+              </Link>
+            </div>
+          </div>
+          <figure className="rounded-2xl border border-border bg-background p-4 sm:p-6">
+            <ol className="flex flex-col gap-3">
+              {c.practiceTalk.map((line, i) => (
+                <li key={i} className={cn("max-w-[85%]", i === 1 ? "self-end" : "self-start")}>
+                  <span className="sr-only">{c.practiceWho[i === 1 ? 1 : 0]}: </span>
+                  <p className={cn("rounded-2xl px-3.5 py-2 text-[15px] text-pretty", i === 1 ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md bg-muted")}>{line}</p>
+                </li>
+              ))}
+            </ol>
+            <figcaption className="mt-5 space-y-1.5 border-t border-border pt-4 text-sm">
+              {c.practiceDone.map((d) => (
+                <span key={d} className="flex items-center gap-2">
+                  <Check className="size-4 shrink-0 text-safe" aria-hidden /> {d}
+                </span>
+              ))}
+            </figcaption>
+          </figure>
         </div>
       </section>
 

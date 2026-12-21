@@ -48,7 +48,7 @@ describe("redaction", () => {
 describe("extraction", () => {
   it("parses common date formats", () => {
     const iso = findDates("Due March 14, 2027. Also 2027-04-01, 15/05/2027 and 06/07/2027.", NOW).map((d) => d.iso);
-    expect(iso).toEqual(["2027-03-14", "2027-04-01", "2027-05-15", "2027-06-07"]);
+    expect(iso).toEqual(["2027-03-14", "2027-04-01", "2027-05-15", "2027-07-06"]);
   });
 
   it("infers the next year for dates without one", () => {
