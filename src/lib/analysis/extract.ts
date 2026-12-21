@@ -6,6 +6,10 @@ export interface Segment {
   end: number;
 }
 
+/** A full stop ends a sentence unless it belongs to "Rs. 500", "Mr. Shah", "No. 12" or an initial. */
+const SENTENCE_END =
+  /(?:[.](?<!\b(?:Rs|No|Nos|Mr|Mrs|Ms|Dr|Prof|St|Ltd|Inc|Pvt|Co|Acct|Ref|Amt|approx|vs|e\.g|i\.e|[A-Z])\.)|[!?])[.!?]{0,20}(?=\s)/g;
+
 /** Split into lines, then long lines into sentences, keeping offsets. */
 export function segments(text: string): Segment[] {
   const out: Segment[] = [];
@@ -18,12 +22,13 @@ export function segments(text: string): Segment[] {
       pushTrimmed(out, line, base);
       continue;
     }
-    const sentRe = /(?:[^.!?]|[.!?](?=\S))+[.!?]*/g;
-    let sm: RegExpExecArray | null;
-    while ((sm = sentRe.exec(line))) {
-      if (!sm[0]) break;
-      pushTrimmed(out, sm[0], base + sm.index);
+    let from = 0;
+    for (const end of line.matchAll(SENTENCE_END)) {
+      const to = end.index + end[0].length;
+      pushTrimmed(out, line.slice(from, to), base + from);
+      from = to;
     }
+    pushTrimmed(out, line.slice(from), base + from);
   }
   return out;
 }

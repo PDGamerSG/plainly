@@ -21,9 +21,12 @@ const NOT_DEADLINE_RE =
 /** The words before a date that say it is the document's own date. */
 const OWN_DATE_RE =
   /(?:\b(?:statement|notice|issued?|invoice|bill(?:ing)?|letter|agreement|document|print(?:ed)?)(?: closing)? date|\bdate of (?:this |the )?(?:notice|letter|issue|statement|bill|invoice|mailing|agreement|document)|\bissued(?: on)?|\bdated|\b(?:made|entered into|signed)(?: on| as of)?|^\W*date)\W*$/i;
+/** "Date: 12/01/2027" on a letter is when it was written. On an appointment it is still to come. */
+const isOwnDate = (d: { iso: string; before: string }, today: string) =>
+  OWN_DATE_RE.test(d.before) && !(d.iso > today && /^\W*date\W*$/i.test(d.before));
 /** "a contract dated May 2" is about another document. */
 const OTHER_DOCUMENT_RE = /\b(?:contract|agreement|order|policy|judgment|deed|will|email|application|your (?:letter|request))\b[^.]{0,20}\bdated\W*$/i;
-const PERIOD_RE = /\b(?:period|cycle|usage|covering|between|statement for|bill for|charges for|as of)\b[^.\n]{0,45}$/i;
+const PERIOD_RE = /\b(?:period|cycle|usage|covering|between|statement for|bill for|charges for|as of)\b[^.,\n]{0,45}$/i;
 const HISTORY_RE = /\b(?:received|paid|ended|on|since|was|were|had|delivered|credited|debited|expired|posted|sent|reviewed|visited|last)\W{0,3}(?:on\W*)?$/i;
 const DATE_LABEL_RE = /\b(?:due|date|deadline|by|before|until|expir\w*|valid|appointment|hearing)\b/i;
 
@@ -72,7 +75,7 @@ function place(text: string, segs: Segment[], d: FoundDate): Placed | undefined 
 
 /** The date the document was written: a labelled date first, else a date on a line of its own near the top. */
 export function findDocDate(placed: Placed[], today: string): string | undefined {
-  const own = placed.find((d) => OWN_DATE_RE.test(d.before) && !OTHER_DOCUMENT_RE.test(d.before));
+  const own = placed.find((d) => isOwnDate(d, today) && !OTHER_DOCUMENT_RE.test(d.before));
   if (own) return own.iso;
   return placed.find((d) => d.alone && !d.before.trim() && d.index < 600 && d.iso <= today)?.iso;
 }
@@ -110,7 +113,7 @@ export function findDeadlines(
     const d = placed[i];
     const { before, after, seg } = d;
     // Dates written before the document, and the document's own date, cannot be deadlines.
-    if (OWN_DATE_RE.test(before) || (docDate && d.iso <= docDate)) continue;
+    if (isOwnDate(d, today) || (docDate && d.iso <= docDate)) continue;
     // Ledger rows ("11/18/2026  CT scan .... $2,310.00") are history, not deadlines.
     if (d.index - seg.start < 3 && /[$₹€£]\s?\d/.test(seg.text)) continue;
     // Billing periods and other ranges.
@@ -144,7 +147,7 @@ export function findDeadlines(
 
   for (const r of findRelativeDeadlines(text)) {
     const seg = segmentAt(segs, r.index);
-    if (!seg || !DEADLINE_RE.test(seg.text)) continue;
+    if (!seg) continue;
     const before = text.slice(Math.max(seg.start, r.index - 90), r.index);
     const after = text.slice(r.index + r.raw.length, r.index + r.raw.length + 60);
     const isNotice = /\b(notice|prior|advance)\b/i.test(seg.text) && /\b(cancel\w*|terminat\w*|renew\w*)\b/i.test(seg.text);
@@ -164,8 +167,11 @@ export function findDeadlines(
     const ownAnchor =
       /^(?:the |this |your )?(?:(?:date|day|postmark)(?: of| on)? |receiv\w* |receipt of |service of |delivery of )?(?:the |this )?(?:date of )?(?:the |this )?(?:notice|letter|statement|bill|document|invoice|issue|mailing|receipt|receiv\w*|service|delivery|today|now|date (?:above|shown|printed))\b/i;
     if (anchor !== undefined && !ownAnchor.test(anchor)) continue;
+    // Counting from the letter itself is enough to make it a deadline, whatever the verb is.
+    if (anchor === undefined && !DEADLINE_RE.test(seg.text)) continue;
     const from = (anchor === undefined ? docDate : anchorDate(anchor, placed, docDate)) ?? today;
-    const { label, severity } = deadlineLabel(seg.text);
+    let { label, severity } = deadlineLabel(seg.text);
+    if (anchor !== undefined && label === "Important date") [label, severity] = ["Respond by", "high"];
     const date = r.business ? addBusinessDays(from, r.days) : addDays(from, r.days);
     add(date, `${label} (${r.raw.trim()} of ${from === today && !docDate ? "today" : "the document date"})`, severity, seg, true);
   }

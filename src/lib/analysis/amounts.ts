@@ -109,7 +109,7 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
     const near = before.slice(-90);
     const after = text.slice(f.index + f.raw.length, to);
 
-    const stated = STATED_DUE.test(near) && !/\bnot (?:owe|due|payable)\b/i.test(near);
+    const stated = labelledDue(near) && !/\bnot (?:owe|due|payable)\b/i.test(near);
     if (stated && /^\W{0,3}(?:in credit|credit\b|cr\b)/i.test(after)) nothingOwed = true;
     if (f.negative || EARLIER.test(near)) continue;
     if (f.amount === 0) {
@@ -149,6 +149,15 @@ export function pickAmountDue(text: string, found: FoundMoney[], ctx: PickContex
 
   // "Paid in full" outranks everything except a table that shows what is owed.
   return nothingOwed ? undefined : best?.f;
+}
+
+/** The label has to sit next to the figure. Dot leaders and column gaps do not count as distance. */
+function labelledDue(near: string): boolean {
+  const all = [...near.matchAll(new RegExp(STATED_DUE.source, "gi"))];
+  const m = all.at(-1);
+  if (!m) return false;
+  const rest = near.slice(m.index + m[0].length).replace(/[.\s·_–-]{2,}/g, " ");
+  return rest.length <= 40 && !/\bestimated\b/i.test(rest);
 }
 
 /** Three or more amounts on one line with nothing but space between them. */
