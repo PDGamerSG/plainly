@@ -9,7 +9,7 @@ function nextDay(iso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** All-day events with a reminder a few days before (one day for imminent dates). */
+/** All-day events with a reminder a few days before, or at 9am on the day when that has already passed. */
 export function buildIcs(events: { deadline: Deadline; docTitle: string }[], now = new Date()): string {
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const lines = [
@@ -21,6 +21,7 @@ export function buildIcs(events: { deadline: Deadline; docTitle: string }[], now
   ];
   for (const { deadline: d, docTitle } of events) {
     const remind = d.severity === "high" ? 5 : 2;
+    const daysLeft = (Date.parse(`${d.date}T00:00:00Z`) - now.getTime()) / 86_400_000;
     lines.push(
       "BEGIN:VEVENT",
       `UID:${compact(d.date)}-${d.id}-${Math.abs(hash(docTitle + d.label))}@plainly`,
@@ -32,7 +33,7 @@ export function buildIcs(events: { deadline: Deadline; docTitle: string }[], now
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
       `DESCRIPTION:${esc(d.label)}`,
-      `TRIGGER:-P${remind}D`,
+      daysLeft > remind ? `TRIGGER:-P${remind}D` : "TRIGGER:PT9H",
       "END:VALARM",
       "END:VEVENT",
     );

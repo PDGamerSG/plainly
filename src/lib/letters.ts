@@ -50,6 +50,13 @@ export function callConfirmation(a: Analysis, call: Pick<CallLogEntry, "date" | 
   };
 }
 
+/** When US law gives rights only to a dispute sent in writing, a call is not enough. */
+export function writtenDisputeRule(a: Analysis): "credit_card" | "debt" | undefined {
+  if (a.docType === "legal_notice" && a.risks.some((r) => r.rule === "collections")) return "debt";
+  if (a.docType === "loan_credit" && a.facts.concat({ label: "", value: a.title }).some((f) => /credit card|card statement/i.test(f.value))) return "credit_card";
+  return undefined;
+}
+
 /** Offline letter templates, filled from the analysis. */
 export function templateLetter(kind: LetterKind, a: Analysis, d: LetterDetails = {}): { subject: string; body: string } {
   const from = a.facts.find((f) => f.label === "From")?.value ?? "[Organisation name]";

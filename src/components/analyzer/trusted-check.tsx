@@ -35,7 +35,7 @@ const TC = {
 };
 
 /** Send a short summary to someone you trust before paying or replying. */
-export function TrustedCheck({ analysis }: { analysis: Analysis }) {
+export function TrustedCheck({ analysis, label, size = "sm" }: { analysis: Analysis; label?: string; size?: "sm" | "lg" }) {
   const t = useT();
   const L = TC[useUiLang()];
   const [open, setOpen] = useState(false);
@@ -46,8 +46,8 @@ export function TrustedCheck({ analysis }: { analysis: Analysis }) {
 
   return (
     <>
-      <Button variant={urgent ? "default" : "outline"} size="sm" onClick={() => setOpen(true)}>
-        <UserCheck aria-hidden /> {t("r.ask")}
+      <Button variant={urgent && !label ? "default" : "outline"} size={size} onClick={() => setOpen(true)}>
+        <UserCheck aria-hidden /> {label ?? t("r.ask")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">

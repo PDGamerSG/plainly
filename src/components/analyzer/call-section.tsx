@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { todayIso, type Analysis } from "@/lib/analysis";
 import { formatDate } from "@/lib/analysis/extract";
 import { callLogKey, callScript, formatLogForCopy, type CallLogEntry } from "@/lib/call-script";
-import { callConfirmation } from "@/lib/letters";
+import { callConfirmation, writtenDisputeRule } from "@/lib/letters";
 import { useUiLang } from "@/lib/i18n";
 import { ReportSection } from "./report-section";
 import { Rehearsal } from "@/components/practice/rehearsal";
@@ -27,6 +27,10 @@ const CS = {
     log: "Call log", date: "Date", who: "Who you spoke to", ref: "Reference number", notes: "What they said or agreed",
     add: "Add to log", empty: "No calls logged yet.", copyLog: "Copy log", logCopied: "Log copied", stored: "Saved on this device only.",
     write: "Put it in writing", writeWhy: "Send this the same day. It gives you a dated record of what was agreed.", subject: "Subject", letter: "Your message", email: "Open in email", copyLetter: "Copy", letterCopied: "Message copied", remove: "Delete",
+    rule: {
+      credit_card: "In the US, a call alone does not protect your rights on a credit card error. Also send a letter to the card issuer's billing inquiries address within 60 days of the first bill that shows it.",
+      debt: "In the US, a debt collector must stop and prove the debt only if you dispute it in writing within 30 days of getting their notice.",
+    },
   },
   hi: {
     title: "फ़ोन स्क्रिप्ट और कॉल रिकॉर्ड",
@@ -39,6 +43,10 @@ const CS = {
     log: "कॉल रिकॉर्ड", date: "तारीख", who: "किससे बात हुई", ref: "संदर्भ नंबर", notes: "उन्होंने क्या कहा या क्या तय हुआ",
     add: "रिकॉर्ड में जोड़ें", empty: "अभी कोई कॉल दर्ज नहीं।", copyLog: "रिकॉर्ड कॉपी करें", logCopied: "रिकॉर्ड कॉपी हो गया", stored: "सिर्फ़ इसी डिवाइस पर सेव।",
     write: "लिखकर पक्का करें", writeWhy: "इसे उसी दिन भेजें। इससे तय हुई बात का तारीख के साथ सबूत रहता है। संदेश अंग्रेज़ी में है, ताकि कंपनी समझ सके।", subject: "विषय", letter: "आपका संदेश", email: "ईमेल में खोलें", copyLetter: "कॉपी करें", letterCopied: "संदेश कॉपी हो गया", remove: "हटाएँ",
+    rule: {
+      credit_card: "अमेरिका में क्रेडिट कार्ड की गलती पर सिर्फ़ फ़ोन करने से अधिकार सुरक्षित नहीं रहते। जिस बिल में गलती पहली बार दिखी, उसके 60 दिन के भीतर कार्ड कंपनी के बिलिंग पूछताछ वाले पते पर चिट्ठी भी भेजें।",
+      debt: "अमेरिका में वसूली एजेंसी को रुककर कर्ज़ साबित तभी करना होता है जब आप नोटिस मिलने के 30 दिन के भीतर लिखकर आपत्ति करें।",
+    },
   },
 };
 
@@ -179,6 +187,7 @@ export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeK
 function InWriting({ analysis, call }: { analysis: Analysis; call: CallLogEntry }) {
   const L = CS[useUiLang()];
   const [mail, setMail] = useState<{ subject: string; body: string }>();
+  const rule = writtenDisputeRule(analysis);
   if (!mail) {
     return (
       <Button variant="outline" size="sm" className="mt-3 print:hidden" onClick={() => setMail(callConfirmation(analysis, call))}>
@@ -189,6 +198,7 @@ function InWriting({ analysis, call }: { analysis: Analysis; call: CallLogEntry 
   return (
     <div className="mt-3 space-y-2 border-t border-border pt-3 print:hidden">
       <p className="text-muted-foreground text-pretty">{L.writeWhy}</p>
+      {rule && <p className="font-medium text-pretty">{L.rule[rule]}</p>}
       <Input value={mail.subject} onChange={(e) => setMail({ ...mail, subject: e.target.value })} aria-label={L.subject} />
       <Textarea value={mail.body} onChange={(e) => setMail({ ...mail, body: e.target.value })} aria-label={L.letter} className="min-h-64" />
       <div className="flex flex-wrap gap-2">

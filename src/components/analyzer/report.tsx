@@ -56,6 +56,8 @@ import { CallSection } from "./call-section";
 import { IndicBar } from "./indic-bar";
 import { CommunityPanel } from "./community-panel";
 import { OnePageSheet } from "./one-page-sheet";
+import { StopPanel } from "./stop-panel";
+import { UnderstandingCheck } from "./understanding-check";
 import { TrustedCheck } from "./trusted-check";
 import { useT, useUiLang, type MsgKey } from "@/lib/i18n";
 
@@ -254,6 +256,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
           </p>
           <p className="mt-1.5 font-display text-xl leading-snug text-pretty sm:text-2xl">{a.bottomLine}</p>
         </div>
+        {scamFirst && <StopPanel analysis={a} />}
         <AtAGlance a={a} />
         {reportId && <DocTracking id={reportId} />}
         <ReadabilityNote text={session.text} summary={a.summary} />
@@ -304,6 +307,7 @@ export function Report({ session, onReset, onFocusEvidence, activeEvidence, rese
               </ul>
             </div>
           )}
+          <UnderstandingCheck analysis={a} onFocusEvidence={onFocusEvidence} />
           </div>
         </ReportSection>
 

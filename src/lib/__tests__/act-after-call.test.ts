@@ -3,6 +3,8 @@ import { analyzeWithRules, redact } from "@/lib/analysis";
 import { callConfirmation } from "@/lib/letters";
 import { SAMPLES } from "@/lib/samples";
 import { sheetContent } from "@/lib/sheet";
+import { buildIcs } from "@/lib/ics";
+import { understandingQuestions } from "@/lib/understanding";
 
 const report = (id: string) => analyzeWithRules(redact(SAMPLES.find((s) => s.id === id)!.text).text, { now: new Date("2026-12-22T12:00:00") });
 
@@ -36,5 +38,32 @@ describe("call confirmation", () => {
     const { subject, body } = callConfirmation(a, { date: "2026-12-22", who: "", reference: " ", notes: "" });
     expect(`${subject}${body}`).not.toMatch(/spoke with|reference/);
     expect(body).toContain("- [what was agreed]");
+  });
+});
+
+describe("understanding check", () => {
+  it("asks only what the report can answer, for every sample", () => {
+    for (const s of SAMPLES) {
+      for (const lang of ["en", "hi"] as const) {
+        for (const q of understandingQuestions(report(s.id), "2026-12-22", lang)) {
+          expect(q.options, `${s.id} ${q.id}`).toContain(q.answer);
+          expect(q.options.length, `${s.id} ${q.id}`).toBeGreaterThan(1);
+          expect(new Set(q.options).size).toBe(q.options.length);
+        }
+      }
+    }
+  });
+
+  it("asks one thing about a scam and never offers to pay", () => {
+    const qs = understandingQuestions(report("kyc-sms"), "2026-12-22");
+    expect(qs.map((q) => q.id)).toEqual(["scam"]);
+  });
+});
+
+describe("calendar reminders", () => {
+  const event = (date: string) => buildIcs([{ docTitle: "x", deadline: { id: "a", date, label: "Pay", severity: "high", evidence: { quote: "" } } }], new Date("2026-12-22T10:00:00Z"));
+  it("never sets a reminder in the past", () => {
+    expect(event("2027-01-14")).toContain("TRIGGER:-P5D");
+    expect(event("2026-12-23")).toContain("TRIGGER:PT9H");
   });
 });
