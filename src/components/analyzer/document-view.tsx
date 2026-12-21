@@ -5,14 +5,9 @@ import { EyeOff, X } from "lucide-react";
 import type { Evidence } from "@/lib/analysis";
 import type { AnalysisSession } from "./workspace";
 import { cn } from "@/lib/utils";
+import { highlightRanges, overlaps, type HighlightRange } from "@/lib/highlight";
 import { useT } from "@/lib/i18n";
 import { ExplainSelection } from "./explain-selection";
-
-interface Range {
-  start: number;
-  end: number;
-  tone: "risk" | "date" | "money" | "scam";
-}
 
 /** The masked document with every finding highlighted where it came from. */
 export function DocumentView({
@@ -29,29 +24,11 @@ export function DocumentView({
   const activeRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  const ranges = useMemo(() => {
-    const out: Range[] = [];
-    const push = (e: Evidence, tone: Range["tone"]) => {
-      if (e.start === undefined || e.end === undefined) return;
-      out.push({ start: e.start, end: e.end, tone });
-    };
-    analysis.risks.forEach((r) => push(r.evidence, "risk"));
-    analysis.scam.signals.forEach((s) => push(s.evidence, "scam"));
-    analysis.deadlines.forEach((d) => push(d.evidence, "date"));
-    analysis.money.filter((m) => m.kind === "due").forEach((m) => push(m.evidence, "money"));
-    // Merge: keep the first range that claims a span.
-    out.sort((a, b) => a.start - b.start);
-    const merged: Range[] = [];
-    for (const r of out) {
-      const prev = merged[merged.length - 1];
-      if (prev && r.start < prev.end) continue;
-      merged.push(r);
-    }
-    return merged;
-  }, [analysis]);
+  const ranges = useMemo(() => highlightRanges(analysis, active), [analysis, active]);
+  const shown = ranges.some((r) => overlaps(active, r));
 
   const pieces = useMemo(() => {
-    const parts: { text: string; range?: Range }[] = [];
+    const parts: { text: string; range?: HighlightRange }[] = [];
     let i = 0;
     for (const r of ranges) {
       if (r.start > i) parts.push({ text: text.slice(i, r.start) });
@@ -65,8 +42,6 @@ export function DocumentView({
   useEffect(() => {
     if (active && activeRef.current) activeRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [active]);
-
-  const isActive = (r?: Range) => Boolean(active && r && active.start !== undefined && active.start < r.end && (active.end ?? 0) > r.start);
 
   // Show masked tokens as pills.
   const renderText = (t: string) =>
@@ -90,8 +65,8 @@ export function DocumentView({
               <EyeOff className="size-3" aria-hidden /> {analysis.stats.redactions} {t("doc.masked")} · {analysis.stats.words.toLocaleString()} {t("doc.words")}
             </p>
           </div>
-          {active && (
-            <button onClick={onClear} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted">
+          {shown && (
+            <button type="button" onClick={onClear} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted">
               <X className="size-3" /> Clear highlight
             </button>
           )}
@@ -102,20 +77,20 @@ export function DocumentView({
           <Legend className="bg-brand/15" label={t("doc.due")} />
           <Legend className="bg-risk-medium/25" label={t("doc.scam")} />
         </div>
-        <div ref={scrollRef} className="paper relative flex-1 overflow-auto px-5 py-4">
+        <div ref={scrollRef} tabIndex={0} role="region" aria-label={session.fileName ?? "Document text"} className="paper relative flex-1 overflow-auto px-5 py-4">
           <pre className="font-mono text-[12.5px] leading-[28px] whitespace-pre-wrap break-words">
             {pieces.map((p, i) =>
               p.range ? (
                 <mark
                   key={i}
-                  ref={isActive(p.range) ? (el) => { activeRef.current = el; } : undefined}
+                  ref={overlaps(active, p.range) ? (el) => { activeRef.current = el; } : undefined}
                   className={cn(
                     "rounded-sm px-0.5 text-foreground transition-shadow",
                     p.range.tone === "risk" && "bg-risk-high/20",
                     p.range.tone === "date" && "bg-highlight/70",
                     p.range.tone === "money" && "bg-brand/15",
                     p.range.tone === "scam" && "bg-risk-medium/25",
-                    isActive(p.range) && "ring-2 ring-foreground/70",
+                    overlaps(active, p.range) && "ring-2 ring-foreground/70",
                   )}
                 >
                   {renderText(p.text)}
