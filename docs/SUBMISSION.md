@@ -97,6 +97,7 @@ We scored the rules on 120 labelled texts and held half of them back, unread whi
 
 - **Dates are messy.** "March 14", "14/03/2027", "within thirty (30) days of the notice date" and "sixty (60) days' written notice before the end of the term" all need different handling. Ledger rows like "11/18/2026 Insurance payment" look like deadlines but are history.
 - **Redaction without breaking meaning.** Masking too little leaks data; masking too much hides the amounts and dates people need. Checksums and context labels solved most false positives.
+- **Our own advice.** A full test of the app found a practice scam call that praised people who gave in, and a report that said "you owe" on a page headed "This is not a bill". We fixed both and wrote tests for them.
 - **Our own results.** The rules looked almost perfect on the texts we wrote them for, and much weaker on the half we had held back. We kept both numbers in the repository and changed the design: a second opinion from the AI, and "No scam signs found" where the app used to say "Looks normal".
 - **Waiting.** The AI took about 15 seconds on a hospital bill. Moving the rules into the browser cut the wait for a full report to about one second.
 - **Trusting AI output.** We made the rules engine the source of truth and required exact quotes for anything the model adds.
@@ -146,6 +147,7 @@ Live and free to use at https://plainly.pallabdas.me, with no account. Everythin
 | `docs/images/practice-call.gif` | Rehearse the call before you make it. The billing office pushes back, and the checklist fills in. |
 | `docs/images/report.png` | One page says what you owe, by when, and what looks wrong, with the sentence it came from. |
 | `docs/images/hero.png` | Paste a message on the home page. The verdict appears as you type, and nothing is sent. |
+| `docs/images/one-page.png` | One large-print page to keep on the fridge: the amount, the date, three steps, what to say. |
 | `docs/images/drill.png` | Real or scam? The words that gave it away are marked. |
 | `docs/images/overview.png` | Every document, deadline and total in one place, stored only in your browser. |
 | `docs/images/compare.png` | A lease and its renewal: eight clauses changed, and the numbers got worse. |

@@ -122,6 +122,11 @@ Taken by `scripts/screenshots.mjs` from a production build with no API keys, in 
 </table>
 
 <p align="center">
+  <img src="docs/images/one-page.png" width="760" alt="A large-print page: do not pay yet, 3,768 dollars, January 14, three steps and a sentence to say on the phone">
+  <br><em>One page for the fridge, for the reader or for someone they help.</em>
+</p>
+
+<p align="center">
   <img src="docs/images/drill.png" width="860"
        alt="The Real or scam drill: a bank text with 'blocked today', the web link and 'call officer Mr Sharma' highlighted, and an explanation of why it is a scam">
   <br><em>The drill marks what gave each message away.</em>
