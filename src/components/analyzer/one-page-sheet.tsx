@@ -6,9 +6,9 @@ import { Printer, StickyNote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { todayIso, type Analysis } from "@/lib/analysis";
-import { formatDate, formatMoney } from "@/lib/analysis/extract";
+import { formatMoney } from "@/lib/analysis/extract";
 import { sheetContent } from "@/lib/sheet";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 
 const SH = {
   en: {
@@ -86,6 +86,7 @@ export function OnePageSheet({ analysis }: { analysis: Analysis }) {
 }
 
 function Sheet({ analysis }: { analysis: Analysis }) {
+  const day = useDate();
   const lang = useUiLang();
   const L = SH[lang];
   const today = todayIso();
@@ -106,7 +107,7 @@ function Sheet({ analysis }: { analysis: Analysis }) {
           {s.deadline && (
             <div>
               <dt className="text-base">{L.by}</dt>
-              <dd className="text-3xl font-bold">{formatDate(s.deadline.date)}</dd>
+              <dd className="text-3xl font-bold">{day(s.deadline.date)}</dd>
             </div>
           )}
         </dl>
@@ -137,7 +138,7 @@ function Sheet({ analysis }: { analysis: Analysis }) {
           </p>
         ))}
       </div>
-      <p className="text-sm">{L.foot(formatDate(today))}</p>
+      <p className="text-sm">{L.foot(day(today))}</p>
     </div>
   );
 }

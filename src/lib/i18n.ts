@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { formatDate } from "@/lib/analysis/extract";
 import { UI_LANG_KEY as KEY } from "@/lib/boot-scripts";
+import { localDates } from "@/lib/hindi";
 
 /**
  * Interface language. The app's own buttons and labels switch between
@@ -307,3 +309,9 @@ export const LETTER_LABELS_HI: Record<string, string> = {
   financial_assistance: "अस्पताल से आर्थिक मदद का आवेदन",
   credit_dispute: "क्रेडिट रिपोर्ट की गलती पर आपत्ति",
 };
+
+/** Writes a date in the interface language. */
+export function useDate() {
+  const lang = useUiLang();
+  return (iso: string) => localDates(formatDate(iso), lang);
+}

@@ -8,10 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { todayIso, type Analysis } from "@/lib/analysis";
-import { formatDate } from "@/lib/analysis/extract";
 import { callLogKey, callScript, formatLogForCopy, type CallLogEntry } from "@/lib/call-script";
 import { callConfirmation, writtenDisputeRule } from "@/lib/letters";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 import { ReportSection } from "./report-section";
 import { Rehearsal } from "@/components/practice/rehearsal";
 
@@ -61,6 +60,7 @@ function writeLog(key: string, entries: CallLogEntry[]) {
 }
 
 export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeKey: string }) {
+  const day = useDate();
   const lang = useUiLang();
   const L = CS[lang];
   const steps = callScript(analysis, lang);
@@ -159,7 +159,7 @@ export function CallSection({ analysis, storeKey }: { analysis: Analysis; storeK
               <li key={e.id} className="group rounded-lg border border-border bg-background p-3 text-sm">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium">
-                    {formatDate(e.date)}
+                    {day(e.date)}
                     {e.who && <span className="font-normal text-muted-foreground"> · {e.who}</span>}
                     {e.reference && <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{e.reference}</span>}
                   </p>
