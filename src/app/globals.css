@@ -23,7 +23,7 @@
 
   --primary: oklch(0.21 0.006 285.885);
   --primary-foreground: oklch(0.985 0 0);
-  --brand: #b45309;
+  --brand: #9f4807;
 
   --secondary: oklch(0.141 0.005 285.823 / 5%);
   --secondary-foreground: oklch(0.21 0.006 285.885);
@@ -41,9 +41,9 @@
 
   --highlight: #fcd779;
   --risk-high: #b91c1c;
-  --risk-medium: #c2410c;
+  --risk-medium: #a83809;
   --risk-low: #1d4ed8;
-  --safe: #047857;
+  --safe: #046c4e;
 
   --grid-line: rgb(0 0 0 / 2.2%);
   --glow: rgb(245 184 90 / 12%);

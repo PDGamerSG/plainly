@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { TEXT_SIZE_KEY as KEY } from "@/lib/boot-scripts";
+import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
 import { cn } from "@/lib/utils";
 
 const SIZES = [
@@ -27,16 +28,13 @@ function applyTextSize(id: string) {
 export function TextSize({ className }: { className?: string }) {
   const current = useSyncExternalStore(subscribe, read, () => "100");
   return (
-    <div className={cn("inline-flex items-end rounded-lg border border-border bg-background p-0.5", className)} role="radiogroup" aria-label="Text size">
+    <RadioToggle value={current} onValueChange={applyTextSize} className={cn("inline-flex items-end rounded-lg border border-border bg-background p-0.5", className)} aria-label="Text size">
       {SIZES.map((s, i) => (
-        <button
+        <RadioToggleItem
           key={s.id}
-          type="button"
-          role="radio"
-          aria-checked={current === s.id}
+          value={s.id}
           title={s.title}
           aria-label={s.title}
-          onClick={() => applyTextSize(s.id)}
           className={cn(
             "grid h-7 w-7 place-items-center rounded-md font-display leading-none transition-colors",
             ["text-xs", "text-sm", "text-base"][i],
@@ -44,8 +42,8 @@ export function TextSize({ className }: { className?: string }) {
           )}
         >
           {s.label}
-        </button>
+        </RadioToggleItem>
       ))}
-    </div>
+    </RadioToggle>
   );
 }

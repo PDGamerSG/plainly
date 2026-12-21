@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ShieldAlert, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { RadioToggle, RadioToggleItem } from "@/components/ui/radio-toggle";
 import { SCAMS, type ScamRegion } from "@/lib/scam-library";
 import { useUiLang } from "@/lib/i18n";
 import { PageHeading } from "@/components/app-shell/app-sidebar";
@@ -52,19 +53,17 @@ export function ScamsView() {
         }
       />
 
-      <div className="inline-flex rounded-lg border border-border bg-card p-0.5 text-sm" role="radiogroup" aria-label="Region">
+      <RadioToggle value={region} onValueChange={setRegion} className="inline-flex rounded-lg border border-border bg-card p-0.5 text-sm" aria-label="Region">
         {(["all", "us", "in"] as const).map((r) => (
-          <button
+          <RadioToggleItem
             key={r}
-            role="radio"
-            aria-checked={region === r}
-            onClick={() => setRegion(r)}
+            value={r}
             className={cn("rounded-md px-3 py-1.5", region === r ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
           >
             {c[r]}
-          </button>
+          </RadioToggleItem>
         ))}
-      </div>
+      </RadioToggle>
 
       <ul className="mt-6 grid gap-4 md:grid-cols-2">
         {list.map((s) => (

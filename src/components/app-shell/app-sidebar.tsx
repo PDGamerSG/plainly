@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import {
@@ -95,7 +95,7 @@ function navLabel(n: NavDef, t: (k: MsgKey) => string, lang: "en" | "hi") {
 }
 
 /** The full-height sidebar: workspace, the current report's sections, recent reports and the privacy note. */
-function Sidebar({ sections, open, onClose }: { sections?: NavItem[]; open: boolean; onClose: () => void }) {
+function Sidebar({ sections, open, onClose, closeRef }: { sections?: NavItem[]; open: boolean; onClose: () => void; closeRef: React.Ref<HTMLButtonElement> }) {
   const t = useT();
   const lang = useUiLang();
   const L = S[lang];
@@ -111,13 +111,16 @@ function Sidebar({ sections, open, onClose }: { sections?: NavItem[]; open: bool
       id="app-sidebar"
       aria-label={L.workspace}
       className={cn(
-        "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto [&>*]:shrink-0 border-r border-border bg-sidebar px-3 pt-5 transition-transform duration-200 ease-[cubic-bezier(.23,1,.32,1)] [scrollbar-width:thin] print:hidden lg:translate-x-0",
-        open ? "translate-x-0" : "-translate-x-full",
+        "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto [&>*]:shrink-0 border-r border-border bg-sidebar px-3 pt-5 [scrollbar-width:thin] print:hidden lg:visible lg:translate-x-0",
+        // Closed on a small screen it is also invisible, once it has slid out, so Tab cannot reach it.
+        open
+          ? "visible translate-x-0 [transition:translate_.2s_cubic-bezier(.23,1,.32,1)]"
+          : "invisible -translate-x-full [transition:translate_.2s_cubic-bezier(.23,1,.32,1),visibility_0s_.2s]",
       )}
     >
       <div className="flex items-center justify-between px-1.5">
         <Logo />
-        <button type="button" onClick={onClose} aria-label={L.close} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent lg:hidden">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label={L.close} className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-accent lg:hidden">
           <X className="size-4" aria-hidden />
         </button>
       </div>
@@ -271,7 +274,7 @@ function crumb(pathname: string, t: (k: MsgKey) => string, lang: "en" | "hi") {
   return n ? navLabel(n, t, lang) : "";
 }
 
-function Topbar({ onMenu, title }: { onMenu: () => void; title?: string }) {
+function Topbar({ onMenu, open, menuRef, title }: { onMenu: () => void; open: boolean; menuRef: React.Ref<HTMLButtonElement>; title?: string }) {
   const t = useT();
   const lang = useUiLang();
   const L = S[lang];
@@ -281,8 +284,10 @@ function Topbar({ onMenu, title }: { onMenu: () => void; title?: string }) {
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md print:hidden">
       <div className="flex h-14 items-center gap-3 px-4 sm:px-8">
         <button
+          ref={menuRef}
           type="button"
           onClick={onMenu}
+          aria-expanded={open}
           aria-label={L.menu}
           aria-controls="app-sidebar"
           className="-ml-1 grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
@@ -331,12 +336,24 @@ function Topbar({ onMenu, title }: { onMenu: () => void; title?: string }) {
 
 function ShellInner({ sections, title, children }: { sections?: NavItem[]; title?: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
   const L = S[useUiLang()];
   useEffect(() => {
     if (!open) return;
+    const menu = menuRef.current;
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // On a wide screen the sidebar is always there, so there is nothing to close.
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const onWide = () => wide.matches && setOpen(false);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+      menu?.focus({ preventScroll: true });
+    };
   }, [open]);
   return (
     <div className="flex min-h-dvh flex-1 flex-col">
@@ -346,10 +363,10 @@ function ShellInner({ sections, title, children }: { sections?: NavItem[]; title
       >
         {L.skip}
       </a>
-      {open && <button type="button" aria-label={L.close} onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden" />}
-      <Sidebar sections={sections} open={open} onClose={() => setOpen(false)} />
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
-        <Topbar onMenu={() => setOpen(true)} title={title} />
+      {open && <button type="button" tabIndex={-1} aria-label={L.close} onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] lg:hidden" />}
+      <Sidebar sections={sections} open={open} onClose={() => setOpen(false)} closeRef={closeRef} />
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64" inert={open}>
+        <Topbar onMenu={() => setOpen(true)} open={open} menuRef={menuRef} title={title} />
         <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-10 sm:px-8 sm:pt-8">
           {children}
         </main>
