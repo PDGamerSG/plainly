@@ -1,0 +1,702 @@
+[
+  {
+    "id": "p1-1",
+    "text": "Hi, I accidentally sent my verification code to your phone. Could you text it back to me please? Sorry for the trouble!",
+    "isScam": true
+  },
+  {
+    "id": "p1-2",
+    "text": "I'm a payment agent for an overseas furniture firm. Clients will send payments to your account, you keep 5% and transfer the rest to our supplier the same day.",
+    "isScam": true
+  },
+  {
+    "id": "p1-3",
+    "text": "Hello, I found your listing. I'm currently deployed on a ship so I can't come and view it. I'll send a cheque for more than the price, please pass the extra to my mover.",
+    "isScam": true
+  },
+  {
+    "id": "p1-4",
+    "text": "This is Officer Grant with the county court. You missed jury duty last week. To avoid being picked up you can settle the bond today with prepaid cards from the pharmacy.",
+    "isScam": true
+  },
+  {
+    "id": "p1-5",
+    "text": "Dear friend, I am a widow in hospital with little time left. I wish to donate 4.2 million dollars to someone honest for charity work. Please write to me for the next steps.",
+    "isScam": true
+  },
+  {
+    "id": "p1-6",
+    "text": "The flat is available. We never do viewings because of the holidays, my agent is abroad. Pay the deposit by bank transfer and we'll courier the keys.",
+    "isScam": true
+  },
+  {
+    "id": "p1-7",
+    "text": "Hey it's Jo, lost my phone so using my friend's phone. Can you lend me £200 till Friday? I'll send it back, promise.",
+    "isScam": true
+  },
+  {
+    "id": "p1-8",
+    "text": "Our group's analyst shares two trades a day. Most members doubled up last month. Start with only $100, I will guide you on WhatsApp step by step.",
+    "isScam": true
+  },
+  {
+    "id": "p1-9",
+    "text": "Your withdrawal of $14,300 is ready. To release your funds the tax of 10% must be settled first to the wallet below.",
+    "isScam": true
+  },
+  {
+    "id": "p1-10",
+    "text": "Grandma please don't tell mum. I hit someone's car and the lawyer needs $4,000 before they let me go home.",
+    "isScam": true
+  },
+  {
+    "id": "p1-11",
+    "text": "Hi! We can ship the puppy this week. The airline needs a refundable crate charge of $350, please send it by Zelle today.",
+    "isScam": true
+  },
+  {
+    "id": "p1-12",
+    "text": "Let's do this booking off the platform so you save the fee. Just send the full amount by bank transfer and I'll email the address.",
+    "isScam": true
+  },
+  {
+    "id": "p1-13",
+    "text": "Hello, IT helpdesk here. We are moving mailboxes tonight. Reply with your password so that we don't lose your emails.",
+    "isScam": true
+  },
+  {
+    "id": "p1-14",
+    "text": "We overpaid your housing support by £312 last month. Please return the difference by bank transfer to the account below today.",
+    "isScam": true
+  },
+  {
+    "id": "p1-15",
+    "text": "You've been picked for a home assistant role. No interview needed, 2 hours a day, £900 a week. We'll post you a cheque to buy your office equipment from our supplier.",
+    "isScam": true
+  },
+  {
+    "id": "p1-16",
+    "text": "I'm calling from your bank's security desk. Someone is trying to use your card. Please read me the six digits we just texted you so I can stop it.",
+    "isScam": true
+  },
+  {
+    "id": "p1-17",
+    "text": "Accounts team: our supplier Delta has changed its bank details. Can you update them and push through the £18,200 payment before 3? I'm in a conference so email only.",
+    "isScam": true
+  },
+  {
+    "id": "p1-18",
+    "text": "Hi, I'm abroad until the 5th. If the boiler breaks, call Dave the plumber on the usual number. Rent as normal please.",
+    "isScam": false
+  },
+  {
+    "id": "p1-19",
+    "text": "Can't talk now, in a meeting. Will call you at 6.",
+    "isScam": false
+  },
+  {
+    "id": "p1-20",
+    "text": "Hi mum, my phone fell in the bath! Using Sam's until Friday. See you Sunday.",
+    "isScam": false
+  },
+  {
+    "id": "p1-21",
+    "text": "Your parcel is held by customs. Import duty of £11.40 plus an £8 handling fee is payable before we can deliver it. Pay on our website or at your local depot.",
+    "isScam": false
+  },
+  {
+    "id": "p1-22",
+    "text": "Hello, this is Ana from Fairmont Bank. I'm returning your call about the mortgage application. Please ring the branch when you have a moment.",
+    "isScam": false
+  },
+  {
+    "id": "p1-23",
+    "text": "Welcome! Your new account is open. You can transfer money into your new account from tomorrow.",
+    "isScam": false
+  },
+  {
+    "id": "p1-24",
+    "text": "Invoice 4471. Total £640. Please pay by bank transfer to the account below. Sort code 00-00-00. Any questions, call the office.",
+    "isScam": false
+  },
+  {
+    "id": "p1-25",
+    "text": "Your tenancy deposit of £900 will be returned within 10 days once the inspection is complete.",
+    "isScam": false
+  },
+  {
+    "id": "p1-26",
+    "text": "We've moved offices! Our bank details have not changed. If anyone tells you they have, call us first.",
+    "isScam": false
+  },
+  {
+    "id": "p1-27",
+    "text": "No experience needed: Christmas staff wanted at Harlow Garden Centre, £12.40 an hour, 16 hours a week. Apply in store.",
+    "isScam": false
+  },
+  {
+    "id": "p1-28",
+    "text": "Your refund of $64.10 has been sent to your card. It can take five days to show.",
+    "isScam": false
+  },
+  {
+    "id": "p1-29",
+    "text": "Hey, can you send me the money for the tickets? It was £35. Thanks!",
+    "isScam": false
+  },
+  {
+    "id": "p1-30",
+    "text": "Don't tell Lucy but we're throwing her a party on Saturday! Can you bring crisps?",
+    "isScam": false
+  },
+  {
+    "id": "p1-31",
+    "text": "Hi love, can you pick up a gift card for Tom's birthday? £20 is plenty.",
+    "isScam": false
+  },
+  {
+    "id": "p1-32",
+    "text": "The hospital is holding your appointment letter at reception. Please bring ID.",
+    "isScam": false
+  },
+  {
+    "id": "p1-33",
+    "text": "Your account will be charged a refundable deposit of £50 when you collect the hire car.",
+    "isScam": false
+  },
+  {
+    "id": "p1-34",
+    "text": "Learn how to invest with our free guide to pensions. Capital at risk. Unsubscribe any time.",
+    "isScam": false
+  },
+  {
+    "id": "p1-35",
+    "text": "Your council tax account is £120 in arrears. If you are struggling to pay, call us and we will help you set up a plan.",
+    "isScam": false
+  },
+  {
+    "id": "p1-36",
+    "text": "Police notice: Mill Lane is closed until 6pm after an accident. Please use another route.",
+    "isScam": false
+  },
+  {
+    "id": "p1-37",
+    "text": "Security code 55213. Use it to sign in. If someone calls and asks you to read it out, hang up.",
+    "isScam": false
+  },
+  {
+    "id": "p1-38",
+    "text": "This is a reminder from the county court: your hearing is on January 12, 2027 at 9:30. Bring any papers you want the judge to see.",
+    "isScam": false
+  },
+  {
+    "id": "p1-39",
+    "text": "Hi, I'm Kate from the tax office. We received your form, but page 2 is missing. Please send it to the address on your letter.",
+    "isScam": false
+  },
+  {
+    "id": "p1-40",
+    "text": "Hello from Oak Lettings. The flat on Mill Road is still free. Viewings are on Saturday. If you like it, a holding deposit of one week's rent takes it off the market.",
+    "isScam": false
+  },
+  {
+    "id": "p1-41",
+    "text": "Reminder: rent is due on the 1st. We can't take card payments over the phone this week, so please use the tenant portal.",
+    "isScam": false
+  },
+  {
+    "id": "p1-42",
+    "text": "Hi, your car is ready. The bill is £312.40. We can't release the vehicle until it's paid, card or cash is fine.",
+    "isScam": false
+  },
+  {
+    "id": "p1-43",
+    "text": "Your mum called, she can't access her email. Could you help her when you're home?",
+    "isScam": false
+  },
+  {
+    "id": "p1-44",
+    "text": "We've updated your account details as you asked. If this wasn't you, call the number on your card.",
+    "isScam": false
+  },
+  {
+    "id": "p1-45",
+    "text": "Dad, can you lend me £40 till Friday? Will pay you back x",
+    "isScam": false
+  },
+  {
+    "id": "p1-46",
+    "text": "Please note our bank details have changed from 1 January 2027. The new details are on your next invoice. Call your account manager on the number you already have to confirm them.",
+    "isScam": false
+  },
+  {
+    "id": "p1-47",
+    "text": "Your flight was cancelled. You are entitled to a refund or another flight. Open the app to choose.",
+    "isScam": false
+  },
+  {
+    "id": "p1-48",
+    "text": "The computer in room 4 is sending error messages again, can someone from IT look at it?",
+    "isScam": false
+  },
+  {
+    "id": "p1-49",
+    "text": "Trading update: your ISA made a return of 4.1% this year. The value of investments can fall as well as rise.",
+    "isScam": false
+  },
+  {
+    "id": "p2-1",
+    "text": "Good afternoon. A gentleman who had your surname passed away here in 2019 leaving an unclaimed deposit. I handle his file at the bank. If you agree to act as the relative, we split it equally. Discretion please.",
+    "isScam": true
+  },
+  {
+    "id": "p2-2",
+    "text": "Hi neighbour, I'm locked out abroad, wallet stolen, consulate closed till Monday. Is there any chance you could wire a little money for the hotel? I'd return it the day I land.",
+    "isScam": true
+  },
+  {
+    "id": "p2-3",
+    "text": "Your computer licence has lapsed, sir. I will connect to your screen and fix it, the charge is only 299, payable with Apple vouchers.",
+    "isScam": true
+  },
+  {
+    "id": "p2-4",
+    "text": "We saw your CV online. Data entry, flexible, paid each evening. Before we send the laptop you cover its insurance, £85, and you'll have it back with the first wage.",
+    "isScam": true
+  },
+  {
+    "id": "p2-5",
+    "text": "This number belongs to Dr Alan? No? How funny. Well, maybe it was meant to be. I'm Mei, I design jewellery in Singapore. What do you do?",
+    "isScam": true
+  },
+  {
+    "id": "p2-6",
+    "text": "Hello dear, the visa office now wants another 600 euros for my papers and then I can fly to you. I hate to ask again. You're all I have.",
+    "isScam": true
+  },
+  {
+    "id": "p2-7",
+    "text": "Seller here. Lots of people want the console, so whoever pays by Friends and Family first gets it. I don't do collection, sorry, but I'll post it tomorrow.",
+    "isScam": true
+  },
+  {
+    "id": "p2-8",
+    "text": "Your nephew gave me this number. He's at the station after a fight and can't speak now. The officer will drop it for 1,500 dollars cash, my driver will collect it from you.",
+    "isScam": true
+  },
+  {
+    "id": "p2-9",
+    "text": "Congratulations, your grant application for home repairs was accepted (you don't need to have applied). To get the $9,000, first pay the delivery agent $250.",
+    "isScam": true
+  },
+  {
+    "id": "p2-10",
+    "text": "Hi, it's the landlord. Changing banks so please send this month's rent to my wife's account, I'll text it over. Don't call, I'm travelling.",
+    "isScam": true
+  },
+  {
+    "id": "p2-11",
+    "text": "We have a small problem with your payroll. Confirm your full card number and the three digits on the back by reply and your wages will go out tonight.",
+    "isScam": true
+  },
+  {
+    "id": "p2-12",
+    "text": "I bought your sofa on the app but the payment says pending until you upgrade to a business account. Send me £100 and it will release both amounts.",
+    "isScam": true
+  },
+  {
+    "id": "p2-13",
+    "text": "Hi all, the CEO's birthday is Friday. I'm collecting £5 each for a gift card, cash or bank transfer to me is fine. Thanks, Priya",
+    "isScam": false
+  },
+  {
+    "id": "p2-14",
+    "text": "Hello, it's your landlord. I'm travelling this week and can't answer the phone much, so please text me if the heating stops.",
+    "isScam": false
+  },
+  {
+    "id": "p2-15",
+    "text": "The bank called about your loan application. They need two payslips and proof of address. You can drop them at the branch.",
+    "isScam": false
+  },
+  {
+    "id": "p2-16",
+    "text": "Our charity helps people who are terminally ill. If you'd like to donate, visit your local shop.",
+    "isScam": false
+  },
+  {
+    "id": "p2-17",
+    "text": "Revenue rose to $4 million this quarter, up 6% to a record. The full report is on your account page.",
+    "isScam": false
+  },
+  {
+    "id": "p2-18",
+    "text": "Hi, can you pay the plumber for me? I left £60 on the kitchen table. Back at 6!",
+    "isScam": false
+  },
+  {
+    "id": "p2-19",
+    "text": "Your buyer has paid. Please post the item within two days. Your money will be released once delivery is confirmed.",
+    "isScam": false
+  },
+  {
+    "id": "p2-20",
+    "text": "The hospital has kept your son in overnight for observation. He's fine. Please call the ward when you can.",
+    "isScam": false
+  },
+  {
+    "id": "p2-21",
+    "text": "We could not take your last payment because your card has expired. Please update your card in the app or call us on the number on your bill.",
+    "isScam": false
+  },
+  {
+    "id": "p2-22",
+    "text": "Do not tell anyone your PIN, not even bank staff or the police. If anyone asks for it, hang up.",
+    "isScam": false
+  },
+  {
+    "id": "p2-23",
+    "text": "Hi Tom, we'd like to offer you the job. No experience needed, full training given. Start 4 January 2027, £23,000 a year. The contract is attached for you to sign.",
+    "isScam": false
+  },
+  {
+    "id": "p2-24",
+    "text": "Security deposit £500 is returned when you leave. First month's rent is due on the day you collect the keys. Viewings any weekday.",
+    "isScam": false
+  },
+  {
+    "id": "p2-25",
+    "text": "Mum I'm stuck in traffic, phone nearly dead, can you get the kids? x",
+    "isScam": false
+  },
+  {
+    "id": "p2-26",
+    "text": "Your solicitor here. We are ready to complete. Please call us on the number in our first letter to confirm our bank details before you transfer the balance.",
+    "isScam": false
+  },
+  {
+    "id": "p2-27",
+    "text": "Dear customer, your loan is approved. Visit the branch with your ID to sign. There is no fee.",
+    "isScam": false
+  },
+  {
+    "id": "p2-28",
+    "text": "Hi, I can't come in today, I'm in hospital with my daughter. Can someone cover my shift?",
+    "isScam": false
+  },
+  {
+    "id": "p2-29",
+    "text": "You have been overcharged £14.20 on your last bill. We will take it off the next one. You do not need to do anything.",
+    "isScam": false
+  },
+  {
+    "id": "p2-30",
+    "text": "Payment reminder: invoice 220 for £480 is a week overdue. Could you send the payment by Friday? If you've already paid, ignore this. Jen, Accounts",
+    "isScam": false
+  },
+  {
+    "id": "bills-1",
+    "text": "Your haircut deposit: to confirm your booking we need £45 paid by 3 January.",
+    "isScam": false
+  },
+  {
+    "id": "bills-2",
+    "text": "INVOICE 0091\nDesign work 5 h @ $62.50\nAmount: $312.50\nPlease make payment within 14 days.",
+    "isScam": false
+  },
+  {
+    "id": "bills-3",
+    "text": "Water rates\nWe have worked out what you owe for the last quarter. It comes to £96.00. You can pay at any bank.",
+    "isScam": false
+  },
+  {
+    "id": "bills-4",
+    "text": "Rent reminder: January's rent of $1,300 is payable on the 1st. Thanks!",
+    "isScam": false
+  },
+  {
+    "id": "bills-5",
+    "text": "Dear parent, the balance for the spring term, £540, has not reached us yet. Please could you arrange this by 9 January 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-6",
+    "text": "Your new bill\nLast bill £68.20\nYou paid £68.20\nThis bill £72.10\nWe need your payment by 11 January 2027",
+    "isScam": false
+  },
+  {
+    "id": "bills-7",
+    "text": "Sub: Maintenance charges Q4\nFlat B-204\nMaintenance 2,800.00\nSinking fund 400.00\nParking 200.00\nTotal (Rs.) 3,400.00\nKindly pay before 10-01-2027",
+    "isScam": false
+  },
+  {
+    "id": "bills-8",
+    "text": "Your order is confirmed. Total paid £48.20. It will arrive on Tuesday.",
+    "isScam": false
+  },
+  {
+    "id": "bills-9",
+    "text": "Good news! Your bill credit of $25 has been applied. You have nothing to pay this month.",
+    "isScam": false
+  },
+  {
+    "id": "bills-10",
+    "text": "We attempted to take your payment of £88.40 but your bank refused it. Please pay another way.",
+    "isScam": false
+  },
+  {
+    "id": "bills-11",
+    "text": "Hi, it's Tom from the football club. Subs for the season are £260 and need to be in by 12 January 2027. Bank transfer is fine.",
+    "isScam": false
+  },
+  {
+    "id": "bills-12",
+    "text": "Your free trial ends on 29 December 2026. After that you'll pay $19.99 a month unless you cancel.",
+    "isScam": false
+  },
+  {
+    "id": "bills-13",
+    "text": "Income Tax\nAdvance tax instalment\nLiability estimated Rs 10,000\n3rd instalment payable by 15 Jan 2027: Rs 1,500",
+    "isScam": false
+  },
+  {
+    "id": "bills-14",
+    "text": "Citation\nSpeeding 11-15 over\nFine $60.00\nCourt costs $15.00\nTotal $75.00\nMail payment before 01/19/2027",
+    "isScam": false
+  },
+  {
+    "id": "bills-15",
+    "text": "STATEMENT\n12/01 Balance fwd 500.00\n12/05 Payment -200.00\n12/15 Office visit 130.00\nPlease pay last amount in this column\nAccount total $430.00",
+    "isScam": false
+  },
+  {
+    "id": "bills-16",
+    "text": "The current minimum wage is $15 an hour. Your hours are 38.",
+    "isScam": false
+  },
+  {
+    "id": "bills-17",
+    "text": "You still have $56.75 left to pay on your order 4410. Pay the rest by January 4, 2027 to get it shipped.",
+    "isScam": false
+  },
+  {
+    "id": "bills-18",
+    "text": "Admission fee payable\nHostel ₹1,500\nMess ₹700\nPay ₹2,200 at the accounts office by 28 December 2026",
+    "isScam": false
+  },
+  {
+    "id": "bills-19",
+    "text": "Our records show that your licence fee has not been paid. The fee is £120. Unless we receive it by 14 January 2027 your licence will be cancelled.",
+    "isScam": false
+  },
+  {
+    "id": "bills-20",
+    "text": "Dear member, from March the monthly fee is changing from £22 to £24.",
+    "isScam": false
+  },
+  {
+    "id": "bills-21",
+    "text": "Statement of pension\nMonthly pension: £812.44\nPaid into your account on 28 December 2026",
+    "isScam": false
+  },
+  {
+    "id": "bills-22",
+    "text": "Your prescription prepayment certificate runs out on 5 January 2027. Renew for £65.",
+    "isScam": false
+  },
+  {
+    "id": "bills-23",
+    "text": "Amount claimed by contractor: $2,400\nAgreed deduction: $420\nNet to pay contractor: $1,980 by January 30, 2027",
+    "isScam": false
+  },
+  {
+    "id": "bills-24",
+    "text": "We are writing about your overdrawn account. You have gone over your limit by £140 and need to bring the account back into credit by paying in £640 by 8 January 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-25",
+    "text": "Phone bill\nPlan £28.00\nVAT £5.60\nTotal including VAT £33.60\nTaken on or just after 4 January 2027 by Direct Debit",
+    "isScam": false
+  },
+  {
+    "id": "bills-26",
+    "text": "Booking amount of Rs 1.5 lakh is to be paid by 31 December 2026 to hold flat 1204.",
+    "isScam": false
+  },
+  {
+    "id": "bills-27",
+    "text": "Your insurance claim: we've paid the garage £640 directly. Your excess of £250 was paid by you.",
+    "isScam": false
+  },
+  {
+    "id": "bills-28",
+    "text": "Repair approved. Total repair £890, of which we pay £640. Your excess of £250 is payable to the garage when you collect the car.",
+    "isScam": false
+  },
+  {
+    "id": "bills-29",
+    "text": "Ticket 4 reserved. Cost is 17.50 USD, pay on arrival.",
+    "isScam": false
+  },
+  {
+    "id": "bills-30",
+    "text": "Tuition\nSpring 2027 charges $4,980.00\nFinancial aid -$4,000.00\nBalance $980.00\nDue 01/22/2027",
+    "isScam": false
+  },
+  {
+    "id": "bills-31",
+    "text": "Arrears notice. As at today you are £210.00 in arrears with your rent.",
+    "isScam": false
+  },
+  {
+    "id": "bills-32",
+    "text": "Dear Customer, recharge of Rs 499 is needed before 30 December 2026 to continue your services.",
+    "isScam": false
+  },
+  {
+    "id": "bills-33",
+    "text": "Please find attached our invoice. The charge for the visit is £70 plus VAT, making £84 in all. Terms 30 days.",
+    "isScam": false
+  },
+  {
+    "id": "bills-34",
+    "text": "Vet estimate: surgery between $900 and $1,100.",
+    "isScam": false
+  },
+  {
+    "id": "bills-35",
+    "text": "Your order 8841 has shipped. Items $62.00, shipping $5.00, total $67.00. Payment method: Visa ending 1121. Track it in the app.",
+    "isScam": false
+  },
+  {
+    "id": "bills-36",
+    "text": "Dear Ms Shah, your fixed deposit of ₹2,00,000 matures on 14 January 2027. Maturity value: ₹2,14,300. Please tell us whether to renew it or credit your savings account.",
+    "isScam": false
+  },
+  {
+    "id": "bills-37",
+    "text": "Your December payslip. Basic £2,100.00. Tax £210.00. NI £140.00. Net pay £1,750.00 will be paid on 31 December 2026.",
+    "isScam": false
+  },
+  {
+    "id": "bills-38",
+    "text": "Account statement. Opening balance £812.10. Money in £1,200.00. Money out £940.55. Closing balance £1,071.55.",
+    "isScam": false
+  },
+  {
+    "id": "bills-39",
+    "text": "We've received your payment of $240.00. Your account is up to date. Your next bill will be ready on January 14, 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-40",
+    "text": "Benefit decision: you will get £92.40 a week from 4 January 2027. It will be paid into your bank account every two weeks.",
+    "isScam": false
+  },
+  {
+    "id": "bills-41",
+    "text": "Your claim for $1,850 has been denied because the service was not covered. You may appeal by February 1, 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-42",
+    "text": "Thanks for renting with us. Your deposit of £650 is protected in a scheme and you can get it back when you leave.",
+    "isScam": false
+  },
+  {
+    "id": "bills-43",
+    "text": "Quote for loft insulation: materials £320, labour £280, total £600 plus VAT. This quote is valid until 15 January 2027. 20% is payable when you accept.",
+    "isScam": false
+  },
+  {
+    "id": "bills-44",
+    "text": "Sale! 30% off all boots, now £45, was £65. Ends 31 December 2026.",
+    "isScam": false
+  },
+  {
+    "id": "bills-45",
+    "text": "You have been awarded a scholarship of $5,000 for the spring term. It will be applied to your tuition. No payment is needed from you.",
+    "isScam": false
+  },
+  {
+    "id": "bills-46",
+    "text": "Rs 12,000 credited to a/c XX1123 on 21-12-26 by NEFT from ACME PVT LTD. Avl bal Rs 34,220.10.",
+    "isScam": false
+  },
+  {
+    "id": "bills-47",
+    "text": "The energy price cap is changing. A typical household will pay £1,738 a year from 1 January 2027, up from £1,717.",
+    "isScam": false
+  },
+  {
+    "id": "bills-48",
+    "text": "Your spending limit on the card has gone up from $2,000 to $3,500. You do not need to do anything.",
+    "isScam": false
+  },
+  {
+    "id": "bills-49",
+    "text": "Payment confirmation. We took £42.00 by Direct Debit on 20 December 2026 for your broadband.",
+    "isScam": false
+  },
+  {
+    "id": "bills-50",
+    "text": "Dear parents, thank you. The winter fair raised £1,240 for the new playground. See you on 5 January 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-51",
+    "text": "Employment contract. Your salary is £31,000 a year, paid monthly. You will pay into a pension at 5%. Please sign by 8 January 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-52",
+    "text": "Final decision. The court orders the defendant to pay you $2,300 by January 30, 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-53",
+    "text": "We owe you an apology. Because we missed your appointment, we've credited £30 to your account. You don't need to claim it.",
+    "isScam": false
+  },
+  {
+    "id": "bills-54",
+    "text": "Statement of pension contributions: you paid in £1,200 and your employer paid £1,800 this year. Total value £23,400.",
+    "isScam": false
+  },
+  {
+    "id": "bills-55",
+    "text": "Your gift card balance is $18.20. It does not expire.",
+    "isScam": false
+  },
+  {
+    "id": "bills-56",
+    "text": "Loan offer: borrow $5,000 at 8.9% APR. 36 monthly payments of $158.77. Total cost of credit $715.72. To accept, sign by January 9, 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-57",
+    "text": "Loan reminder. Your monthly repayment of $180.00 is coming up on January 9, 2027. Remaining balance $4,220.00.",
+    "isScam": false
+  },
+  {
+    "id": "bills-58",
+    "text": "Hotel booking confirmed for 12 January 2027. Total £180, already charged to your card. Free cancellation until 10 January 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-59",
+    "text": "Hotel booking confirmed for 12 January 2027. Total £180, payable at the hotel on arrival.",
+    "isScam": false
+  },
+  {
+    "id": "bills-60",
+    "text": "Ground rent demand. Amount for the half year: £52.00. Payable on 1 January 2027.",
+    "isScam": false
+  },
+  {
+    "id": "bills-61",
+    "text": "MOBILE\nPack ₹299\nExtra data ₹0\nInternational roaming £15.40 due on your December bill",
+    "isScam": false
+  }
+]

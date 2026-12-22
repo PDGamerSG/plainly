@@ -255,7 +255,7 @@ function buildSummary(a: {
     };
   }
   const parts: string[] = [];
-  parts.push(`This is ${/^[aeiou]/.test(typeLabel) ? "an" : "a"} ${typeLabel}${a.issuer ? ` from ${a.issuer.replace(/\.$/, "")}` : ""}.${a.notABill ? " It is not a bill." : ""}`);
+  parts.push(`This is ${/^[aeio]/.test(typeLabel) ? "an" : "a"} ${typeLabel}${a.issuer ? ` from ${a.issuer.replace(/\.$/, "")}` : ""}.${a.notABill ? " It is not a bill." : ""}`);
   const payDeadline = a.deadlines.find((d) => d.label.startsWith("Payment"));
   if (a.due) {
     parts.push(

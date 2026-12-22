@@ -28,12 +28,11 @@ import { useVault, type VaultEntry } from "@/lib/client/vault";
 import { loadExamples } from "@/lib/client/examples";
 import { withVaultToast } from "@/lib/client/vault-toast";
 import { daysBetween, formatMoney, todayIso } from "@/lib/analysis";
-import { formatDate } from "@/lib/analysis/extract";
 import { DOC_TYPE_LABELS, type DocType } from "@/lib/analysis/types";
 import { summarizeDoc, totalAsked, type DocSummary, type Progress } from "@/lib/doc-progress";
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 import { DOC_TYPE_HI } from "@/lib/hindi";
 
 
@@ -166,6 +165,7 @@ function summarize(e: VaultEntry, today: string): Row {
 }
 
 export function DashboardView() {
+  const day = useDate();
   const lang = useUiLang();
   const L = T[lang];
   const hydrated = useHydrated();
@@ -309,7 +309,7 @@ export function DashboardView() {
               {
                 icon: CalendarClock,
                 label: L.next,
-                value: nextUp ? formatDate(nextUp.d.date) : L.none,
+                value: nextUp ? day(nextUp.d.date) : L.none,
                 sub: nextUp ? `${L.inDays(daysBetween(today, nextUp.d.date))} · ${nextUp.r.e.analysis.title}` : "",
                 tone: nextUp && daysBetween(today, nextUp.d.date) <= 14 ? "text-risk-high" : "",
               },
@@ -339,7 +339,7 @@ export function DashboardView() {
                 <li key={r.e.id}>
                   <Link href={`/report/${r.e.id}`} className="inline-flex max-w-[40ch] items-center gap-1.5 rounded-full border border-risk-high/25 bg-background px-3 py-1 text-xs hover:border-risk-high/50">
                     <span className="truncate">{r.e.analysis.title}</span>
-                    <span className="shrink-0 text-risk-high">· {r.missed && formatDate(r.missed.date)}</span>
+                    <span className="shrink-0 text-risk-high">· {r.missed && day(r.missed.date)}</span>
                   </Link>
                 </li>
               ))}
@@ -395,7 +395,7 @@ export function DashboardView() {
                   </span>
                   <span className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                     <span>{typeLabel(r.e.analysis.docType)}</span>
-                    {r.next && <span className={cn(r.next.days <= 14 && "text-risk-high")}>{formatDate(r.next.date)}</span>}
+                    {r.next && <span className={cn(r.next.days <= 14 && "text-risk-high")}>{day(r.next.date)}</span>}
                     {r.due && <span className="text-foreground tabular-nums">{formatMoney(r.due.amount, r.due.currency)}</span>}
                   </span>
                 </Link>
@@ -436,7 +436,7 @@ export function DashboardView() {
                     <td className="px-3 py-3.5 whitespace-nowrap">
                       {r.next ? (
                         <>
-                          <span className={cn("block", r.next.days <= 14 && "text-risk-high")}>{formatDate(r.next.date)}</span>
+                          <span className={cn("block", r.next.days <= 14 && "text-risk-high")}>{day(r.next.date)}</span>
                           <span className="block text-xs text-muted-foreground">{L.inDays(r.next.days)}</span>
                         </>
                       ) : (
@@ -481,7 +481,7 @@ export function DashboardView() {
                         <p className="text-sm leading-snug">{x.text}</p>
                         <Link href={`/report/${r.e.id}#actions`} className="mt-1 block truncate text-xs text-muted-foreground hover:text-foreground">
                           {r.e.analysis.title}
-                          {x.dueDate ? ` · ${formatDate(x.dueDate)}` : ""}
+                          {x.dueDate ? ` · ${day(x.dueDate)}` : ""}
                         </Link>
                       </div>
                     </li>
@@ -510,7 +510,7 @@ export function DashboardView() {
                       <Link href={`/report/${r.e.id}#dates`} className="min-w-0 flex-1 hover:[&>p:first-child]:underline">
                         <p className="truncate text-sm font-medium">{d.label.replace(/ \(.*\)$/, "")}</p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {formatDate(d.date)} · {r.e.analysis.title}
+                          {day(d.date)} · {r.e.analysis.title}
                         </p>
                       </Link>
                       <span className={cn("shrink-0 text-xs tabular-nums", days <= 14 ? "text-risk-high" : "text-muted-foreground")}>{L.inDays(days)}</span>

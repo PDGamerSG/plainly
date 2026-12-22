@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { formatMoney, todayIso, type Analysis } from "@/lib/analysis";
 import { addDays, formatDate } from "@/lib/analysis/extract";
 import { planPayments } from "@/lib/payplan";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 
 const PP = {
   en: {
@@ -57,6 +57,7 @@ function defaults(a: Analysis) {
 }
 
 export function PayPlan({ analysis }: { analysis: Analysis }) {
+  const day = useDate();
   const L = PP[useUiLang()];
   const d = useMemo(() => defaults(analysis), [analysis]);
   const [balance, setBalance] = useState(d.due ? String(d.due.amount) : "");
@@ -129,7 +130,7 @@ export function PayPlan({ analysis }: { analysis: Analysis }) {
       {plan?.ok && (
         <>
           <p className="text-[15px] text-pretty">
-            <strong>{L.pay(money(plan.monthly), plan.months, formatDate(plan.payoffDate))}</strong>{" "}
+            <strong>{L.pay(money(plan.monthly), plan.months, day(plan.payoffDate))}</strong>{" "}
             {plan.totalInterest > 0 ? L.interest(money(plan.totalInterest), money(plan.totalPaid)) : L.noInterest(money(plan.totalPaid))}
           </p>
           <div className="flex h-14 items-end gap-px" aria-hidden>

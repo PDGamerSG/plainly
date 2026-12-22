@@ -114,8 +114,11 @@ export function findDeadlines(
     const { before, after, seg } = d;
     // Dates written before the document, and the document's own date, cannot be deadlines.
     if (isOwnDate(d, today) || (docDate && d.iso <= docDate)) continue;
-    // Ledger rows ("11/18/2026  CT scan .... $2,310.00") are history, not deadlines.
-    if (d.index - seg.start < 3 && /[$₹€£]\s?\d/.test(seg.text)) continue;
+    // Ledger rows ("11/18/2026  CT scan .... $2,310.00") are history. A date still to come is a payment schedule.
+    if (d.index - seg.start < 3 && /^\S[^$₹€£]{0,60}[$₹€£]\s?\d/.test(text.slice(d.index, seg.end))) {
+      if (d.iso >= today) add(d.iso, "Payment due", "high", seg);
+      continue;
+    }
     // "Paid 23/12/2026" is done. "Will be debited on 23/12/2026" is not.
     if (/(?<!\bbe )\b(?:paid|credited|debited)\W{0,3}(?:on\W*)?$/i.test(before)) continue;
     // Billing periods and other ranges.

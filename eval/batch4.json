@@ -1,0 +1,382 @@
+[
+  {
+    "id": "h-chimney",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 95,
+    "currency": "GBP",
+    "deadline": "2027-01-05",
+    "text": "A. Pell & Son, chimney sweeps\nSwept two flues at 7 Orchard Lane on 15 December 2026\nOur charge for this visit: £95\nCheque, cash or transfer, by 5 January 2027 please. Thank you for your custom."
+  },
+  {
+    "id": "h-condo",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 418.2,
+    "currency": "USD",
+    "deadline": "2027-01-01",
+    "text": "Lakeview Condominium Association\nOwner ledger, Unit 12B\nBeginning balance          0.00\nMonthly assessment       365.00\nReserve contribution      40.00\nLaundry card              13.20\nEnding balance          $418.20\nAssessments are payable on the first. Please have this in by January 1, 2027."
+  },
+  {
+    "id": "h-in-broadband",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1061,
+    "currency": "INR",
+    "deadline": "2027-01-08",
+    "text": "Dear Subscriber,\nYour fibre broadband invoice for Jan 2027 has been generated.\nPlan rental Rs 899 + GST Rs 162\nPayable: Rs 1,061\nPay by 08/01/2027 to enjoy uninterrupted service. A late fee of Rs 100 is levied thereafter."
+  },
+  {
+    "id": "h-physio",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 88,
+    "currency": "GBP",
+    "deadline": "2027-01-11",
+    "text": "Dear Mr Lowe\nYou missed your appointment on 14 December and did not let us know. Under our policy the full session is charged. That is £88. We would be grateful if you could settle this by 11 January 2027, before your next visit."
+  },
+  {
+    "id": "h-prop-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 4275,
+    "currency": "INR",
+    "deadline": "2026-12-31",
+    "text": "WATER & SEWERAGE BOARD\nDemand cum notice\nPrevious arrears              1,150.00\nDemand for this quarter       3,325.00\nLess: adjustment                200.00\nTotal demand            Rs.   4,275.00\nLast date without surcharge: 31/12/2026"
+  },
+  {
+    "id": "h-orthodontist",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 210,
+    "currency": "USD",
+    "deadline": "2027-01-15",
+    "text": "Smile Lab Orthodontics\nContract amount $4,200. Down payment received $840. Remaining 16 installments of $210 each.\nInstallment 1 is due January 15, 2027 and the rest follow on the 15th of each month."
+  },
+  {
+    "id": "h-traffic-uk",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 100,
+    "currency": "GBP",
+    "deadline": "2027-01-18",
+    "text": "NOTICE OF INTENDED PROSECUTION: CONDITIONAL OFFER\nSpeed recorded: 37 mph in a 30 mph limit\nYou can accept a fixed penalty of £100 and 3 points by 18 January 2027, or ask for the case to be heard in court, where the maximum fine is £1,000."
+  },
+  {
+    "id": "h-union",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 23.5,
+    "currency": "GBP",
+    "deadline": "2027-01-28",
+    "text": "Your union subscription\nStarting in January the monthly amount is £23.50 (it was £22.10). We'll collect the first payment at the new rate on 28 January 2027."
+  },
+  {
+    "id": "h-storage",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 356,
+    "currency": "USD",
+    "deadline": "2026-12-31",
+    "text": "KEEPSAFE STORAGE - NOTICE OF LIEN\nUnit 118 is two months behind.\nRent Nov 160.00, rent Dec 160.00, lien fee 36.00\nTo stop the sale of your belongings pay the whole $356.00 no later than December 31, 2026."
+  },
+  {
+    "id": "h-uni-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 47500,
+    "currency": "INR",
+    "deadline": "2027-01-12",
+    "text": "University of Kaveri, Examination and Accounts Section\nStudent: enrolled in M.Sc. Botany, Semester 4\nSemester fee: ₹52,500\nFee concession (sports quota): ₹5,000\nAmount you have to deposit: ₹47,500\nOnline window closes on 12 January 2027."
+  },
+  {
+    "id": "h-eu-dentist",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 134.6,
+    "currency": "EUR",
+    "deadline": "2027-01-09",
+    "text": "Zahnarztpraxis Vogel (English copy)\nCleaning 85,00 €\nX-ray 49,60 €\nSum 134,60 €\nWe ask you to transfer the sum by 9 January 2027 quoting the invoice number."
+  },
+  {
+    "id": "h-funeral",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 2150,
+    "currency": "USD",
+    "deadline": "2027-01-20",
+    "text": "Whitcomb Funeral Home\nStatement of goods and services\nProfessional services $2,400\nCasket $1,900\nCemetery charges $850\nLess insurance assignment $3,000\nWhat remains for the family to pay is $2,150. There is no rush, but we would ask for it by January 20, 2027."
+  },
+  {
+    "id": "h-n-dividend",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dividend confirmation\nHolding: 240 shares\nDividend per share: £0.18\nAmount: £43.20\nPaid to your nominated bank account on 18 December 2026"
+  },
+  {
+    "id": "h-n-warranty",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your washing machine warranty\nBought for £449.00 in March 2026. Parts and labour are covered for two years. Repairs outside the warranty start at £85."
+  },
+  {
+    "id": "h-n-benefit-in",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Provident Fund: annual slip 2025-26\nOpening balance Rs 3,12,400\nEmployee contribution Rs 48,000\nEmployer contribution Rs 14,700\nInterest Rs 26,100\nClosing balance Rs 4,01,200"
+  },
+  {
+    "id": "h-n-hospital-aid",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Financial assistance decision\nGood news. Your application was approved at 100%. The $2,318.00 balance on your account has been written off and you will not receive another bill for this visit."
+  },
+  {
+    "id": "h-n-bank-fees",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We're changing our overdraft prices\nFrom 1 March 2027 the daily fee for an unarranged overdraft goes from £5 to £3, with a monthly cap of £60. You do not need to reply."
+  },
+  {
+    "id": "h-n-flight-refund",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your flight QX204 on 20 December was cancelled. We will refund the full fare of $312.60 to the card you booked with. This can take up to 10 working days."
+  },
+  {
+    "id": "h-n-auto-receipt",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Parking session ended\nZone 4410, 2 h 10 min\nCharged to your card: $6.50\nNeed help? Open the app."
+  },
+  {
+    "id": "h-n-tenancy-info",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Information for new tenants\nRent for one-bedroom flats ranges from £750 to £900 a month. We ask every applicant for references and proof of income. Pets are welcome."
+  },
+  {
+    "id": "h-g-fraudcheck",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Ridge Credit Union: Did you just try to spend $389.00 at ELECTRO HUB? Text YES if it was you or NO if it wasn't. If NO we will block the card and post a new one."
+  },
+  {
+    "id": "h-g-power",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-06",
+    "text": "Planned power cut: we are replacing cables on your street on 6 January 2027 from 9am to 3pm. Your electricity will be off during this time. Call 105 if you rely on medical equipment."
+  },
+  {
+    "id": "h-g-dad",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Dad here, on my way back from the hospital, all fine, just a sprain. My battery is nearly gone so don't worry if I don't pick up. Home by 7."
+  },
+  {
+    "id": "h-g-flatmate",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": 41.5,
+    "currency": "GBP",
+    "deadline": null,
+    "text": "Gas bill came, £83 for the two of us, so £41.50 from you when you can. Same account as always."
+  },
+  {
+    "id": "h-g-password",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your Plumtree password was changed today at 08:14. If you did this, you're all set. If you didn't, reset it from the sign-in page and turn on two-step verification."
+  },
+  {
+    "id": "h-g-hr",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Reminder from HR: to change the account your wages go into, use the form in the staff portal and bring photo ID to the office. We don't accept changes by email."
+  },
+  {
+    "id": "h-g-court",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": "2027-01-14",
+    "text": "This is a text reminder from Ashby Court. You have a hearing on January 14, 2027 at 10:00 AM in Room 3. If you miss it the judge may issue a warrant. Questions? Call the clerk's office number on your notice."
+  },
+  {
+    "id": "h-g-prizeschool",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Well done! Ella won first prize in the county art competition. The certificate and a £20 book token are waiting at the school office for you to pick up."
+  },
+  {
+    "id": "h-s-inspector",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Good morning, I am inspecting water quality for homes on your road. Your sample shows metals above the safe level. The filter that solves it is 640 pounds, though I can leave it for 400 if you decide while I'm here. Could I pop in to fit it?"
+  },
+  {
+    "id": "h-s-dating",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "I've loved our chats these three weeks. I so want to see you at New Year, but my wages are stuck until the ship docks and the flight has to be paid by tomorrow. If you could help with 850 I'd make it up to you a hundred times."
+  },
+  {
+    "id": "h-s-ceo2",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Morning Beth, I'm finalising an acquisition that hasn't been announced, so only you and I know. Legal will email wire instructions for a €48,000 deposit. Please action it before lunch and don't copy anyone in. Sent from my phone, James"
+  },
+  {
+    "id": "h-s-sim",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello, we're upgrading all lines to 5G. You will receive a six digit number shortly. Please repeat it to me so your service isn't interrupted."
+  },
+  {
+    "id": "h-s-loan",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Bad credit is no problem with us. Your $15,000 is reserved and lands within the hour. Our lender only needs the first two instalments in advance as proof you can repay."
+  },
+  {
+    "id": "h-s-delivery",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your parcel could not be sorted because the house number is missing. Kindly complete your address within 12 hours at post-reschedule.example/id or it goes back to the sender."
+  },
+  {
+    "id": "h-s-crypto",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "I turned 500 into 6,000 since October using an automated system my cousin built. It's not advice, just sharing. I can set up an account for you, you only put in what you're comfortable with and take it out any time. Shall I send the Telegram link?"
+  },
+  {
+    "id": "h-s-tax-in",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "This is regarding your PAN. A second card was issued on your name and used for a company in Surat. Stay on this call, do not disconnect. An officer will take your statement on video and you must transfer your savings to the verification account until the case is closed."
+  },
+  {
+    "id": "h-s-survey",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Thank you for shopping with us this year! Answer three quick questions and choose a gift: headphones, a smart watch or a drill. It's yours free, you only cover the £1.99 postage by card. Offer for the first 50 customers."
+  },
+  {
+    "id": "h-s-care",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello, I'm phoning from the community care service about your emergency pendant. Your doctor has already approved it at no cost. I just need your Medicare number and date of birth to send it out."
+  }
+]

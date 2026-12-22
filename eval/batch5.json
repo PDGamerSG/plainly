@@ -1,0 +1,352 @@
+[
+  {
+    "id": "k-piano",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 180,
+    "currency": "GBP",
+    "deadline": "2027-01-15",
+    "text": "Piano lessons, autumn term\nSix lessons were given in November and December (30 pounds each). That makes £180.00.\nBank details are the same as last term. If it could be with me by 15 January 2027 I'd be grateful.\nMrs Achterberg"
+  },
+  {
+    "id": "k-sewer-us",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 74.36,
+    "currency": "USD",
+    "deadline": "2027-01-20",
+    "text": "TOWN OF PELL - SEWER DEPARTMENT\nQUARTERLY STATEMENT\nREAD 10/01  4410   READ 12/31  4431\nBASE CHARGE                      42.00\nUSAGE 21 CCF                     32.36\nCREDITS                           0.00\nPLEASE REMIT                    $74.36\nON OR BEFORE 01/20/2027"
+  },
+  {
+    "id": "k-in-tuition",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 18000,
+    "currency": "INR",
+    "deadline": "2027-01-07",
+    "text": "Bright Minds Coaching Centre\nDear Parent, the second instalment of the coaching fee is now to be deposited.\nTotal course fee Rs 54,000\nFirst instalment received Rs 18,000\nSecond instalment Rs 18,000 (by 7 January 2027)\nThird instalment Rs 18,000 (by 7 April 2027)"
+  },
+  {
+    "id": "k-lab",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 37.8,
+    "currency": "USD",
+    "deadline": "2027-01-23",
+    "text": "Quill Diagnostics\nTest: lipid panel\nOur price $126.00\nInsurance adjustment -$88.20\nInsurance payment $0.00\nYou pay $37.80\nPay by phone, mail or online before January 23, 2027 to avoid referral."
+  },
+  {
+    "id": "k-licence",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 45,
+    "currency": "GBP",
+    "deadline": "2027-01-31",
+    "text": "Your dog walking licence runs to 31 January 2027. To keep trading you must apply again before it ends. The application costs £45 and takes ten minutes. Trading without a licence can lead to a fine of up to £2,500."
+  },
+  {
+    "id": "k-mortgage",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 1912.4,
+    "currency": "USD",
+    "deadline": "2027-01-01",
+    "text": "MORTGAGE STATEMENT\nOutstanding principal $241,880.12\nInterest rate 5.125%\nPrincipal $402.11\nInterest $1,033.03\nEscrow $477.26\nRegular monthly payment $1,912.40\nPayment due date 01/01/2027\nIf received after 01/16/2027 a $71.76 late fee will be charged"
+  },
+  {
+    "id": "k-garage",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 264,
+    "currency": "GBP",
+    "deadline": null,
+    "text": "Fenwick Motors, invoice for K9 TRV\nTwo tyres fitted £180.00\nTracking £40.00\nVAT £44.00\nAmount owing on collection £264.00"
+  },
+  {
+    "id": "k-hoa-fine",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 50,
+    "currency": "USD",
+    "deadline": "2027-01-08",
+    "text": "Second notice. Your trash cans were left at the curb on December 9 and December 16. The association has assessed a $50 fine to your account. Pay it or ask for a hearing by January 8, 2027. Further violations will be fined at $100."
+  },
+  {
+    "id": "k-streaming",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": 11.99,
+    "currency": "EUR",
+    "deadline": "2027-01-14",
+    "text": "Your Cinemello plan is changing hands but not changing price. On 14 January 2027 the new owner will charge €11.99 to your saved card, the same as before."
+  },
+  {
+    "id": "k-n-prepay",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Smart meter top-up\nYou added £30.00 today. Your balance is now £41.12. At your usual pace this lasts about nine days."
+  },
+  {
+    "id": "k-n-insur-pay",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We have finished looking at your claim for the broken window. The glazier's bill was $310. We have paid the glazier directly and your deductible does not apply, so there is nothing more for you to do."
+  },
+  {
+    "id": "k-n-pay-rise",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Notice of pay award\nYour hourly rate goes up from £12.60 to £13.05 on 1 January 2027. The difference for December, £22.50, will be in your January pay."
+  },
+  {
+    "id": "k-n-catalog",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Winter seed catalogue. Collections from £8.50. Spend £40 and delivery is free. Order by post, phone or online."
+  },
+  {
+    "id": "k-n-loan-paid",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your car loan has ended\nWe received your final payment of $288.14 on December 11, 2026. The title will be mailed to you within 15 days. Congratulations."
+  },
+  {
+    "id": "k-n-trust",
+    "split": "dev",
+    "group": "document",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Yearly fee summary\nDuring 2026 you paid us £148.20 in account fees and £12.00 for replacement cards. This is a summary only and not a bill."
+  },
+  {
+    "id": "k-g-bankmeet",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi Omar, this is Lena at Fairwater Bank on Castle Street. Your new card has arrived with us because the address was incomplete. Bring some ID and pick it up any weekday before 5."
+  },
+  {
+    "id": "k-g-lostcat",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Please help! Our cat Miso went missing last night near the station. She's grey with a white tail. Text me if you see her, there's a £50 reward."
+  },
+  {
+    "id": "k-g-carpool",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": 15,
+    "currency": "USD",
+    "deadline": null,
+    "text": "Morning! Gas and tolls came to $60 for the trip, so $15 each. Venmo or cash, either's good."
+  },
+  {
+    "id": "k-g-hospital",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "St Brannoc's Hospital: your operation on Monday has been postponed because of staff sickness. We're sorry. The booking team will ring you this week with a new date."
+  },
+  {
+    "id": "k-g-hotel",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hello, this is the Seaview Hotel. The card you gave us for the February stay has expired. Could you ring reception with a new one, or pay when you arrive? The room is held either way."
+  },
+  {
+    "id": "k-g-volunteer",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Thanks for offering to help at the food bank! No experience needed. We meet at the community hall at 9 on Saturday. Two hours a week is plenty."
+  },
+  {
+    "id": "k-g-delivery",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your grocery order will be 40 minutes late because of the snow. Sorry! You don't need to do anything, the driver will text when he's close."
+  },
+  {
+    "id": "k-g-lender",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, following our chat in branch, your mortgage offer is ready. Nothing to pay now. Please read it with your solicitor and call me with any questions before you sign. Dev, Fairwater Bank"
+  },
+  {
+    "id": "k-g-son",
+    "split": "dev",
+    "group": "genuine",
+    "isScam": false,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "mum can u send my passport number, need it for the school trip form. the one in the blue folder. ta"
+  },
+  {
+    "id": "k-s-plumber",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, I'm messaging everyone who left their number on the tradesman site. I can start your bathroom on Monday but suppliers want paying today, so I need 60% up front into my personal account. The company one is being switched over."
+  },
+  {
+    "id": "k-s-widower",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Good evening. I came across your picture and had to say hello. I'm a surgeon with the UN in Yemen, a widower with one daughter. There is a box with my savings I would like to post to someone I can rely on. The shipper will ask you for a small clearance payment."
+  },
+  {
+    "id": "k-s-examboard",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Your visa interview score was below the pass mark. We have a contact inside who can change it before results go out. It costs 45,000 rupees, half now and half after. Please delete this message once you've read it."
+  },
+  {
+    "id": "k-s-utility-refund",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We've been overcharging homes in your area and owe you $186. To get it back today I just need the card you pay your bill with and the code on the reverse."
+  },
+  {
+    "id": "k-s-roommate",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi! I love the room. I'm moving from Norway next month. My father's company will send you a cheque that covers rent plus my furniture transport. When it clears could you pay the transport people from it?"
+  },
+  {
+    "id": "k-s-bank-courier",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "This is the card protection unit. Someone has copied your bank card. Please cut it in half but leave the chip whole, put it in an envelope with your PIN, and our courier will collect it within the hour."
+  },
+  {
+    "id": "k-s-investment-friend",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "You remember me from school, right? I've joined a small fund that pays 8% every Friday. I took out my first profit last week. They're only letting friends of members in until Sunday, minimum is 200. Want me to put your name down?"
+  },
+  {
+    "id": "k-s-timeshare",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "We have a family who want to buy your holiday week at the full price you paid. Everything is agreed on their side. All that is left is the $1,150 transfer tax, which you settle with us and get back at closing."
+  },
+  {
+    "id": "k-s-email-storage",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Mailbox notice: 98% full. Messages sent to you from tomorrow will be bounced. Keep your current address by signing in here: mail-quota-keep.example/login"
+  },
+  {
+    "id": "k-s-puppy",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "The puppies are 8 weeks old and very sweet. We live far out so we use a pet carrier. Pay for the puppy with Zelle and she'll be with you tomorrow night. The carrier may ask for a refundable crate and insurance at the airport."
+  },
+  {
+    "id": "k-s-charity",
+    "split": "dev",
+    "group": "scam",
+    "isScam": true,
+    "amountDue": null,
+    "currency": null,
+    "deadline": null,
+    "text": "Hi, I'm collecting for the families hit by last week's flood. The official funds are slow, so we take donations straight to the volunteers. Bitcoin or gift cards are quickest. Every hour counts for these children."
+  }
+]

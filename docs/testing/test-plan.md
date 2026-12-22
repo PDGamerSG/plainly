@@ -14,6 +14,9 @@
 | Backup encryption, rate limits, scam graph | `backup.test.ts`, `rate-limit.test.ts`, `scam-graph.test.ts` |
 | Amounts, deadlines, masking and scam judgement, with timing limits on hostile input | `amounts-dates.test.ts`, `masking.test.ts`, `scam-judgement.test.ts` |
 | AI safeguards: every field checked, and the one-step scam second opinion | `guard-numbers.test.ts`, `second-opinion.test.ts` |
+| Amounts by role and scams by story | `roles.test.ts` |
+| Written confirmation, one-page sheet, understanding check | `act-after-call.test.ts` |
+| Typed amounts, and samples that stay current | `read-number.test.ts`, `samples.test.ts` |
 | Practice call and drill | `rehearse.test.ts`, `drill.test.ts` |
 | Vault, highlights, starter questions, trusted domains | `vault.test.ts`, `report-helpers.test.ts`, `trusted-domains.test.ts` |
 | Overview status and the Markdown export | `doc-progress.test.ts`, `report-markdown.test.ts` |
@@ -29,6 +32,7 @@ GitHub Actions runs them all, with the browser tests below, on every pull reques
 | File | What it checks |
 | --- | --- |
 | `e2e/report.spec.ts` | A report opens before a slow AI answers and takes its wording in place; a failed AI call can be retried; card, phone and email are masked in what is sent; a report survives a reload |
+| `e2e/fixes.spec.ts` | The letter keeps the name on the device and masks the note; a quote on a phone has a way back; typed amounts are read; the largest text size fits 320, 375 and 1024 px windows |
 | `e2e/practice.spec.ts` | The landing page check makes no API call; a full drill round; a practice call; giving a scammer a code raises a warning |
 | `e2e/offline.spec.ts` | A document is explained with the network off; shared text and a shared file open without reaching the server |
 | `e2e/layout.spec.ts` | Ten pages at desktop and phone size: no sideways scroll, no script errors, no serious axe findings (WCAG 2 A and AA) in the light theme |

@@ -12,11 +12,10 @@ import { withVaultToast } from "@/lib/client/vault-toast";
 import { summarizeDoc, totalAsked } from "@/lib/doc-progress";
 import { loadExamples } from "@/lib/client/examples";
 import { daysBetween, todayIso } from "@/lib/analysis";
-import { formatDate } from "@/lib/analysis/extract";
 import { buildIcs, downloadFile } from "@/lib/ics";
 import { BackupControls } from "./backup-controls";
 import { PageHeading } from "@/components/app-shell/app-sidebar";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 import { formatMoney } from "@/lib/analysis";
 
 const VV = {
@@ -45,6 +44,7 @@ const VV = {
 };
 
 export function VaultView() {
+  const day = useDate();
   const entries = useVault();
   const L = VV[useUiLang()];
   const router = useRouter();
@@ -131,7 +131,7 @@ export function VaultView() {
                         <div className="min-w-0">
                           <p className="truncate font-medium">{d.label.replace(/ \(.*\)$/, "")}</p>
                           <p className="truncate text-sm text-muted-foreground">
-                            {formatDate(d.date)} · {e.analysis.title}
+                            {day(d.date)} · {e.analysis.title}
                           </p>
                         </div>
                       </button>

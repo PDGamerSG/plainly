@@ -6,14 +6,13 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronDown, ShieldAlert, TriangleAlert, CalendarClock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { analyzeWithRules, redact, formatMoney } from "@/lib/analysis";
-import { formatDate } from "@/lib/analysis/extract";
 import { CLAUSE_RULES } from "@/lib/analysis/risks";
 import { SIGNALS } from "@/lib/analysis/scam";
 import { LANGUAGES } from "@/lib/analysis/request";
 import { GLOSSARY } from "@/lib/glossary";
 import { CARC } from "@/lib/denial-codes";
 import { SAMPLES, SAMPLE_HI } from "@/lib/samples";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 
 const COPY = {
   en: {
@@ -84,6 +83,7 @@ const noop = () => () => {};
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 export function SampleGallery() {
+  const day = useDate();
   const lang = useUiLang();
   const c = COPY[lang];
   const hydrated = useHydrated();
@@ -137,7 +137,7 @@ export function SampleGallery() {
                   )}
                   {next && !scam && (
                     <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
-                      <CalendarClock className="size-3" aria-hidden /> {formatDate(next.date)}
+                      <CalendarClock className="size-3" aria-hidden /> {day(next.date)}
                     </span>
                   )}
                 </div>

@@ -4,9 +4,8 @@ import { useMemo } from "react";
 import { BookOpenCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { daysBetween, formatMoney, todayIso, type Analysis } from "@/lib/analysis";
-import { formatDate } from "@/lib/analysis/extract";
 import { gradeLabel, readability } from "@/lib/readability";
-import { useUiLang } from "@/lib/i18n";
+import { useDate, useUiLang } from "@/lib/i18n";
 
 const V = {
   en: {
@@ -65,6 +64,7 @@ export function ReadabilityNote({ text, summary }: { text: string; summary: stri
 
 /** Upcoming deadlines placed on a line from today, so the closest ones stand out. */
 export function DateTimeline({ a }: { a: Analysis }) {
+  const day = useDate();
   const L = V[useUiLang()];
   const today = todayIso();
   const items = a.deadlines
@@ -84,7 +84,7 @@ export function DateTimeline({ a }: { a: Analysis }) {
         {items.map(({ d, days }, i) => {
           const left = 8 + (days / span) * 84;
           return (
-            <div key={d.id} className="absolute top-1.5 flex -translate-x-1/2 flex-col items-center" style={{ left: `${left}%` }} title={`${formatDate(d.date)} · ${d.label}`}>
+            <div key={d.id} className="absolute top-1.5 flex -translate-x-1/2 flex-col items-center" style={{ left: `${left}%` }} title={`${day(d.date)} · ${d.label}`}>
               <span
                 className={cn(
                   "size-3.5 rounded-full ring-2 ring-background",
