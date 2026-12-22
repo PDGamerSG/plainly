@@ -61,6 +61,7 @@ export function InputPanel({ onSubmit }: Props) {
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
   const t = useT();
+  const tooShort = text.trim().length < 20;
   const uiLang = useUiLang();
   // This panel only renders in the browser, so the saved interface language is readable here.
   const [options, setOptions] = useState<InputOptions>(() => ({ language: readUiLang(), readingLevel: "standard", useAi: true }));
@@ -190,8 +191,8 @@ export function InputPanel({ onSubmit }: Props) {
           maxLength={MAX_CHARS}
         />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted-foreground">
-            {text.length > 0 ? `${text.length.toLocaleString()} ${t("in.chars")}` : " "}
+          <p id="doc-text-hint" className="text-xs text-muted-foreground">
+            {text.length === 0 ? " " : tooShort ? t("in.short") : `${text.length.toLocaleString()} ${t("in.chars")}`}
           </p>
           <div className="flex gap-2">
             <Button
@@ -207,7 +208,7 @@ export function InputPanel({ onSubmit }: Props) {
             >
               <ClipboardPaste aria-hidden /> {t("in.paste")}
             </Button>
-            <Button disabled={text.trim().length < 20} onClick={() => onSubmit({ text, options })}>
+            <Button disabled={tooShort} aria-describedby="doc-text-hint" onClick={() => onSubmit({ text, options })}>
               {t("in.explain")}
             </Button>
           </div>

@@ -35,6 +35,17 @@ test("a quote on a phone has a way back", async ({ page }) => {
   await expect(quote).toBeInViewport();
 });
 
+test("a text that is too short says why it cannot be explained", async ({ page }) => {
+  await page.goto("/app");
+  const explain = page.getByRole("button", { name: "Explain this" });
+  await page.locator("#doc-text").fill("Pay now");
+  await expect(page.getByText("at least 20 characters")).toBeVisible();
+  await expect(explain).toBeDisabled();
+  await page.locator("#doc-text").fill("Pay now or your account will be closed today.");
+  await expect(page.getByText("at least 20 characters")).toBeHidden();
+  await expect(explain).toBeEnabled();
+});
+
 test("money boxes read what people type", async ({ page }) => {
   await offlineAi(page);
   await page.goto("/app?sample=medical-bill");
