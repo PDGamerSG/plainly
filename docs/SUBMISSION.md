@@ -82,7 +82,7 @@ We wrote 100 new texts for a blind test and kept them away from whoever worked o
 - **Deadlines:** the next date was right in 37 of 42, unchanged.
 - **Scams:** 22 of 30 got a warning, up from 13. Eight got none.
 
-Those eight are why the AI gives a second opinion: it can raise the scam verdict when it quotes the message, and never lower it. The set is synthetic and small. The texts, the method and the limits are in the repository.
+Those eight are why the AI gives a second opinion: it can raise the scam verdict when it quotes the message, and never lower it. The set is small and synthetic, and was written with AI help. The texts, the method and the limits are in the repository.
 
 ## How we built it
 
@@ -98,7 +98,7 @@ Those eight are why the AI gives a second opinion: it can raise the scam verdict
 - **Sarvam AI** (sarvam-translate, Bulbul, Saaras) for Indian-language translation, speech and voice questions. Only masked text is sent.
 - **Neo4j** stores a community scam graph: reports link to the domains and hashed phone numbers they mention, so repeat offenders and related numbers surface. Phone numbers are hashed in the browser.
 - **Compare** pairs clauses between two versions with a similarity match and an LCS word diff, entirely in the browser.
-- **Tests:** 373 unit tests and 39 browser tests, including accessibility checks on ten pages at desktop and phone sizes. GitHub Actions runs them on every change.
+- **Tests:** 373 unit tests and 40 browser tests, including accessibility checks on ten pages at desktop and phone sizes. GitHub Actions runs them on every change.
 
 ## Challenges we ran into
 
@@ -137,9 +137,9 @@ And understanding is not the end. Many people stay quiet because they think aski
 
 nextjs, react, typescript, tailwindcss, shadcn-ui, base-ui, zod, pdf.js, unpdf, tesseract.js, anthropic, claude, wolfram-alpha, sarvam-ai, neo4j, render, vitest, playwright, github-actions, sonner
 
-## Third-party APIs and libraries
+## Third-party APIs, libraries and components
 
-Anthropic API (Claude) and OpenAI-compatible model providers are optional and used only for the explanation layer. Wolfram|Alpha LLM API is used for calculation checks. Sarvam AI is used for Indian-language translation and speech. Neo4j stores the community scam graph. pdf.js (via unpdf) and Tesseract (via tesseract.js) are open-source libraries. All sample documents are fictional.
+Anthropic API (Claude) and OpenAI-compatible model providers are optional and used only for the explanation layer. Wolfram|Alpha LLM API is used for calculation checks. Sarvam AI is used for Indian-language translation and speech. Neo4j stores the community scam graph. pdf.js (via unpdf) and Tesseract (via tesseract.js) are open-source libraries. The basic interface parts (buttons, dialogs, tabs) started as shadcn/ui components on Base UI and were restyled. The icons are Lucide, and the fonts are Onest and Geist Mono. No page template was used. The rules engine, on-device masking, practice calls, scam drill, comparison, letters and report design were made for this project. All sample documents are fictional. Versions and licences are in `THIRD_PARTY_NOTICES.md`.
 
 ---
 
