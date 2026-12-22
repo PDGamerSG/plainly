@@ -8,14 +8,9 @@
 
 Live link: [plainly.pallabdas.me](https://plainly.pallabdas.me/)
 
-<p align="center">
-  <img src="docs/images/hero.png" width="760"
-       alt="Plainly's landing page: the headline 'Read the fine print. Plainly.' next to a box where a toll text message has been pasted and marked 'Likely a scam, 100 out of 100', with the reasons listed">
-</p>
+**Understand the bill, then rehearse the phone call before you make it.**
 
-Plainly explains bills, leases, loan offers, medical and insurance statements, government notices and suspicious messages in plain words. It shows what you owe, what is due when, what looks wrong and whether the message is a scam, then drafts the reply. It is built for people who get paperwork they cannot easily read: older adults, people reading in a second language, and the family members and caseworkers who help them. It was made for the Dev Winter of Creativity hackathon.
-
-**Try it in 30 seconds:** open the [sample hospital bill](https://plainly.pallabdas.me/app?sample=medical-bill). The report opens at once and says "Don't pay yet", because the same CT scan is listed twice. Then [rehearse the call](https://plainly.pallabdas.me/practice?tab=call) to the billing office before making it for real. No account is needed.
+Plainly reads a bill, lease, official letter or suspicious message and says what to do first, what you owe, by when, and what looks wrong. Then it plays the billing office, using your own document, so you can practice what to say. It is built for people who get paperwork they cannot easily read: older adults, people reading in a second language, and the relatives and caseworkers who help them. It was made for the Dev Winter of Creativity hackathon.
 
 <p align="center">
   <img src="docs/images/practice-call.gif" width="760"
@@ -23,12 +18,18 @@ Plainly explains bills, leases, loan offers, medical and insurance statements, g
   <br><em>A practice call built from a hospital bill. The billing office pushes back once, and the checklist fills in as you talk.</em>
 </p>
 
+**Try it in 30 seconds:** open the [sample hospital bill](https://plainly.pallabdas.me/app?sample=medical-bill). The report opens at once and says "Don't pay yet", because the same CT scan is listed twice. Then [rehearse the call](https://plainly.pallabdas.me/practice?tab=call). No account is needed.
+
+<p align="center">
+  <img src="docs/images/hero.png" width="760"
+       alt="Plainly's landing page: the headline 'Read the fine print. Plainly.' next to a box where a toll text message has been pasted and marked 'Likely a scam, 100 out of 100', with the reasons listed">
+</p>
+
 ## Why it exists
 
 - US consumers reported a record $15.9 billion in fraud losses in 2025 ([FTC](https://www.ftc.gov/news-events/news/press-releases/2026/03/ftc-testifies-joint-economic-committee-agencys-efforts-combat-fraud)). In India, about ₹22,495 crore in cyber fraud losses was reported the same year, across 24.02 lakh complaints (reply in the Rajya Sabha, February 2026, as reported by the press).
 - In a [2022 KFF survey](https://www.kff.org/private-insurance/could-consumer-assistance-be-helpful-to-people-facing-medical-debt/), 43% of US adults said they had received a medical or dental bill in the past five years that they thought contained an error.
 - Speaking up works. In a US study, 73.7% of people who contacted a billing office about a suspected mistake had it corrected, and 86.1% of those who contacted no one did not think it would make a difference ([USC Schaeffer, JAMA Health Forum, 2024](https://schaeffer.usc.edu/research/disparate-patient-advocacy-when-facing-unaffordable-and-problematic-medical-bills/)).
-
 - Warnings alone do little. In a UK experiment with 8,958 adults and a simulated banking app, 22% made a fraudulent payment with no warning. With warnings matched to the risk, plus buttons to cancel, wait or call the bank, 4% did ([University of Nottingham, 2023](https://www.nottingham.ac.uk/cedex/documents/papers/cedex-discussion-paper-2023-08.pdf)).
 
 So explaining a document is only half the job. The other half is helping someone act on it: write the letter, note the date, and make the call.
@@ -48,22 +49,30 @@ This repository holds the whole web app: the Next.js pages and API routes, a rul
 
 | Feature | What it does |
 | --- | --- |
-| Opens at once | The rules run in the browser, so a full report shows in about a second. The AI wording swaps in when it arrives. If it fails, the report stays and offers another try. |
+| One report per document | Opens `/report/<id>` with a bottom line, the amount due, the next deadline, important flags with the exact sentence each came from, a scam score, a to-do checklist, a money breakdown and a deadline timeline. |
 | Rehearses the call | Plays the billing office, insurer, landlord or gym from your own document, pushes back once, and ticks off what you remembered to say. For a scam message it plays the scammer, and warns you if you give in. |
+| Acts for you | Drafts ten kinds of reply letter (itemized bill, dispute, payment plan, appeal, debt validation and more), writes a phone script with a call log, works out a payment plan, and checks US hospital financial assistance against the 2026 poverty guidelines. |
+| Offers a way out | Under a scam verdict, puts three choices before any detail: do not reply or pay, decide tomorrow, or ask someone you trust. |
+| Reads any document | Takes a PDF, phone photos of a paper letter (OCR in the browser, with eight Indian scripts) or pasted text. Names, account, card, phone and ID numbers are masked on the device before anything is sent. |
+
+<details>
+<summary>11 more features</summary>
+
+| Feature | What it does |
+| --- | --- |
+| Opens at once | The rules run in the browser, so a full report shows in about a second. The AI wording swaps in when it arrives. If it fails, the report stays and offers another try. |
 | Puts it in writing | After the real call, turns your notes into a dated message that confirms what was agreed, and says when US law needs a letter and not only a call. |
 | One page for the fridge | Prints the amount, the date, three steps and one line to say, in large type, for the reader or for someone they help. |
 | Checks its own explanation | Asks the reader to say back the amount, the date and the first step, and shows the exact line when something was unclear. |
-| Offers a way out | Under a scam verdict, puts three choices before any detail: do not reply or pay, decide tomorrow, or ask someone you trust. |
 | Trains your eye | "Real or scam?" mixes eight scam and genuine messages, marks what gave each one away, and scores both catching scams and trusting real messages. |
-| Reads any document | Takes a PDF, phone photos of a paper letter (OCR in the browser, with eight Indian scripts) or pasted text. Names, account, card, phone and ID numbers are masked on the device before anything is sent. |
-| One report per document | Opens `/report/<id>` with a bottom line, the amount due, the next deadline, important flags with the exact sentence each came from, a scam score, a to-do checklist, a money breakdown and a deadline timeline. |
-| Acts for you | Drafts ten kinds of reply letter (itemized bill, dispute, payment plan, appeal, debt validation and more), writes a phone script with a call log, works out a payment plan, and checks US hospital financial assistance against the 2026 poverty guidelines. |
 | Answers questions | Answers questions about the document with quotes from it, explains any sentence you select, and explains 57 jargon terms and 25 insurance denial codes when it finds them. |
 | Keeps track | Saves documents in the browser with a status (open, paid, disputed, done), notes, an encrypted backup and one calendar of every deadline. The Overview page totals what is owed and lists overdue and upcoming dates. |
 | Compares | Shows what changed between two versions of a contract, and checks a hospital bill against the insurer's statement line by line. |
-| Spots scams | Scores 51 warning signs. The AI may raise the verdict by one step if it can quote the message, and can never lower it. Describes 12 common scams in the US and India with examples, and points to official reporting services in four regions. |
+| Spots scams | Scores more than 70 warning signs. The AI may raise the verdict by one step if it can quote the message, and can never lower it. Describes 12 common scams in the US and India with examples, and points to official reporting services in four regions. |
 | Lives on your phone | Installs as an app. On Android, and in Chrome or Edge on a computer, share a message, photo or PDF straight to it from any app. Reports also work with no connection. |
 | Speaks your language | Explains in 12 languages at three reading levels, reads aloud, takes spoken questions in Indian languages, and switches the whole interface to Hindi. |
+
+</details>
 
 ## How it works
 
